@@ -341,3 +341,28 @@ The experience is visually ready only when:
 - Cards, typography, spacing and motion feel like one coherent design system.
 - Desktop and mobile have both been visually reviewed.
 - Assets have credits/licences and the app still performs within the measured device budget.
+
+
+## 13. Owner-supplied inspiration reference
+
+The project owner supplied this YouTube reference:
+https://www.youtube.com/watch?v=wXepiOtrD28&list=WL&index=1
+
+Before starting visual implementation, the design/coding agent should attempt to view the video directly. Note the broad qualities that are relevant to our product:
+- planet realism and surface detail;
+- lighting direction, shadow and atmosphere;
+- camera framing, movement and easing;
+- overview-to-close-up transitions;
+- composition and use of negative space;
+- HUD / typography / information hierarchy;
+- pacing, sound and interaction feedback.
+
+If playback is unavailable, explicitly state that the video could not be inspected and use the rest of this guide as the source of truth. Do not invent a summary. Do not copy footage, code, logo, exact layout, textures or proprietary assets. NIZAAM-E-SHAMSI must have its own identity.
+
+## 14. Free asset requirement
+
+All textures, models, fonts, icons and tools used for the prototype must have a $0 acquisition cost. The repository includes an approved Solar System Scope texture manifest and downloader. The build agent must run the downloader, inspect the resulting image files, add the actual binaries to Git and verify the pushed files in GitHub. A list of URLs or a downloader script is not the completed asset pack.
+
+Use the Solar System Scope texture maps under CC BY 4.0 with the attribution specified in `ASSET-CREDITS.md`. NASA 3D models may be used when the individual asset page and NASA media guidelines permit the intended reuse. Skip third-party assets if usage is unclear. "Free to view" is not enough; no paid packs, subscriptions, ripped YouTube footage or unapproved image-search downloads.
+
+For the exact commands see [3D-ASSET-PIPELINE.md](3D-ASSET-PIPELINE.md) and [AI-CODING-PROMPTS.md](AI-CODING-PROMPTS.md), Phase 4.
