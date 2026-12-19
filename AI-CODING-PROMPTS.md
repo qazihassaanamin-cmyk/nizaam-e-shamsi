@@ -386,7 +386,7 @@ Lazy-load MediaPipe so users who never enable it pay no initial cost.
 
 **Pass:** clear permission state, stable interaction, immediate stop, no camera activation on load, no core feature depends on it.
 
-## Phase 13 — Final production and demo audit
+## Phase 13 — Core Solar System MVP production and demo audit
 
 ```text
 Audit the entire app against MASTER-HANDBOOK.md and VISUAL-QUALITY-GUIDE.md.
@@ -404,6 +404,249 @@ does not rely on a local developer-only file. Check the public deploy preview.
 Write a 2–3 minute demo script and an honest known-limitations section.
 Do not claim a test passed unless it was actually run.
 ```
+
+## Phase 14 — Mission Hangar, spacecraft and destinations beyond the planets
+
+**Objective:** Expand the planetarium into a space-exploration museum with real spacecraft, rovers, probes, stations, observatories, asteroids and deep-space targets, plus guided simulated travel.
+
+Coding prompt:
+
+\`\`\`text
+Read MASTER-HANDBOOK.md, VISUAL-QUALITY-GUIDE.md, 3D-ASSET-PIPELINE.md,
+ASSET-CREDITS.md, RESEARCH-REFERENCES.md and MISSION-ASSET-MANIFEST.json first.
+Inspect the actual application and preserve the working Solar System.
+
+Build a new major area called MISSION HANGAR. It is an additional experience, not
+a replacement for the Sun and eight planets. Make it a premium spacecraft museum
+and exploration centre, not a generic grid of cards.
+
+SCIENTIFIC RULES
+- NASA's real Space Shuttle was an Earth-orbit vehicle. It flew 135 missions from
+  1981 to its final landing on July 21, 2011. It helped construct the ISS, deployed
+  and serviced satellites and supported research. Never show it carrying people
+  to the Moon, Mars, Jupiter or another planet.
+- The real Apollo Saturn V, Command/Service Module Columbia and Lunar Module Eagle
+  may appear in the historically accurate Apollo mission story.
+- Separate real historical craft from the visitor-piloted fictional simulator craft.
+  Create an original NIZAAM Explorer vehicle and label it clearly as a conceptual
+  fictional simulator, not a real NASA spacecraft.
+- A rover explores a surface; an orbiter stays in orbit; a flyby probe passes a
+  body; a lander touches down; a telescope observes light. Never merge these roles.
+- Real craft may only be paired with destinations they actually visited. Routes,
+  flight durations and controls for the fictional simulator must be labelled as
+  simplified visual simulation, not real orbital mechanics or telemetry.
+- Do not invent mission positions, telemetry, launch events or historical dates.
+
+DESTINATION LIBRARY
+Create a typed catalogue with:
+1. Earth orbit: International Space Station, satellites and historical Shuttle orbit.
+2. Moon: lunar surface, Apollo 11 landing region, robotic landing sites, lunar orbit
+   and the far side. Verify names and coordinates before presenting them as facts.
+3. Mars: Perseverance and Curiosity exploration regions and Ingenuity's historic
+   flight area, with rover/rotorcraft roles distinguished.
+4. Small bodies: asteroid Bennu and OSIRIS-REx sample return; optionally comet 67P
+   as an ESA/Rosetta mission, with ESA attribution and correct agency identity.
+5. Outer Solar System: Jupiter, Saturn, Uranus, Neptune, Pluto and moons including
+   Europa, Titan, Enceladus and Triton. Label flyby/orbiter observations correctly.
+6. Deep-space observations: nebulae, star-forming regions, galaxies and exoplanets
+   observed by Hubble, Webb or other telescopes. These are observation targets,
+   not physical landing destinations.
+7. Solar exploration: the Sun, Parker Solar Probe and heliosphere, using sourced
+   data and safe, accurate educational visualisations.
+8. Future concepts: separate proposals and planned missions from launched missions.
+
+NASA SPACECRAFT ASSET ACQUISITION
+Use MISSION-ASSET-MANIFEST.json as the candidate shortlist. Prioritise the actual
+NASA-hosted GLB files for Apollo Lunar Module, Saturn V, Space Shuttle, ISS,
+Perseverance, Ingenuity, OSIRIS-REx and James Webb. Add Voyager and a Bennu shape
+model where practical. The exact candidate page and displayed creator are recorded
+in the manifest.
+
+NASA's 3D Resources hub states that its listed models are free to download and use
+subject to NASA Images and Media Usage Guidelines. Still open every individual
+asset page and check its credit, creator and any third-party notices before use.
+Download real files into the repository; do not hotlink models from NASA at runtime.
+Do not claim a model is included until its binary exists locally, has been opened
+and inspected, and has been committed to Git.
+
+Prefer GLB for this browser project. If a model is a glTF package with external BIN
+or texture dependencies, download all dependencies or convert a working copy to
+GLB with a free tool, then test the result. Do not download unnecessarily huge
+CAD/STL/FBX packages when a compact GLB exists. The detailed Bennu mesh with 17.9
+million polygons must be optimised before any phone use.
+
+Store files under public/assets/spacecraft, rockets, stations, rovers, observatories,
+small-bodies and mission-media as appropriate. Record exact local filename, title,
+creator/credit, source page, usage note, acquisition date, original format,
+converted format and all modifications. NASA insignia, logotype and identifiers
+are protected; do not use them as our brand and do not imply NASA endorsement.
+
+HANGAR EXPERIENCE
+- Show one selected vehicle as a large 3D turntable/hero object with deliberate
+  lighting, a readable silhouette and close-up inspection.
+- Show actual name, vehicle class, operator, real mission role, era, destinations
+  visited and source/credit.
+- Add filters for crewed craft, rocket, station, satellite, orbiter, lander, rover,
+  rotorcraft, probe and telescope/observatory.
+- Clearly label real historical craft versus conceptual NIZAAM Explorer.
+- Offer Explore Mission for real historic missions and Launch Simulator for the
+  fictional craft. Never provide an impossible destination action for real craft.
+- Provide meaningful destinations beyond the eight planets: ISS, Moon, Mars,
+  Bennu, outer-system moons, comets where sourced, nebulae and galaxies.
+
+FLIGHT / EXPLORATION EXPERIENCE
+- Build the sequence: hangar → inspect/board → launch or undock → travel corridor →
+  destination arrival → local exploration/observation → return to hangar.
+- For NIZAAM Explorer, use a simple abstract flight model, cinematic camera travel,
+  a visible route line, stage captions, pause, skip/fast-forward and return controls.
+- Keep sound muted until user action and captions available.
+- Do not make visitors wait through long fake real-time journeys.
+- At a planet/asteroid, show an appropriate surface or orbital view. At a nebula or
+  galaxy, open an observation view, not a fictional landing surface.
+- Make all controls work with mouse, touch, keyboard and visible buttons. No mic or
+  webcam is required.
+- Label compressed distances, scale, travel times and reconstructed scenes.
+
+ENGINEERING
+- Separate typed spacecraft, destination, mission, route, story and source data.
+- Load large models only when selected. Measure load time, geometry, texture memory
+  and mobile performance; create optimised variants as needed.
+- Use honest labelled fallbacks if a model fails.
+- Keep the existing planet scene working and avoid loading all spacecraft at startup.
+- A link or manifest entry is not a downloaded asset; verify and commit the binary.
+
+ACCEPTANCE
+- [ ] Mission Hangar is reachable from the app.
+- [ ] At least six real NASA models/assets across multiple categories are downloaded,
+      inspected and committed, not merely listed or linked.
+- [ ] The selected set includes spacecraft, a rover, a station or telescope, and a
+      probe or small-body example.
+- [ ] Real spacecraft/destination compatibility is enforced and visible.
+- [ ] Shuttle is restricted to Earth-orbit experiences.
+- [ ] NIZAAM Explorer is clearly labelled as fictional/conceptual.
+- [ ] One full simulator journey from launch through arrival and return works.
+- [ ] Bennu and deep-space observation destinations are represented.
+- [ ] Every asset has exact credits, source and usage notes.
+- [ ] Desktop, mobile, keyboard and touch work.
+- [ ] Existing planet features still work; lint, typecheck and build pass.
+\`\`\`
+
+## Phase 15 — Moon exploration story: from the first probes to Apollo 11
+
+**Objective:** Make the first full story a cinematic history of lunar exploration.
+Begin with early robotic probes and finish with the first human Moon landing.
+
+Coding prompt:
+
+\`\`\`text
+Read the lunar history sources in RESEARCH-REFERENCES.md and the mission-story
+requirements in MASTER-HANDBOOK.md. Build STORY MODE titled
+"Journey to the Moon: From the First Probes to Apollo 11".
+
+This is a factual, documentary-style interactive learning story with original
+narration based on verified sources. It is not fictional. Do not invent astronaut
+thoughts, private conversations, dialogue, danger, feelings or mission events.
+Do not fabricate NASA footage or mission telemetry. Label recreated 3D scenes as
+visual reconstructions and distinguish them from archival media.
+
+CHAPTER 1 — The Moon before spacecraft
+Briefly introduce the Moon as a world observed from Earth for centuries. Explain
+that the Space Age made close-up exploration possible through robotic missions.
+
+CHAPTER 2 — The first robotic visitors (1959 onward)
+- Luna 1 made the first spacecraft flyby of the Moon in January 1959.
+- Luna 2 became the first spacecraft to impact the Moon in September 1959.
+- Luna 3 returned the first images of the lunar far side in October 1959.
+- Ranger missions returned close-up imagery before impact; Ranger 7 returned the
+  first U.S. close-up lunar images in 1964.
+Make clear these were robotic missions, not crewed landings.
+
+CHAPTER 3 — Learning how to land (1966–1968)
+- Soviet Luna 9 made the first successful soft landing on the Moon on February 3,
+  1966.
+- NASA's Surveyor 1 made the first successful U.S. soft landing on June 2, 1966,
+  returning surface images and information about lunar soil.
+- Lunar Orbiter missions mapped possible landing regions.
+- Apollo 8 became the first crewed mission to orbit the Moon in December 1968.
+  Apollo 8 did not land.
+
+CHAPTER 4 — The final rehearsal
+Apollo 10 launched in May 1969 and tested the lunar landing sequence, including
+operations of the Lunar Module near the Moon. It was a rehearsal, not a landing.
+Use NASA-sourced facts only.
+
+CHAPTER 5 — Apollo 11 launch
+Show the Saturn V and Apollo spacecraft in a historically accurate configuration.
+Apollo 11 launched from Kennedy Space Center on July 16, 1969. Introduce the crew:
+Neil Armstrong — commander; Michael Collins — command module pilot; Buzz Aldrin —
+lunar module pilot. Introduce Command/Service Module Columbia and Lunar Module Eagle.
+Label reconstructed launch visuals as 3D visualisations.
+
+CHAPTER 6 — Journey to lunar orbit
+Show the spacecraft journey as a sourced, compressed route diagram. Explain the
+roles of Columbia and Eagle. Do not invent cockpit dialogue, telemetry or dialogue
+ascribed to the crew.
+
+CHAPTER 7 — The landing
+On July 20, 1969, Eagle landed in the Sea of Tranquility. Armstrong and Aldrin
+descended in Eagle while Collins remained in lunar orbit aboard Columbia. Include
+the landing site name and coordinates only with a mission source.
+
+CHAPTER 8 — First steps and surface work
+Armstrong was the first human to step onto the lunar surface; Aldrin followed.
+Show documented activities such as photography, collecting lunar material and
+deploying experiments. Distinguish what NASA archival photos actually show from
+a newly created 3D reconstruction. Do not alter historical photos to add events.
+
+CHAPTER 9 — Return to Earth
+Show Eagle's ascent stage leaving the lunar surface, rendezvous with Columbia,
+the return journey and Pacific Ocean splashdown on July 24, 1969. Use a sourced
+timeline and route illustration, never fake live telemetry.
+
+CHAPTER 10 — What came next
+Explain the scientific value of returned lunar samples and deployed experiments.
+Mention that Apollo 12, 14, 15, 16 and 17 also achieved crewed lunar landings.
+Distinguish Apollo 11's first crewed landing from earlier robotic flyby, impact and
+soft-landing missions. Introduce Artemis only as a later, separate programme;
+check current NASA status at implementation time rather than hardcoding future
+launch dates or unverified plans.
+
+INTERACTION AND VISUAL DESIGN
+- Provide a chronological timeline with selectable events and dates.
+- Move through scenes: early probes, far-side imagery, robotic landings, lunar
+  mapping, Apollo 8 orbit, Apollo 10 rehearsal, Saturn V launch, lunar journey,
+  landing, surface work, ascent/rendezvous and return.
+- Use acquired Apollo Saturn V and Lunar Module models where available. Use a
+  verified model or labelled original approximation for Columbia if a permitted
+  model cannot be found.
+- Provide optional archival-versus-reconstruction view.
+- Narration starts only when the user chooses play. Keep captions and transcript
+  available at all times.
+- Controls: play/pause, previous/next, replay, skip narration, mute, timeline jump,
+  return to Moon exploration and exit story.
+- Add short knowledge checks with answer explanations.
+- Download NASA archival images/video/audio only after checking exact credits,
+  third-party notices and usage rules. Store local assets and complete credits.
+- Use correct crew roles, spacecraft names and event sequence.
+- On mobile, make the timeline scrollable and the chapter panel a bottom sheet.
+- Respect reduced motion and make every story action keyboard/touch accessible.
+
+FACT-CHECK / ACCEPTANCE
+- [ ] Luna 1, Luna 2 and Luna 3 events are distinct and correctly dated.
+- [ ] Luna 9 is the first successful soft lunar landing; Surveyor 1 is the first
+      successful U.S. soft landing.
+- [ ] Apollo 8 is the first crewed lunar orbit, not a landing.
+- [ ] Apollo 10 is a rehearsal, not a landing.
+- [ ] Apollo 11 launch is July 16, landing July 20 and splashdown July 24, 1969.
+- [ ] Armstrong, Aldrin and Collins roles and flight paths are correct.
+- [ ] Columbia and Eagle roles are correctly explained.
+- [ ] Historical archival material and reconstructed 3D scenes are distinguished.
+- [ ] Each date, location, numeric value and historical claim has source metadata.
+- [ ] Narration is original, user-initiated and captioned.
+- [ ] Story can be completed on desktop and mobile.
+- [ ] Existing Mission Hangar and Solar System features still work.
+\`\`\`
+
 
 ## After every phase — required checklist
 
