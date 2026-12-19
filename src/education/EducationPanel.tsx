@@ -18,6 +18,8 @@ import {
   type ChoiceQuestion,
   type MiniMission,
 } from "./learningActivities";
+import { NarrationControls } from "../speech/NarrationControls";
+import type { NarrationController } from "../speech/useNarration";
 
 export type EducationTab =
   | "profile"
@@ -32,6 +34,8 @@ interface EducationPanelProps {
   open: boolean;
   selectedId: PlanetId;
   tab: EducationTab;
+  narration: NarrationController;
+  onNarrationPlay: () => void;
   onTabChange: (tab: EducationTab) => void;
   onClose: () => void;
   onSelect: (id: PlanetId) => void;
@@ -837,6 +841,8 @@ export function EducationPanel({
   open,
   selectedId,
   tab,
+  narration,
+  onNarrationPlay,
   onTabChange,
   onClose,
   onSelect,
@@ -863,6 +869,14 @@ export function EducationPanel({
           Close
         </button>
       </header>
+      <NarrationControls
+        narration={narration}
+        onPlay={onNarrationPlay}
+        speakerName={
+          planets.find((planet) => planet.id === selectedId)?.name ?? selectedId
+        }
+        compact
+      />
       <nav className="education-tabs" aria-label="Learning topics">
         {educationTabs.map((item) => (
           <button

@@ -4,6 +4,9 @@ import {
   EducationPanel,
   type EducationTab,
 } from "../education/EducationPanel";
+import { NarrationControls } from "../speech/NarrationControls";
+import { getNarrationText } from "../speech/narrationText";
+import { useNarration } from "../speech/useNarration";
 
 const SolarSystemScene = lazy(() =>
   import("../scene/SolarSystemScene").then((module) => ({
@@ -37,6 +40,14 @@ export default function App() {
   const [focusedId, setFocusedId] = useState<PlanetId | null>(null);
   const [educationOpen, setEducationOpen] = useState(false);
   const [educationTab, setEducationTab] = useState<EducationTab>("profile");
+  const narration = useNarration();
+  const {
+    status: narrationStatus,
+    play: playNarration,
+    pause: pauseNarration,
+    resume: resumeNarration,
+    reset: resetNarration,
+  } = narration;
   const [zoomRequest, setZoomRequest] = useState<{
     direction: "in" | "out";
     request: number;
@@ -45,22 +56,45 @@ export default function App() {
   const selected = planets.find((planet) => planet.id === selectedId) ?? planets[3];
 
   const handleSelect = useCallback((id: PlanetId) => {
+    if (id !== selectedId) resetNarration();
     setSelectedId(id);
     setFocusedId(id);
     setSheetOpen(true);
-  }, []);
+  }, [resetNarration, selectedId]);
   const handleSceneReady = useCallback(() => setSceneReady(true), []);
   const handleZoom = useCallback((direction: "in" | "out") => {
     setZoomRequest({ direction, request: ++zoomRequestSequence.current });
   }, []);
   const openEducation = useCallback((tab: EducationTab) => {
+    resetNarration();
     setEducationTab(tab);
     setEducationOpen(true);
-  }, []);
+  }, [resetNarration]);
   const handleOverview = useCallback(() => {
+    resetNarration();
     setSelectedId("sun");
     setFocusedId(null);
-  }, []);
+  }, [resetNarration]);
+  const handleEducationTabChange = useCallback((tab: EducationTab) => {
+    if (tab !== educationTab) resetNarration();
+    setEducationTab(tab);
+  }, [educationTab, resetNarration]);
+  const handleEducationClose = useCallback(() => {
+    resetNarration();
+    setEducationOpen(false);
+  }, [resetNarration]);
+  const handleNarrationPlay = useCallback(() => {
+    void playNarration(getNarrationText(selectedId, educationOpen, educationTab));
+  }, [educationOpen, educationTab, playNarration, selectedId]);
+  const handleNarrationToggle = useCallback(() => {
+    if (narrationStatus === "speaking") {
+      pauseNarration();
+    } else if (narrationStatus === "paused") {
+      resumeNarration();
+    } else if (narrationStatus === "idle") {
+      handleNarrationPlay();
+    }
+  }, [handleNarrationPlay, narrationStatus, pauseNarration, resumeNarration]);
 
   const selectPlanet = (planet: PlanetSummary) => {
     handleSelect(planet.id);
@@ -141,6 +175,11 @@ export default function App() {
             Planet profile
             <span aria-hidden="true">Open</span>
           </button>
+          <NarrationControls
+            narration={narration}
+            onPlay={handleNarrationPlay}
+            speakerName={selected.name}
+          />
         </div>
       </aside>
 
@@ -159,9 +198,28 @@ export default function App() {
             <span>Zoom out</span>
           </button>
         </div>
-        <button type="button" disabled aria-label="Narration is available in a later phase">
+        <button
+          type="button"
+          onClick={handleNarrationToggle}
+          disabled={narration.status === "loading"}
+          aria-label={
+            narration.status === "speaking"
+              ? "Pause narration"
+              : narration.status === "paused"
+                ? "Resume narration"
+                : "Play narration"
+          }
+        >
           <Icon name="sound" />
-          <span>Listen</span>
+          <span>
+            {narration.status === "speaking"
+              ? "Pause"
+              : narration.status === "paused"
+                ? "Resume"
+                : narration.status === "loading"
+                  ? "Preparing"
+                  : "Listen"}
+          </span>
         </button>
         <button
           type="button"
@@ -190,9 +248,11 @@ export default function App() {
             <p>Choose a named world or select it in the scene. Drag to orbit and scroll or pinch to zoom.</p>
             <ul>
               <li>Navigation is available without voice or camera access.</li>
+              <li>Narration starts only after you press Play or Listen.</li>
               <li>Planet sizes and distances are compressed for readability.</li>
               <li>Texture maps are visualisation assets, not scientific measurements.</li>
             </ul>
+            <p>When configured, Groq receives narration text; otherwise your browser voice is used.</p>
             <p className="credit-line">
               Planetary textures: Solar System Scope, CC BY 4.0.
             </p>
@@ -204,8 +264,10 @@ export default function App() {
         open={educationOpen}
         selectedId={selectedId}
         tab={educationTab}
-        onTabChange={setEducationTab}
-        onClose={() => setEducationOpen(false)}
+        narration={narration}
+        onNarrationPlay={handleNarrationPlay}
+        onTabChange={handleEducationTabChange}
+        onClose={handleEducationClose}
         onSelect={handleSelect}
       />
     </main>

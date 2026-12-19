@@ -54,7 +54,40 @@ Inspect the video directly when playback is available. Do not pretend to have wa
 - NASA 3D Resources for individually reviewed free models
 - Free static hosting such as Vercel Hobby
 
-No paid APIs, subscriptions, premium models, paid fonts or paid hosting dependency in the MVP.
+The core MVP has no paid API, subscription, premium-model or paid-hosting
+dependency. Optional Groq TTS can incur usage charges; native browser speech
+remains available without it.
+
+### Optional narrated audio
+
+The browser's built-in Speech Synthesis is the free fallback. If configured, the
+app tries Groq Text to Speech first, using
+`canopylabs/orpheus-v1-english` (voice `troy`). Groq documents a price of
+$22 per million characters and a 200-character input limit; longer narration is
+split into multiple requests. Audio is requested only after the visitor presses
+Play. The selected world speaks in first person, including while guiding visitors
+through learning activities. The narration text is sent to Groq when the server
+key is configured.
+
+The provided server proxy reads `GROQ_API_KEY` only on the server. Revoke any key
+that has been exposed and use a newly rotated key. In PowerShell, copy the
+template to the ignored local environment file, then add the new key there:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+Set `GROQ_API_KEY`, `GROQ_TTS_MODEL`, and `GROQ_TTS_VOICE` in `.env.local`.
+Restart the Vite dev server after changing these values.
+Local Vite development and preview use the server-side narration route; Vercel
+deployments use `api/narration.js` with the same variables in Project Settings.
+If the key, route, or provider is unavailable, narration falls back to the
+browser voice. Do not add a `VITE_` prefix to the key or commit `.env.local`.
+The proxy applies a best-effort per-process request limit; configure provider
+usage limits before making a paid key available on a public deployment.
+
+Official references: [Groq Text to Speech](https://console.groq.com/docs/text-to-speech)
+and [Orpheus TTS limits and pricing](https://console.groq.com/docs/text-to-speech/orpheus).
 
 ### Download the planet texture set
 
