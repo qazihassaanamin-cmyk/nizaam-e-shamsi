@@ -2,7 +2,7 @@
 
 **Explore Beyond Your World.**
 
-A cinematic, browser-based 3D Solar System explorer and interactive astronomy planetarium. The goal is a premium, realistic planet experience with meaningful education, voice narration and touch-friendly navigation.
+A cinematic, browser-based 3D Solar System explorer and interactive space museum. Explore planets, spacecraft, rovers, probes, stations, asteroids, comets and telescope discoveries, then follow narrated mission stories from the first robotic Moon probes to Apollo 11. The goal is a premium experience with meaningful education, voice narration and touch-friendly navigation.
 
 ## Start with these documents
 
@@ -12,6 +12,7 @@ A cinematic, browser-based 3D Solar System explorer and interactive astronomy pl
 4. [3D Asset Pipeline](3D-ASSET-PIPELINE.md) — free texture sourcing, asset intake, optimisation, credits and download workflow.
 5. [Asset Manifest](ASSET-MANIFEST.json) and [Asset Credits](ASSET-CREDITS.md) — exact texture list and attribution.
 6. [Research References](RESEARCH-REFERENCES.md) — technical and astronomy sources.
+7. [Mission Asset Manifest](MISSION-ASSET-MANIFEST.json) — NASA model candidates and acquisition status.
 
 ## Visual direction
 
@@ -61,3 +62,20 @@ The real image files should appear in `public/assets/textures/`. Inspect them, t
 This repository currently contains the documentation foundation, detailed prompt sequence, visual guide, asset manifest, asset credits and automated texture downloader. The app implementation has not yet begun. The texture downloader still needs to be run in the local development environment to add the actual binary image files to GitHub.
 
 Start with [AI-CODING-PROMPTS.md](AI-CODING-PROMPTS.md), Phase 1.
+
+
+## Mission Hangar and Moon exploration story
+
+The post-MVP roadmap adds a Mission Hangar for real spacecraft, the ISS, Mars
+rovers, robotic probes, asteroids and telescope observation targets. A separate
+fictional NIZAAM Explorer simulator craft may provide guided journeys between
+destinations. The real Space Shuttle is limited to Earth-orbit history and
+experiences; it did not travel to other planets.
+
+The first mission story is "Journey to the Moon: From the First Probes to Apollo 11":
+a sourced timeline covering early robotic lunar missions, the first soft landings,
+Apollo 8, Apollo 10, and the Apollo 11 launch, landing and return.
+
+Read Phases 14–15 in AI-CODING-PROMPTS.md. NASA model candidates are listed in
+MISSION-ASSET-MANIFEST.json. They remain candidates until downloaded, inspected,
+credited and committed. NIZAAM-E-SHAMSI is independent and is not endorsed by NASA.
