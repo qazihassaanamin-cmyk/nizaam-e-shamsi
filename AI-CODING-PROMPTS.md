@@ -338,17 +338,33 @@ Implement narration with the native browser SpeechSynthesis API. Narration only
 starts when the visitor presses play. Add play/stop and pause/resume when supported,
 a visible transcript/caption area, and controls that do not obscure the planet.
 
-Only after narration works, optionally add speech recognition with a small command
-set: "go to Mars", "show Earth", "zoom in", "zoom out", "overview", "reset view",
-"read facts", "stop speaking". Use a clearly visible listening state and only listen
-after an explicit mic click. Handle unsupported browsers, denied permissions,
-no-speech and recognition errors.
+Only after narration works, add optional browser speech recognition for
+voice planet navigation. Use a local whitelist parser, not a Groq/LLM request.
+Support these patterns for every body in the current selector:
+- "show [Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus or Neptune]"
+- "show me [planet]", "go to [planet]", "take me to [planet]", "open [planet]"
+- "overview", "show the Solar System", "show all planets"
+Also support "show the Sun" / "go to the Sun".
 
-Voice command support is not assumed to work on every browser. Every command must
-have a visible button/selector fallback. Never auto-start mic or camera.
+A voice selection must reuse the exact same central handler as clicking a planet,
+so the matching planet is selected, its information panel updates and the camera
+travels to its close-up. Overview must reuse the app's overview handler.
+
+Add a visible Voice button. Microphone access starts only after an explicit click;
+show Listening while active and an obvious Stop action. Recognise one phrase per
+activation, then stop. Handle unsupported browsers, denied permission, missing
+microphone, no-speech and network errors. Keep every visual selector and mouse/
+touch control functional when voice recognition is unavailable. The initial
+command language is English; do not claim Urdu support unless added and tested.
+
+Do not auto-start microphone or camera. Do not route command recognition through
+the Groq narration endpoint or expose any provider key.
 ```
 
-**Pass:** narration works without API keys; transcript available; recognition failures never break navigation.
+**Pass:** narration works without API keys; transcript available; each of the eight
+planet commands selects the correct planet and close-up; Sun and overview commands
+work; Stop ends listening; denied/unsupported recognition leaves normal navigation
+fully usable.
 
 ## Phase 11 — Mobile quality and performance
 
