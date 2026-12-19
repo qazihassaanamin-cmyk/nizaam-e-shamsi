@@ -4,6 +4,25 @@
 
 A cinematic, browser-based 3D Solar System explorer and interactive space museum. Explore planets, spacecraft, rovers, probes, stations, asteroids, comets and telescope discoveries, then follow narrated mission stories from the first robotic Moon probes to Apollo 11. The goal is a premium experience with meaningful education, voice narration and touch-friendly navigation.
 
+## Phase 2 setup
+
+Requirements: Node.js 18 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Available checks:
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+npm run preview
+npm run assets:download
+```
+
 ## Start with these documents
 
 1. [Master Handbook](MASTER-HANDBOOK.md) — product vision, concepts, requirements, architecture, educational design, performance, collaboration and release.

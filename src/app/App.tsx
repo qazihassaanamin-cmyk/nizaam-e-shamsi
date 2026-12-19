@@ -1,0 +1,150 @@
+import { useState, type CSSProperties } from "react";
+import { planets, type PlanetId, type PlanetSummary } from "../data/planets";
+
+function Icon({ name }: { name: "home" | "help" | "zoom" | "sound" | "learn" | "close" }) {
+  const paths = {
+    home: <><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10.5V20h13v-9.5M9 20v-6h6v6" /></>,
+    help: <><circle cx="12" cy="12" r="9" /><path d="M9.8 9a2.3 2.3 0 1 1 3.2 2.1c-.8.4-1 1.1-1 2" /><path d="M12 16.8h.01" /></>,
+    zoom: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6" /></>,
+    sound: <><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" /></>,
+    learn: <><path d="M3 5.5h6a3 3 0 0 1 3 3v10a3 3 0 0 0-3-3H3z" /><path d="M21 5.5h-6a3 3 0 0 0-3 3v10a3 3 0 0 1 3-3h6z" /></>,
+    close: <><path d="m6 6 12 12M18 6 6 18" /></>,
+  };
+
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      {paths[name]}
+    </svg>
+  );
+}
+
+export default function App() {
+  const [selectedId, setSelectedId] = useState<PlanetId>("earth");
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(true);
+  const selected = planets.find((planet) => planet.id === selectedId) ?? planets[3];
+
+  const selectPlanet = (planet: PlanetSummary) => {
+    setSelectedId(planet.id);
+    setSheetOpen(true);
+  };
+
+  return (
+    <main className="app-shell">
+      <header className="brand" aria-label="NIZAAM-E-SHAMSI">
+        <span className="brand-mark" aria-hidden="true" />
+        <div>
+          <p className="brand-name">NIZAAM-E-SHAMSI</p>
+          <p className="brand-tagline">Explore Beyond Your World.</p>
+        </div>
+      </header>
+
+      <nav className="planet-nav" aria-label="Celestial bodies">
+        <span className="nav-index">01 / 09</span>
+        <div className="planet-list">
+          {planets.map((planet) => (
+            <button
+              key={planet.id}
+              className={`planet-option ${planet.id === selectedId ? "is-selected" : ""}`}
+              type="button"
+              aria-current={planet.id === selectedId ? "true" : undefined}
+              onClick={() => selectPlanet(planet)}
+            >
+              <span className="planet-dot" style={{ "--planet-accent": planet.accent } as CSSProperties} />
+              <span>{planet.name}</span>
+            </button>
+          ))}
+        </div>
+      </nav>
+
+      <section className="viewport" aria-label="Solar System viewport">
+        <div className="viewport-status">
+          <span>Solar System</span>
+          <span>Illustrative view</span>
+        </div>
+        <div className="orbital-preview" aria-hidden="true">
+          <span className="preview-sun" />
+          <span className="preview-orbit orbit-one" />
+          <span className="preview-orbit orbit-two" />
+          <span className="preview-orbit orbit-three" />
+        </div>
+        <p className="engine-state">
+          <span className="engine-dot" />
+          3D scene ready for integration
+        </p>
+      </section>
+
+      <aside className={`planet-panel ${sheetOpen ? "is-open" : ""}`} aria-label={`${selected.name} details`}>
+        <button className="sheet-toggle" type="button" onClick={() => setSheetOpen((open) => !open)} aria-expanded={sheetOpen}>
+          <span>{selected.name}</span>
+          <span className="sheet-line" aria-hidden="true" />
+        </button>
+        <div className="panel-content">
+          <p className="panel-index">{selected.kind}</p>
+          <h1>{selected.name}</h1>
+          <p className="panel-description">{selected.description}</p>
+          <dl className="fact-grid">
+            <div>
+              <dt>View</dt>
+              <dd>Illustrative</dd>
+            </div>
+            <div>
+              <dt>Scale</dt>
+              <dd>Compressed</dd>
+            </div>
+          </dl>
+          <button className="details-button" type="button" disabled>
+            Planet profile
+            <span aria-hidden="true">—</span>
+          </button>
+        </div>
+      </aside>
+
+      <div className="bottom-controls" role="toolbar" aria-label="Scene controls">
+        <button type="button" onClick={() => setSelectedId("sun")} aria-label="Return to Solar System overview">
+          <Icon name="home" />
+          <span>Overview</span>
+        </button>
+        <button type="button" disabled aria-label="Zoom controls available after the 3D scene is added">
+          <Icon name="zoom" />
+          <span>Zoom</span>
+        </button>
+        <button type="button" disabled aria-label="Narration is available in a later phase">
+          <Icon name="sound" />
+          <span>Listen</span>
+        </button>
+        <button type="button" disabled aria-label="Learning activities are available in a later phase">
+          <Icon name="learn" />
+          <span>Learn</span>
+        </button>
+        <button type="button" onClick={() => setHelpOpen(true)} aria-label="Open controls help">
+          <Icon name="help" />
+          <span>Help</span>
+        </button>
+      </div>
+
+      <p className="scale-note">Illustrative view — not to scale</p>
+
+      {helpOpen && (
+        <div className="dialog-backdrop" role="presentation" onMouseDown={() => setHelpOpen(false)}>
+          <section className="help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title" onMouseDown={(event) => event.stopPropagation()}>
+            <button className="dialog-close" type="button" onClick={() => setHelpOpen(false)} aria-label="Close help">
+              <Icon name="close" />
+            </button>
+            <p className="panel-index">Field guide</p>
+            <h2 id="help-title">Explore the Solar System</h2>
+            <p>Choose a named world to open its focus card. A real 3D overview will be connected in the next phase.</p>
+            <ul>
+              <li>Navigation is available without voice or camera access.</li>
+              <li>Planet sizes and distances are compressed for readability.</li>
+              <li>Texture maps are visualisation assets, not scientific measurements.</li>
+            </ul>
+            <p className="credit-line">
+              Planetary textures: Solar System Scope, CC BY 4.0.
+            </p>
+          </section>
+        </div>
+      )}
+    </main>
+  );
+}
