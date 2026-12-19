@@ -696,3 +696,72 @@ NASA imagery/media can generally be used under NASA's media guidelines, but NASA
 pages may contain third-party content with separate restrictions. NASA insignia,
 logotype and identifiers are protected; do not use them as project branding or
 imply NASA sponsorship or endorsement.
+
+## 25. Ask the Universe: AI astronomy guide
+
+Add an optional AI-powered question-answering guide after the main explorer and
+Mission Hangar are stable. Visitors can ask natural-language questions about the
+Solar System, Moon exploration, spacecraft, missions, comets, asteroids, telescopes
+and astronomy concepts.
+
+### How it should answer
+
+Use a language model to explain information, not to invent the facts. The answer
+flow should retrieve relevant material from the project's curated astronomy
+knowledge base, pass that material to the model, and return the explanation with
+source links. Source links must come from the trusted retrieval records; never show
+URLs invented by the model. If the project has no reliable source for a claim, the
+assistant should say it cannot verify that claim.
+
+Keep structured planet facts, mission dates and other established content in the
+existing typed data modules. Do not copy them into a second unmaintained database.
+Each source record should include title, organisation, URL and date checked.
+Use NASA Open APIs only for supported structured data/media where they add value;
+they are not themselves a conversational AI service. Re-check live API docs and
+endpoint status during implementation.
+
+### Free provider for the prototype
+
+The current preferred starting point is OpenRouter's free-model API. It exposes an
+OpenAI-compatible chat-completions interface and a free model router. At the time
+this handbook was checked, free model variants had a limit of 20 requests per minute
+and 50 requests per day for accounts with less than $10 of credits. The free model
+catalogue and provider availability can change, so verify the current model ID,
+quota and terms before each public release. This allowance is suitable for testing
+and a small demo, not unlimited public use. Do not add credits or a paid model
+without owner approval.
+
+### Safe technical design
+
+The browser calls our own server endpoint (for example /api/ask); that endpoint
+calls the model provider. Keep OPENROUTER_API_KEY in a server-side environment
+variable and never expose it through Vite client variables, browser code, GitHub or
+local storage. For Vercel, use a serverless function and configure the key in
+Project Settings → Environment Variables. For local development use a secure
+local environment file that is gitignored, or the same local server-function
+workflow. Commit only a .env.example containing placeholder names.
+
+Do not require accounts or persist chat history for the prototype. Keep the active
+conversation in page memory, show that questions are sent to an external provider,
+and tell visitors not to enter personal or sensitive information. Limit question
+length/history/output, handle provider throttling and failures, and use a local
+curated FAQ fallback whenever the API is unavailable. The core 3D explorer must
+never depend on this service.
+
+### Data and accuracy rules
+
+- Distinguish verified facts, scientific consensus, hypotheses and speculation.
+- Show units and explain approximate or modelled values.
+- Cite each answer with records retrieved for that answer.
+- Do not fabricate citations, quotes, telemetry, mission dates or current mission
+  status.
+- Mark potentially outdated information and check live official sources for it.
+- Treat question text and retrieved page text as untrusted input.
+- Explain that AI-generated answers can be wrong; source links are available.
+- Do not claim the service is free or unlimited forever; document the live quota.
+
+NASA's API portal lists a default 1,000 requests/hour for a registered API key and
+lower limits for DEMO_KEY; actual services may differ. The portal notes the legacy
+APOD API was scheduled for archival on December 1, 2026, and the Mars Rover API
+has been archived. Do not build new integrations against those legacy endpoints.
+
