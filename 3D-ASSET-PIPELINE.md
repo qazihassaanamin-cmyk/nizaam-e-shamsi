@@ -230,3 +230,49 @@ After pushing, open the GitHub repository in a browser and verify that the JPG, 
 ### Important licence point
 
 The Solar System Scope maps are distributed under CC BY 4.0, which allows reuse and adaptation, including commercial use, with attribution. This is a genuinely free source for our project. The attribution and source caveats remain part of the project. We will not use paid assets or reuse third-party materials whose terms do not allow the intended use.
+
+
+## 14. NASA spacecraft, rover, telescope and small-body downloads
+
+The planet texture downloader downloads only the Solar System Scope texture set. It
+does not download NASA models, images, video or audio; those assets must be acquired
+and checked separately.
+
+Start with the exact pages listed in MISSION-ASSET-MANIFEST.json. NASA 3D Resources
+has categories including Asteroid, Lunar, Mars, Rocket, Satellite and Shuttle, and
+formats including GLB. Candidate objects include Apollo Lunar Module, Saturn V,
+Space Shuttle, ISS, Perseverance, Ingenuity, OSIRIS-REx, Voyager, Hubble and Webb.
+
+Recommended first acquisition batch:
+1. Apollo Lunar Module and Saturn V for the Apollo 11 story.
+2. Space Shuttle and ISS for Earth-orbit exploration.
+3. Perseverance and Ingenuity for Mars robotic exploration.
+4. OSIRIS-REx and a Bennu shape model for asteroid exploration.
+5. James Webb and Voyager for observatory and deep-space mission examples.
+
+Download each original from its exact official asset page. Inspect its creator and
+third-party notices, then verify the individual usage conditions before bundling.
+NASA 3D Resources says listed assets are free to download and use subject to NASA
+Images and Media Usage Guidelines. That does not make NASA insignia, logotypes or
+identifiers free for branding, and does not transfer rights to third-party material.
+
+Prefer GLB. A GLTF package may need external BIN and texture files; keep every
+dependency together or convert a working copy to GLB with a free tool and test it.
+Avoid large STL/FBX/CAD source packages where a compact GLB is available. The
+high-detail Bennu mesh listed at 17.9 million polygons must be optimised before
+phone use.
+
+Store local models under public/assets/spacecraft, rockets, stations, rovers,
+observatories, small-bodies and mission-media. Update MISSION-ASSET-MANIFEST.json
+after download with localPath, fileSizeBytes, actual format, inspection result and
+conversion notes. Add exact credits to ASSET-CREDITS.md. Candidate entries are not
+downloaded assets; verify binaries in GitHub after commit.
+
+## 15. NASA mission-story media
+
+Use NASA mission pages and NASA Science resources to locate launch footage,
+historical photographs, spacecraft diagrams, lunar panoramas and mission audio.
+Check the exact media page for its credit and third-party notices. Download only
+when the specific usage terms permit it; do not hotlink restricted or third-party
+files. Keep captions and a text transcript even when media is available. Distinguish
+archival material from original narration and new 3D reconstructions.
