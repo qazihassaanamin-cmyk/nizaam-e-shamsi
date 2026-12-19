@@ -20,7 +20,7 @@ export default async function handler(request, response) {
   }
 
   if (request.method !== "POST") {
-    response.setHeader("Allow", "POST");
+    response.setHeader("Allow", "GET, POST");
     return sendJson(response, 405, "Method not allowed.");
   }
 

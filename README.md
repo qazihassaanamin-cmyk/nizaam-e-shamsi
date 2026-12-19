@@ -2,11 +2,11 @@
 
 **Explore Beyond Your World.**
 
-A cinematic, browser-based 3D Solar System explorer and interactive space museum. Explore planets, spacecraft, rovers, probes, stations, asteroids, comets and telescope discoveries, then follow narrated mission stories from the first robotic Moon probes to Apollo 11. The goal is a premium experience with meaningful education, voice narration and touch-friendly navigation.
+A cinematic, browser-based 3D Solar System explorer and interactive space museum. Explore the Sun and eight planets with interactive profiles, comparisons, mini-missions, quizzes, narration and optional voice and hand navigation. Spacecraft, lunar exploration and further space-museum experiences are roadmap items.
 
 ## Phase 2 setup
 
-Requirements: Node.js 18 or newer.
+Requirements: Node.js 22.12 or newer (recommended for the build and automated tests). Vite 7 does not support Node.js 18.
 
 ```bash
 npm install
@@ -18,6 +18,7 @@ Available checks:
 ```bash
 npm run lint
 npm run typecheck
+npm test
 npm run build
 npm run preview
 npm run assets:download
@@ -48,7 +49,7 @@ Inspect the video directly when playback is available. Do not pretend to have wa
 - React + TypeScript + Vite
 - Three.js through React Three Fiber and Drei
 - Browser Speech Synthesis for narration
-- Optional speech recognition and later MediaPipe hand tracking
+- Optional browser speech recognition and MediaPipe hand tracking
 - Free fonts / system fonts and open-source libraries
 - Free Solar System Scope 2K textures under CC BY 4.0 (attribution required)
 - NASA 3D Resources for individually reviewed free models
@@ -83,8 +84,10 @@ Local Vite development and preview use the server-side narration route; Vercel
 deployments use `api/narration.js` with the same variables in Project Settings.
 If the key, route, or provider is unavailable, narration falls back to the
 browser voice. Do not add a `VITE_` prefix to the key or commit `.env.local`.
-The proxy applies a best-effort per-process request limit; configure provider
-usage limits before making a paid key available on a public deployment.
+The proxy applies a best-effort per-process request limit; it is not an
+authorization system or a shared spending cap across serverless instances.
+Configure provider budget limits and deployment-side rate limiting before
+making a paid key available to unrestricted public traffic.
 
 Official references: [Groq Text to Speech](https://console.groq.com/docs/text-to-speech)
 and [Orpheus TTS limits and pricing](https://console.groq.com/docs/text-to-speech/orpheus).
@@ -105,6 +108,20 @@ English. Microphone access is requested only after the visitor presses Voice.
 When recognition is unsupported, denied or unavailable, the planet selector and
 all mouse/touch controls remain usable.
 
+### Optional hand navigation (Phase 12)
+
+Open **Help** and select **Enable hand controls** to request camera permission.
+Hold a comfortable hand position to calibrate; pinch closer to zoom in, spread
+wider to zoom out, and swipe horizontally to rotate. The sensitivity selector
+and Recalibrate action are available while tracking. Use the on-screen **Stop**
+button whenever you want to release the camera. Tracking stops when the tab is
+hidden, and a denied or unsupported camera does not disable other controls.
+
+The MediaPipe library loads only after opt-in. Tracker runtime and model assets
+are fetched from external hosts; frames are processed locally rather than
+recorded or uploaded by this app. Actual gesture quality depends on lighting,
+camera and device performance and still requires testing on physical devices.
+
 ### Download the planet texture set
 
 The repo includes a Node.js 18+ downloader and manifest. After Phase 2 has created the app, run:
@@ -121,7 +138,7 @@ The real image files should appear in `public/assets/textures/`. Inspect them, t
 - Keep the local preview working throughout development.
 - Use one prompt at a time; do not ask AI to build the entire product in one shot.
 - Inspect every phase in a real browser, not just by reading code.
-- Run lint, typecheck and production build after every phase.
+- Run lint, typecheck, automated tests and production build after every phase.
 - Test on desktop and a real phone.
 - Keep mouse, touch and visible controls working without mic/camera permission.
 - Label compressed scale and illustrative texture maps honestly.
@@ -129,7 +146,12 @@ The real image files should appear in `public/assets/textures/`. Inspect them, t
 
 ## Current repository status
 
-Implementation is underway. The repository includes the documentation foundation and initial 3D scene source modules; do not treat the presence of source files as proof that every feature is finished. Run the local app, inspect the browser preview, and verify lint, typecheck and build before calling a phase complete. The texture downloader still needs to be run locally if the actual binary texture files are not already present.
+The core explorer, educational studio, optional narration, voice navigation and
+hand-control source modules are implemented. The texture files for the three
+rendering quality tiers are committed. Verify a clean install, automated checks,
+browser preview, device permissions and physical-device usability before calling
+the MVP production-ready. Moon navigation, the spacecraft hangar and Groq Q&A
+remain later roadmap phases.
 
 Start with [AI-CODING-PROMPTS.md](AI-CODING-PROMPTS.md), Phase 1.
 
@@ -165,7 +187,7 @@ See [AI Assistant Architecture](AI-ASSISTANT-ARCHITECTURE.md) and Phase 16 in
 
 ## Moon explorer and Whole Solar System preview
 
-The Moon is a first-class selectable body in the main explorer, not only a subject in the Apollo history story. Visitors can focus the Moon, inspect its facts and surface, and return to the complete overview.
+The planned Phase 17 adds the Moon as a first-class selectable body in the main explorer, not only a subject in the Apollo history story. Visitors will be able to focus the Moon, inspect its facts and surface, and return to the complete overview.
 
 The **Whole Solar System** control must frame the Sun, all eight planets and Earth's Moon in one responsive view. Interplanetary spacing and the Earth–Moon orbit are compressed for legibility, so the overview must display a clear not-to-scale notice. See Phase 17 in AI-CODING-PROMPTS.md and the corresponding sections in MASTER-HANDBOOK.md and VISUAL-QUALITY-GUIDE.md.
 

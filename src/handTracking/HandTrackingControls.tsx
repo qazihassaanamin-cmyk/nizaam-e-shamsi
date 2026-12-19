@@ -187,6 +187,9 @@ export function HandTrackingControls({
       }
 
       streamRef.current = pendingStream;
+      // Reveal the camera-active indicator before video playback/model loading.
+      setStatus("loading");
+      setStatusMessage("Loading the on-device hand tracker. Video stays on this device.");
       pendingStream.getVideoTracks().forEach((track) => {
         track.addEventListener(
           "ended",
@@ -199,18 +202,18 @@ export function HandTrackingControls({
       video.srcObject = pendingStream;
       await video.play();
       if (generationRef.current !== generation) {
-        releaseResources();
+        // A newer startup may own streamRef and landmarkerRef. Only close the
+        // resources owned by this canceled generation.
+        stopTracks(pendingStream);
         return;
       }
 
-      setStatus("loading");
-      setStatusMessage("Loading the on-device hand tracker. Video stays on this device.");
       const { FilesetResolver, HandLandmarker } = await import(
         "@mediapipe/tasks-vision"
       );
       const vision = await FilesetResolver.forVisionTasks(MEDIAPIPE_WASM_URL);
       if (generationRef.current !== generation) {
-        releaseResources();
+        stopTracks(pendingStream);
         return;
       }
       const landmarker = await HandLandmarker.createFromOptions(vision, {
@@ -226,7 +229,7 @@ export function HandTrackingControls({
       });
       if (generationRef.current !== generation) {
         landmarker.close();
-        releaseResources();
+        stopTracks(pendingStream);
         return;
       }
 
@@ -239,6 +242,10 @@ export function HandTrackingControls({
           setStatusMessage(
             "Ready. Pinch closer than your starting spacing to zoom in; spread wider to zoom out. Return to neutral between gestures.",
           );
+        },
+        () => {
+          setCalibrated(false);
+          setStatusMessage("Hold your hand steady for a moment to recalibrate.");
         },
       );
       gestureController.setSensitivity(Number(sensitivity));
@@ -325,10 +332,7 @@ export function HandTrackingControls({
   }, [releaseResources]);
 
   useEffect(() => {
-    if (
-      status !== "active" &&
-      !(status === "loading" && streamRef.current !== null)
-    ) {
+    if (status !== "requesting" && status !== "loading" && status !== "active") {
       return;
     }
     const stopWhenHidden = () => {
@@ -343,6 +347,7 @@ export function HandTrackingControls({
       }
     };
     document.addEventListener("visibilitychange", stopWhenHidden);
+    stopWhenHidden();
     return () =>
       document.removeEventListener("visibilitychange", stopWhenHidden);
   }, [releaseResources, status]);

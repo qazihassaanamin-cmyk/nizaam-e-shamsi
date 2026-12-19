@@ -7,6 +7,8 @@ export type ZoomDirection = "in" | "out";
 export type SwipeDirection = "left" | "right";
 
 const CALIBRATION_SAMPLE_COUNT = 12;
+const CALIBRATION_POSITION_TOLERANCE = 0.06;
+const CALIBRATION_PINCH_TOLERANCE = 0.12;
 const ZOOM_COOLDOWN_MS = 450;
 const SWIPE_MIN_DISTANCE = 0.2;
 const SWIPE_MIN_DURATION_MS = 100;
@@ -15,6 +17,7 @@ const SWIPE_REARM_STILL_MS = 350;
 
 export class HandGestureController {
   private calibrationSamples: number[] = [];
+  private calibrationAnchor: HandPoint | null = null;
   private pinchBaseline: number | null = null;
   private filteredPinch: number | null = null;
   private zoomArmed = true;
@@ -31,6 +34,7 @@ export class HandGestureController {
     private readonly onZoom: (direction: ZoomDirection) => void,
     private readonly onSwipe: (direction: SwipeDirection) => void,
     private readonly onCalibrated: () => void,
+    private readonly onCalibrationReset: () => void = () => {},
   ) {}
 
   setSensitivity(value: number) {
@@ -39,10 +43,16 @@ export class HandGestureController {
 
   calibrate() {
     this.calibrationSamples = [];
+    this.calibrationAnchor = null;
     this.pinchBaseline = null;
     this.filteredPinch = null;
     this.zoomArmed = true;
     this.zoomStillSamples = 0;
+    this.swipeAnchor = null;
+    this.previousCenter = null;
+    this.stillSince = null;
+    this.swipeArmed = true;
+    this.onCalibrationReset();
   }
 
   update(landmarks: readonly HandPoint[], timestamp: number) {
@@ -52,7 +62,7 @@ export class HandGestureController {
         timestamp - this.lastSeenAt > 600
       ) {
         this.calibrate();
-        this.swipeArmed = true;
+        this.lastSeenAt = null;
       }
       this.swipeAnchor = null;
       this.previousCenter = null;
@@ -64,7 +74,6 @@ export class HandGestureController {
       timestamp - this.lastSeenAt > 600
     ) {
       this.calibrate();
-      this.swipeArmed = true;
     }
     this.lastSeenAt = timestamp;
 
@@ -81,19 +90,33 @@ export class HandGestureController {
     const pinchRatio =
       Math.hypot(indexTip.x - thumbTip.x, indexTip.y - thumbTip.y) /
       palmScale;
+    const center = { x: 1 - middleMcp.x, y: middleMcp.y };
     this.filteredPinch =
       this.filteredPinch === null
         ? pinchRatio
         : this.filteredPinch + (pinchRatio - this.filteredPinch) * 0.35;
 
     if (this.pinchBaseline === null) {
-      this.calibrationSamples.push(this.filteredPinch);
+      // Only establish a neutral baseline from a steady position and pinch.
+      // Repositioning the hand during setup restarts the sample window.
+      if (this.calibrationAnchor && (
+        Math.hypot(center.x - this.calibrationAnchor.x, center.y - this.calibrationAnchor.y) > CALIBRATION_POSITION_TOLERANCE ||
+        Math.abs(pinchRatio - this.calibrationSamples[0]) > CALIBRATION_PINCH_TOLERANCE
+      )) {
+        this.calibrationSamples = [];
+        this.calibrationAnchor = null;
+        this.filteredPinch = pinchRatio;
+      }
+      this.calibrationAnchor ??= center;
+      this.calibrationSamples.push(pinchRatio);
       if (this.calibrationSamples.length >= CALIBRATION_SAMPLE_COUNT) {
         this.pinchBaseline =
           this.calibrationSamples.reduce((sum, sample) => sum + sample, 0) /
           this.calibrationSamples.length;
         this.onCalibrated();
       }
+      this.previousCenter = center;
+      return;
     } else {
       const zoomThreshold = 0.25 - this.sensitivity * 0.15;
       const pinchChange = this.filteredPinch - this.pinchBaseline;
@@ -117,11 +140,6 @@ export class HandGestureController {
       }
     }
 
-    const center = { x: 1 - middleMcp.x, y: middleMcp.y };
-    if (this.pinchBaseline === null) {
-      this.previousCenter = center;
-      return;
-    }
     const centerMovement = this.previousCenter
         ? Math.hypot(
             center.x - this.previousCenter.x,

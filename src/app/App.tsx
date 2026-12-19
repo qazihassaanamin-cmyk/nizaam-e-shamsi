@@ -68,6 +68,7 @@ function Icon({ name }: { name: "home" | "help" | "zoom" | "zoomOut" | "sound" |
 export default function App() {
   const [selectedId, setSelectedId] = useState<PlanetId>("earth");
   const [helpOpen, setHelpOpen] = useState(false);
+  const helpDialogRef = useRef<HTMLElement>(null);
   const [isMobile, setIsMobile] = useState(matchesMobileLayout);
   const [sheetOpen, setSheetOpen] = useState(() => !matchesMobileLayout());
   const [sceneReady, setSceneReady] = useState(false);
@@ -109,6 +110,41 @@ export default function App() {
     mediaQuery.addEventListener("change", updateLayout);
     return () => mediaQuery.removeEventListener("change", updateLayout);
   }, []);
+
+  useEffect(() => {
+    if (!helpOpen) return;
+    const dialog = helpDialogRef.current;
+    if (!dialog) return;
+    const previousFocus = document.activeElement;
+    const focusableElements = () =>
+      Array.from(dialog.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), a[href], select:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])',
+      )).filter((element) => element.getClientRects().length > 0);
+    focusableElements()[0]?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setHelpOpen(false);
+      } else if (event.key === "Tab") {
+        const elements = focusableElements();
+        const first = elements[0];
+        const last = elements[elements.length - 1];
+        if (!first || !last) return;
+        const active = document.activeElement;
+        if (!dialog.contains(active) || (event.shiftKey && active === first) || (!event.shiftKey && active === last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+    };
+  }, [helpOpen]);
 
   const handleSelect = useCallback((id: PlanetId) => {
     if (id !== selectedId) resetNarration();
@@ -164,6 +200,16 @@ export default function App() {
     handleSelect(command.id);
   }, [handleOverview, handleSelect]);
   const voiceCommands = useVoiceCommands(handleVoiceCommand);
+  const { listening: voiceListening, stop: stopVoiceCommands } = voiceCommands;
+  const handleVoiceToggle = () => {
+    if (voiceCommands.listening) {
+      voiceCommands.stop();
+      return;
+    }
+    // Prevent the app's own narration being picked up as a microphone command.
+    if (voiceCommands.supported) resetNarration();
+    voiceCommands.start();
+  };
   const handleEducationTabChange = useCallback((tab: EducationTab) => {
     if (tab !== educationTab) resetNarration();
     setEducationTab(tab);
@@ -173,11 +219,12 @@ export default function App() {
     setEducationOpen(false);
   }, [resetNarration]);
   const handleNarrationPlay = useCallback(() => {
+    if (voiceListening) stopVoiceCommands();
     void playNarration(
       getNarrationText(selectedId, educationOpen, educationTab),
       narration.groqVoice,
     );
-  }, [educationOpen, educationTab, narration.groqVoice, playNarration, selectedId]);
+  }, [educationOpen, educationTab, narration.groqVoice, playNarration, selectedId, voiceListening, stopVoiceCommands]);
   const handleNarrationToggle = useCallback(() => {
     if (narrationStatus === "speaking") {
       pauseNarration();
@@ -203,7 +250,7 @@ export default function App() {
       </header>
 
       <nav className="planet-nav" aria-label="Celestial bodies">
-        <span className="nav-index">01 / 09</span>
+        <span className="nav-index">{String(planets.findIndex((planet) => planet.id === selectedId) + 1).padStart(2, "0")} / {String(planets.length).padStart(2, "0")}</span>
         <div className="planet-list">
           {planets.map((planet) => (
             <button
@@ -295,7 +342,7 @@ export default function App() {
         </div>
         <button
           type="button"
-          onClick={voiceCommands.listening ? voiceCommands.stop : voiceCommands.start}
+          onClick={handleVoiceToggle}
           aria-pressed={voiceCommands.listening}
           aria-label={voiceCommands.listening ? "Stop voice command listening" : "Start voice commands"}
           title={voiceCommands.supported ? "Say: show Mars, go to Jupiter, or overview" : "Voice commands are not supported in this browser"}
@@ -354,7 +401,7 @@ export default function App() {
         hidden={!helpOpen}
         onMouseDown={() => setHelpOpen(false)}
       >
-          <section className="help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title" onMouseDown={(event) => event.stopPropagation()}>
+          <section ref={helpDialogRef} className="help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title" onMouseDown={(event) => event.stopPropagation()}>
             <button className="dialog-close" type="button" onClick={() => setHelpOpen(false)} aria-label="Close help">
               <Icon name="close" />
             </button>
