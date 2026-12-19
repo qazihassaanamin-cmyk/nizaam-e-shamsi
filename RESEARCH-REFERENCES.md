@@ -61,3 +61,60 @@ This is the project owner's supplied visual reference. Inspect the video directl
 - `ASSET-MANIFEST.json`: exact starter texture filenames and metadata.
 - `scripts/download-assets.mjs`: Node.js 18+ script to download the Solar System Scope texture set into `public/assets/textures/`.
 - `ASSET-CREDITS.md`: human-readable required attribution and caveats.
+
+
+## Mission Hangar and spacecraft asset sources (checked 19 December 2026)
+
+### NASA 3D model pages with downloadable files
+- NASA 3D Resources catalogue: https://science.nasa.gov/3d-resources/
+- Apollo Lunar Module (GLB; NASA/Michael D. Carbajal): https://science.nasa.gov/3d-resources/apollo-lunar-module/
+- Saturn V (GLB; NASA/Michael D. Carbajal): https://science.nasa.gov/3d-resources/saturn-v/
+- Space Shuttle (D) (GLB; NASA/Johnson Space Center): https://science.nasa.gov/3d-resources/space-shuttle-d/
+- International Space Station (B) (GLB; NASA/Michael D. Carbajal): https://science.nasa.gov/3d-resources/international-space-station-iss-b/
+- Mars 2020 Perseverance Rover (GLB; NASA/JPL): https://science.nasa.gov/3d-resources/mars-2020-perseverance-rover/
+- Ingenuity Mars Helicopter (GLB; NASA/Brian E. Kumanchik): https://science.nasa.gov/3d-resources/ingenuity-mars-helicopter/
+- OSIRIS-REx spacecraft (GLB; NASA/Christopher R. Meaney): https://science.nasa.gov/3d-resources/origins-spectral-interpretation-resource-identification-and-security-regolith-explorer-osiris-rex/
+- James Webb Space Telescope (B) (GLB; NASA/Christopher R. Meaney): https://science.nasa.gov/3d-resources/james-webb-space-telescope-b/
+- Voyager 3D model (glTF package; NASA VTAD): https://science.nasa.gov/resource/voyager-3d-model/
+- Bennu 3D model (glTF package; NASA VTAD): https://science.nasa.gov/resource/bennu-3d-model/
+- Hubble Space Telescope (B) (GLB): https://science.nasa.gov/3d-resources/hubble-space-telescope-b/
+
+NASA's 3D Resources hub lists categories including Asteroid, Lunar, Mars, Rocket,
+Satellite and Shuttle, and formats including GLB. It says the listed assets are
+free to download and use subject to NASA media usage guidelines. Check every
+individual asset's creator and third-party notices before adding it to the project.
+
+### NASA lunar exploration history
+- NASA Moon exploration overview, from robotic missions to Artemis: https://science.nasa.gov/moon/exploration/
+- NASA History of Lunar Exploration: https://science.nasa.gov/solar-system/moon/history-of-lunar-exploration/
+- NASA Moon missions catalogue: https://science.nasa.gov/moon/missions/
+- NASA Surveyor 1 mission (first successful U.S. soft landing): https://science.nasa.gov/mission/surveyor-1/
+- NASA Lunar Ranger and Surveyor programmes: https://science.nasa.gov/mission/lunar-rangers-and-surveyors/
+- NASA Apollo 11 mission overview: https://www.nasa.gov/missions/apollo/apollo-11-mission-overview/
+- NASA Apollo 11 mission page: https://www.nasa.gov/mission/apollo-11/
+- NASA Apollo missions archive: https://www.nasa.gov/specials/apollo50th/missions.html
+- NASA/NSSDC Apollo 11 facts and landing-site data: https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo11info.html
+- NASA/NSSDC Soviet lunar mission chronology: https://nssdc.gsfc.nasa.gov/planetary/lunar/lunarussr.html
+- NASA Apollo programme overview: https://www.nasa.gov/learning-resources/for-kids-and-students/what-was-the-apollo-program/
+
+### NASA media usage
+- NASA Images and Media Usage Guidelines: https://www.nasa.gov/nasa-brand-center/images-and-media/
+
+NASA content may generally be used under its media guidelines, but NASA pages may
+contain third-party material with separate restrictions. Check exact credit lines
+and third-party notices. Do not use NASA insignia, logotype or identifiers as
+project branding or imply NASA sponsorship.
+
+### Lunar chronology for the interactive story
+- 1959: Luna 1 flew by the Moon; Luna 2 impacted it; Luna 3 photographed the far side.
+- February 3, 1966: Soviet Luna 9 achieved the first successful soft landing.
+- June 2, 1966: NASA Surveyor 1 achieved the first successful U.S. soft landing.
+- December 1968: Apollo 8 was the first crewed mission to orbit the Moon.
+- May 1969: Apollo 10 rehearsed the landing sequence but did not land.
+- July 16, 1969: Apollo 11 launched.
+- July 20, 1969: Apollo 11 landed in the Sea of Tranquility; Armstrong and Aldrin
+  descended in Eagle while Collins remained in lunar orbit in Columbia.
+- July 24, 1969: Apollo 11 splashed down in the Pacific Ocean.
+
+Check exact event times, time zones and coordinates against mission records if shown
+in the app. These are the high-level story dates; do not invent telemetry or dialogue.
