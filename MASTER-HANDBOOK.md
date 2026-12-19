@@ -55,11 +55,11 @@ Principles:
 
 ### P0 — MVP, must ship
 - Responsive application shell and accessible controls.
-- Interactive Sun and eight planets in a navigable 3D scene.
+- Interactive Sun, all eight planets and Earth's Moon as a distinct selectable natural satellite in a navigable 3D scene.
 - Planet selection from scene and selector.
 - Mouse drag/orbit and scroll zoom on desktop.
 - One-finger orbit and two-finger pinch zoom on touch, plus visible controls.
-- Smooth camera transition to selected planet.
+- Smooth camera transition to a selected planet or the Moon, plus a Whole Solar System overview action that frames the complete system.
 - Planet information card with verified core facts.
 - Narration using browser speech synthesis, with visible captions or transcript.
 - At least one guided learning mission and one short quiz.
@@ -78,7 +78,7 @@ Principles:
 - Mission Hangar with NASA spacecraft, stations, rovers, probes, observatories, asteroids and comets.
 - A complete Moon exploration story from early robotic probes to Apollo 11, followed by other mission stories.
 - A clearly fictional NIZAAM Explorer vehicle for simulated journeys beyond Earth orbit.
-- More moons, dwarf planets, asteroid belt and deep-space observation targets.
+- Additional moons, dwarf planets, asteroid belt and deep-space observation targets; Earth's Moon is part of the main explorer, not a deferred extra.
 - MediaPipe hand gestures and local planet/mission Q&A dialogue beyond curated FAQ.
 - Teacher mode, saved progress, classroom features.
 - Real-time ephemeris, multiplayer, VR/AR and backend accounts.
@@ -772,3 +772,66 @@ lower limits for DEMO_KEY; actual services may differ. The portal notes the lega
 APOD API was scheduled for archival on December 1, 2026, and the Mars Rover API
 has been archived. Do not build new integrations against those legacy endpoints.
 
+
+
+## 26. Earth's Moon as a first-class explorer destination
+
+The Moon must appear in the main 3D explorer, not only inside the Apollo history story. It is a natural satellite of Earth and must be represented separately from the eight-planet list.
+
+### Moon requirements
+- Add the Moon to the scene, body selector and searchable destination list.
+- Give it a dedicated information profile, verified facts, narration, glossary links and learning prompts.
+- Keep its parent relationship to Earth explicit in the data model.
+- Show the Moon close enough to Earth in the overview to communicate the relationship, but label the diagram as compressed/not to scale.
+- In Moon focus mode, frame the Moon and keep Earth visible when practical.
+- Use a cratered, grey surface with lunar maria and highlands; use sunlight rather than a self-glowing material.
+- Do not add blue atmospheric haze or call the far side the "dark side".
+- Explain synchronous rotation: the Moon rotates at approximately the same rate as its orbit around Earth, so the same hemisphere generally faces Earth.
+- Link Moon exploration milestones to the existing Phase 15 Apollo/robotic mission story.
+
+### Moon facts and sources
+Use NASA and NASA/NSSDC sources for displayed measurements. Starting reference values include mean Earth–Moon distance about 384,400 km, diameter about 3,475 km and sidereal orbit/rotation about 27.3 days. Explain the difference between the sidereal period and the approximately 29.5-day phase cycle. Record units, definitions, source URL and date checked in data. See RESEARCH-REFERENCES.md.
+
+### Moon assets
+The existing Solar System Scope manifest includes a Moon texture. Compare it with NASA's CGI Moon Kit and NASA's web-ready Moon model before adding another asset. The NASA model page lists both small and larger GLB options; prefer testing the small option and lazy-load detailed assets. Candidate assets must remain marked as not downloaded until the binaries, credits and in-app rendering are verified.
+
+## 27. Whole Solar System preview mode
+
+The application must offer a dedicated **Whole Solar System** overview action, not just a reset button that returns to an arbitrary camera location.
+
+### What the visitor sees
+The complete overview must contain:
+- the Sun;
+- Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune in the correct order;
+- Earth's Moon visibly associated with Earth;
+- optional orbit guides and readable labels;
+- a visible note that the presentation layout compresses distances and is not to scale.
+
+The asteroid belt, dwarf planets, comets and other moons can be added as clearly labelled optional layers after the required Sun–eight-planets–Moon overview works. Do not imply the first release displays every known Solar System object.
+
+### How the overview action works
+Provide a single scene/navigation action such as showSolarSystemOverview(). From any planet close-up, Moon focus, mission destination or information panel, it must smoothly frame the entire system with margin for the current screen aspect ratio. All eight planets must remain visible on desktop and mobile. The visitor can select a body from the overview and return to overview with one action. Orbit/label toggles should not change the selected body or educational progress.
+
+Keep the overview layout and close-up scale conceptually separate. Compress the interplanetary distances for a legible overview and separately compress the Earth–Moon distance for visibility; disclose both. Do not claim that this one view represents true physical scale.
+
+### Responsive and performance rules
+- Use a camera fit/framing calculation or a tested responsive preset that accounts for the full system bounds and viewport aspect ratio.
+- Use clear labels on desktop and a compact selector/label mode on mobile.
+- Do not load every high-resolution texture or Mission Hangar model merely to show the overview.
+- Keep the overview usable with fallback materials if an optional texture fails.
+- Honour reduced motion and allow camera transitions to be interrupted by a new selection.
+- Test the farthest planet at the edges of wide, square and narrow layouts.
+
+## 28. Keep the local VS Code project synchronized with GitHub
+
+The team and AI tools may update the GitHub repository while the project is open locally in VS Code. A change made directly on GitHub will not appear in the local folder until it is pulled; a local commit will not appear on GitHub until it is pushed.
+
+Use the step-by-step guide in [LOCAL-DEVELOPMENT-AND-SYNC.md](LOCAL-DEVELOPMENT-AND-SYNC.md). The safe routine is:
+1. Check git status before starting.
+2. If the working tree is clean, pull the latest main branch with git pull --ff-only origin main.
+3. Make and test changes locally.
+4. Commit local changes with a descriptive message.
+5. Push with git push origin main.
+6. If a push is rejected because GitHub has new commits, inspect the history and use git pull --rebase origin main only when the working tree is clean. Never force-push to fix an ordinary rejection.
+
+After direct GitHub documentation edits, synchronize the local folder before editing those same files in VS Code. Check the GitHub commit and Vercel deployment separately; a synchronized Git branch does not prove that a production build succeeded.
