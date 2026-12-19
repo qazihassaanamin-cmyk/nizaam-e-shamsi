@@ -258,18 +258,35 @@ Use properly licensed assets or procedural textures. Keep texture sizes reasonab
 ### Narration
 Use browser speech synthesis for MVP. Provide play, pause/resume where supported, stop, mute/volume where available, and a visible text transcript. Narration must not autoplay unexpectedly. Keep captions readable and synchronised as well as the browser API allows.
 
-### Voice commands
-Speech recognition support differs across browsers and operating systems. Treat it as optional. Use a small command grammar:
-- “Go to Mars”
-- “Show Earth”
-- “Zoom in”
-- “Zoom out”
-- “Overview”
-- “Reset view”
-- “Read facts”
-- “Stop speaking”
+### Voice navigation
 
-Show a clear listening indicator. Ask for microphone permission only after a deliberate user action. Handle denied, unavailable, no-speech and network errors. Never require voice to complete a task.
+Use the browser's optional SpeechRecognition API as progressive enhancement; do not
+send navigation commands to Groq or require an AI model to identify planet names.
+Use a local, explicit command parser so unknown speech never guesses a destination.
+
+The first supported command set must work for **all eight planets**, plus the Sun:
+- “Show Mercury” / “Show me Mercury”
+- “Go to Venus”
+- “Take me to Earth”
+- “Open Mars” / “Focus on Mars”
+- Repeat the same pattern for Jupiter, Saturn, Uranus and Neptune.
+- “Overview”, “Show the Solar System” or “Show all planets”.
+
+A recognised planet command must call the same central selection handler used by
+the visual selector and scene picking, so it updates both the information panel
+and camera focus. The overview command must use the existing overview handler.
+
+Ask for microphone permission only after the visitor deliberately presses Voice.
+Show a clear listening state and an obvious Stop control. The current interaction
+is one phrase per activation; the visitor presses Voice again for another command.
+Handle unsupported browsers, denied permission, missing microphones, no-speech
+and recognition/network errors. The current recognition language is English
+(en-US); do not imply Urdu command support until it is implemented and tested.
+
+Voice recognition is separate from narration/SpeechSynthesis and from Groq TTS.
+Browser speech-recognition services may be managed by the browser/vendor; disclose
+that behaviour accurately. Never require voice to complete a task, and keep the
+planet selector plus mouse/touch controls available as fallbacks.
 
 ### Gesture mode
 MediaPipe hand tracking is a stretch feature. It requires explicit camera permission, a clear on/off indicator and an obvious stop control. Process frames locally where feasible; do not record or upload video. Provide touch and mouse alternatives. Test battery, heat, latency and low-light conditions. Remove or disable the feature if it destabilises the core app.
