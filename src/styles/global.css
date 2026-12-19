@@ -529,6 +529,44 @@ button:focus-visible {
   margin: 16px 0 0;
 }
 
+.quality-control {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  color: var(--text-primary);
+  font-size: 0.86rem;
+}
+
+.quality-control select {
+  min-width: 132px;
+  min-height: 44px;
+  border: 1px solid var(--line-subtle);
+  border-radius: 7px;
+  padding: 0 10px;
+  color: var(--text-primary);
+  background: var(--space-850);
+  font: inherit;
+}
+
+.quality-control select:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 3px;
+}
+
+.quality-details,
+.quality-status {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.78rem !important;
+  line-height: 1.55 !important;
+}
+
+.quality-status {
+  color: var(--accent-cyan) !important;
+}
+
 .credit-line {
   margin: 18px 0 0;
   padding-top: 14px;
@@ -1117,7 +1155,7 @@ button:focus-visible {
   }
 
   .planet-nav {
-    top: 76px;
+    top: calc(76px + env(safe-area-inset-top));
     right: 16px;
     left: 16px;
     width: auto;
@@ -1139,10 +1177,10 @@ button:focus-visible {
   }
 
   .planet-option {
-    height: 36px;
+    height: 44px;
     flex: 0 0 auto;
     border: 1px solid transparent;
-    border-radius: 18px;
+    border-radius: 22px;
     padding: 0 10px;
   }
 
@@ -1177,12 +1215,14 @@ button:focus-visible {
   .planet-panel {
     top: auto;
     right: 8px;
-    bottom: 82px;
+    bottom: calc(82px + env(safe-area-inset-bottom));
     left: 8px;
     width: auto;
     max-height: 56dvh;
     overflow-y: auto;
+    overscroll-behavior: contain;
     border-radius: 16px;
+    touch-action: pan-y;
   }
 
   .planet-panel:not(.is-open) .panel-content {
@@ -1223,17 +1263,22 @@ button:focus-visible {
     bottom: max(8px, env(safe-area-inset-bottom));
     left: 8px;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     transform: none;
   }
 
-  .bottom-controls > button,
-  .zoom-controls {
+  .bottom-controls button {
     width: auto;
+    min-width: 0;
+    width: 100%;
   }
 
-  .zoom-controls button {
-    width: 50%;
+  .zoom-controls {
+    display: contents;
+  }
+
+  .planet-list {
+    touch-action: pan-x;
   }
 
   .education-panel {
@@ -1261,6 +1306,10 @@ button:focus-visible {
     padding-left: 10px;
   }
 
+  .education-tabs button {
+    min-height: 44px;
+  }
+
   .education-content {
     padding: 14px 16px max(20px, env(safe-area-inset-bottom));
   }
@@ -1271,6 +1320,19 @@ button:focus-visible {
 
   .compare-selectors {
     gap: 7px;
+  }
+
+  .dialog-backdrop {
+    padding: max(16px, env(safe-area-inset-top))
+      max(16px, env(safe-area-inset-right))
+      max(16px, env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
+  }
+
+  .help-dialog {
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
 

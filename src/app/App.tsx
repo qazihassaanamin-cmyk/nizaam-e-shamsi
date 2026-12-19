@@ -1,4 +1,12 @@
-import { lazy, Suspense, useCallback, useRef, useState, type CSSProperties } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type CSSProperties,
+} from "react";
 import { planets, type PlanetId, type PlanetSummary } from "../data/planets";
 import {
   EducationPanel,
@@ -7,6 +15,12 @@ import {
 import { NarrationControls } from "../speech/NarrationControls";
 import { getNarrationText } from "../speech/narrationText";
 import { useNarration } from "../speech/useNarration";
+import {
+  parseQualityPreference,
+  readQualityPreference,
+  saveQualityPreference,
+  type QualityTier,
+} from "../scene/quality";
 
 const SolarSystemScene = lazy(() =>
   import("../scene/SolarSystemScene").then((module) => ({
@@ -40,6 +54,11 @@ export default function App() {
   const [focusedId, setFocusedId] = useState<PlanetId | null>(null);
   const [educationOpen, setEducationOpen] = useState(false);
   const [educationTab, setEducationTab] = useState<EducationTab>("profile");
+  const [qualityPreference, setQualityPreference] = useState(readQualityPreference);
+  const [performanceSample, setPerformanceSample] = useState<{
+    fps: number;
+    tier: QualityTier;
+  } | null>(null);
   const narration = useNarration();
   const {
     status: narrationStatus,
@@ -62,6 +81,25 @@ export default function App() {
     setSheetOpen(true);
   }, [resetNarration, selectedId]);
   const handleSceneReady = useCallback(() => setSceneReady(true), []);
+  const handlePerformanceSample = useCallback(
+    (sample: { fps: number; tier: QualityTier }) => {
+      setPerformanceSample({
+        fps: Math.round(sample.fps),
+        tier: sample.tier,
+      });
+    },
+    [],
+  );
+  const handleQualityPreferenceChange = useCallback(
+    (event: ChangeEvent<HTMLSelectElement>) => {
+      const preference = parseQualityPreference(event.currentTarget.value);
+      if (!preference) return;
+      setQualityPreference(preference);
+      setPerformanceSample(null);
+      saveQualityPreference(preference);
+    },
+    [],
+  );
   const handleZoom = useCallback((direction: "in" | "out") => {
     setZoomRequest({ direction, request: ++zoomRequestSequence.current });
   }, []);
@@ -131,15 +169,17 @@ export default function App() {
       <section className="viewport" aria-label="Solar System viewport">
         <div className={`viewport-status ${focusedId ? "is-focused" : ""}`}>
           <span>Solar System</span>
-          <span>Illustrative view</span>
+          <span>Illustrative view — not to scale</span>
         </div>
         <Suspense fallback={<div className="scene-fallback" role="status">Preparing the planetarium…</div>}>
           <SolarSystemScene
             selectedId={selectedId}
             focusedId={focusedId}
+            qualityPreference={qualityPreference}
             zoomRequest={zoomRequest}
             onSelect={handleSelect}
             onReady={handleSceneReady}
+            onPerformanceSample={handlePerformanceSample}
           />
         </Suspense>
         <p className="engine-state">
@@ -252,6 +292,35 @@ export default function App() {
               <li>Planet sizes and distances are compressed for readability.</li>
               <li>Texture maps are visualisation assets, not scientific measurements.</li>
             </ul>
+            <label className="quality-control" htmlFor="quality-level">
+              <span>Rendering quality</span>
+              <select
+                id="quality-level"
+                value={qualityPreference}
+                onChange={handleQualityPreferenceChange}
+                aria-describedby="quality-details quality-status"
+              >
+                <option value="auto">Automatic</option>
+                <option value="high">High</option>
+                <option value="balanced">Balanced</option>
+                <option value="low">Low</option>
+              </select>
+            </label>
+            <p id="quality-details" className="quality-details">
+              Automatic begins in Balanced and adjusts after active-view frame
+              samples. High detail uses 2K maps only for the focused body.
+            </p>
+            <p id="quality-status" className="quality-status" aria-live="polite">
+              {`Active: ${qualityPreference === "auto" ? performanceSample?.tier ?? "Balanced" : qualityPreference}${qualityPreference === "auto" ? " (automatic)" : ""} · ${
+                performanceSample
+                  ? `recent canvas sample ${performanceSample.fps} fps`
+                  : "waiting for an active-view sample"
+              }.`}
+            </p>
+            <p className="quality-details">
+              Automatic steps down below 28 fps and enables High only above
+              55 fps on capable desktop profiles.
+            </p>
             <p>When configured, Groq receives narration text; otherwise your browser voice is used.</p>
             <p className="credit-line">
               Planetary textures: Solar System Scope, CC BY 4.0.

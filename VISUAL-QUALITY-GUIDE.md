@@ -216,7 +216,16 @@ Define named quality tiers rather than loading the largest maps everywhere:
 - **High:** up to 2K maps for the focused planet on capable desktop devices.
 - **Balanced:** 1K maps for typical laptops and phones.
 - **Low:** 512px or simplified materials on constrained devices.
-Use actual download and GPU memory measurements to tune the policy. Do not preload all high-resolution maps before the user selects a planet.
+The app's Automatic preference starts at Balanced, samples frame rate only while the
+tab is visible, steps down below 28 FPS, and enables High above 55 FPS only on a
+capable desktop profile. Manual preferences override that adaptation. High keeps
+unfocused bodies at 1K and loads a focused body's 2K maps on demand. Do not preload
+all high-resolution maps before the user selects a planet.
+
+The local `1k_` and `512_` maps are resized derivatives of the approved `2k_`
+textures; they retain the same source, attribution and visualisation caveats.
+Measure actual device performance before describing a tier as suitable for a
+particular phone or promising a frame rate.
 
 ### Material and colour management
 - Prefer Three.js physically based materials where suitable.

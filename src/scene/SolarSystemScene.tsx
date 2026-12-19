@@ -6,14 +6,22 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import type { PlanetId } from "../data/planets";
 import { bodies } from "./bodyConfig";
 import { Planet, PlanetFallback } from "./Planet";
+import {
+  getAutomaticQuality,
+  qualityProfiles,
+  type QualityPreference,
+  type QualityTier,
+} from "./quality";
 import { SceneAssetBoundary } from "./SceneAssetBoundary";
 
 interface SolarSystemSceneProps {
   selectedId: PlanetId;
   focusedId: PlanetId | null;
+  qualityPreference: QualityPreference;
   zoomRequest: { direction: "in" | "out"; request: number } | null;
   onSelect: (id: PlanetId) => void;
   onReady: () => void;
+  onPerformanceSample: (sample: { fps: number; tier: QualityTier }) => void;
 }
 
 function usePrefersReducedMotion() {
@@ -28,6 +36,21 @@ function usePrefersReducedMotion() {
   }, []);
 
   return prefersReducedMotion;
+}
+
+function usePageVisibility() {
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const updateVisibility = () => {
+      setVisible(document.visibilityState === "visible");
+    };
+    updateVisibility();
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () => document.removeEventListener("visibilitychange", updateVisibility);
+  }, []);
+
+  return visible;
 }
 
 function OrbitGuide({ radius }: { radius: number }) {
@@ -56,20 +79,32 @@ function OrbitGuide({ radius }: { radius: number }) {
 function SceneContents({
   selectedId,
   focusedId,
+  qualityPreference,
   zoomRequest,
   onSelect,
   onReady,
-}: SolarSystemSceneProps) {
+  onPerformanceSample,
+  pageVisible,
+}: SolarSystemSceneProps & { pageVisible: boolean }) {
   const { camera, size, setDpr } = useThree();
   const controls = useRef<OrbitControlsImpl>(null);
   const cameraGoal = useRef<{ position: THREE.Vector3; target: THREE.Vector3 } | null>(null);
   const lastZoomRequest = useRef(0);
+  const performanceAccumulator = useRef({ elapsed: 0, frames: 0 });
   const isMobile = size.width < 600;
   const compactMobile = isMobile && size.height <= 800;
   const prefersReducedMotion = usePrefersReducedMotion();
+  const [qualityTier, setQualityTier] = useState<QualityTier>(
+    qualityPreference === "auto" ? "balanced" : qualityPreference,
+  );
+  const quality = qualityProfiles[qualityTier];
   const sphereGeometry = useMemo(
-    () => new THREE.SphereGeometry(1, isMobile ? 48 : 64, isMobile ? 32 : 48),
-    [isMobile],
+    () =>
+      new THREE.SphereGeometry(
+        1,
+        ...quality.sphereSegments[isMobile ? "mobile" : "desktop"],
+      ),
+    [isMobile, quality],
   );
   const targetX = isMobile ? 7 : 10.1;
   const focusedBody = focusedId
@@ -84,8 +119,21 @@ function SceneContents({
   const maxDistance = isMobile ? 78 : 38;
 
   useEffect(() => {
-    setDpr(Math.min(window.devicePixelRatio || 1, isMobile ? 1.15 : 1.5));
-  }, [isMobile, setDpr]);
+    setQualityTier(qualityPreference === "auto" ? "balanced" : qualityPreference);
+  }, [qualityPreference]);
+
+  useEffect(() => {
+    performanceAccumulator.current = { elapsed: 0, frames: 0 };
+  }, [pageVisible]);
+
+  useEffect(() => {
+    setDpr(
+      Math.min(
+        window.devicePixelRatio || 1,
+        quality.pixelRatio[isMobile ? "mobile" : "desktop"],
+      ),
+    );
+  }, [isMobile, quality, setDpr]);
 
   useEffect(() => {
     camera.position.set(targetX, isMobile ? 15.5 : 8.5, isMobile ? 48 : 23);
@@ -154,6 +202,30 @@ function SceneContents({
   }, [camera, focusedId, maxDistance, minDistance, zoomRequest]);
 
   useFrame((_, delta) => {
+    if (document.visibilityState === "visible") {
+      const sample = performanceAccumulator.current;
+      sample.elapsed += delta;
+      sample.frames += 1;
+      if (sample.elapsed >= 3) {
+        const fps = sample.frames / sample.elapsed;
+        sample.elapsed = 0;
+        sample.frames = 0;
+        const memory = (
+          navigator as Navigator & { deviceMemory?: number }
+        ).deviceMemory;
+        const nextTier =
+          qualityPreference === "auto"
+            ? getAutomaticQuality(qualityTier, fps, {
+                isMobile,
+                memory,
+                cores: navigator.hardwareConcurrency,
+              })
+            : qualityTier;
+        onPerformanceSample({ fps, tier: nextTier });
+        if (qualityPreference === "auto") setQualityTier(nextTier);
+      }
+    }
+
     const goal = cameraGoal.current;
     const orbitControls = controls.current;
     if (!goal || !orbitControls) return;
@@ -186,11 +258,17 @@ function SceneContents({
       <Stars
         radius={70}
         depth={35}
-        count={isMobile ? 220 : 560}
+        count={quality.stars[isMobile ? "mobile" : "desktop"]}
         factor={isMobile ? 0.9 : 1.2}
         saturation={0}
         fade
-        speed={prefersReducedMotion ? 0 : isMobile ? 0.04 : 0.12}
+        speed={
+          prefersReducedMotion || qualityTier === "low"
+            ? 0
+            : isMobile
+              ? 0.04
+              : 0.12
+        }
       />
 
       {!focusedId && bodies.slice(1).map((body) => (
@@ -210,13 +288,26 @@ function SceneContents({
             />
           }
         >
-          <Planet
-            body={body}
-            selected={body.id === selectedId}
-            sphereGeometry={sphereGeometry}
-            onSelect={onSelect}
-            reducedMotion={prefersReducedMotion}
-          />
+          <Suspense
+            fallback={
+              <PlanetFallback
+                body={body}
+                selected={body.id === selectedId}
+                sphereGeometry={sphereGeometry}
+                onSelect={onSelect}
+              />
+            }
+          >
+            <Planet
+              body={body}
+              selected={body.id === selectedId}
+              focused={body.id === focusedId}
+              qualityTier={qualityTier}
+              sphereGeometry={sphereGeometry}
+              onSelect={onSelect}
+              reducedMotion={prefersReducedMotion}
+            />
+          </Suspense>
         </SceneAssetBoundary>
       ))}
 
@@ -246,11 +337,14 @@ function SceneLoading() {
 }
 
 export function SolarSystemScene(props: SolarSystemSceneProps) {
+  const pageVisible = usePageVisibility();
+
   return (
     <Canvas
       className="solar-canvas"
       camera={{ position: [6.9, 10.5, 30], fov: 40, near: 0.1, far: 120 }}
-      dpr={[1, 1.5]}
+      dpr={[0.75, 1.5]}
+      frameloop={pageVisible ? "always" : "never"}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       fallback={<div className="scene-fallback" role="status">WebGL is unavailable in this browser.</div>}
       onCreated={({ gl }) => {
@@ -261,7 +355,7 @@ export function SolarSystemScene(props: SolarSystemSceneProps) {
       }}
     >
       <Suspense fallback={<SceneLoading />}>
-        <SceneContents {...props} />
+        <SceneContents {...props} pageVisible={pageVisible} />
       </Suspense>
     </Canvas>
   );

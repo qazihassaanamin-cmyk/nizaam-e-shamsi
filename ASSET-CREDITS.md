@@ -34,6 +34,16 @@ Planetary texture maps: Solar System Scope (https://www.solarsystemscope.com/tex
 Source page for every file: https://www.solarsystemscope.com/textures/  
 Direct download base: https://ssi.solarsystemscope.com/textures/download/
 
+### Local quality-tier derivatives
+
+The runtime maps used for the Sun, planets, Earth's day/cloud/night layers and
+Saturn's rings also have `1k_` (1024-pixel maximum edge) and `512_` (512-pixel
+maximum edge) derivatives. They were resized locally from their matching `2k_`
+files with Pillow 11.1.0 and LANCZOS filtering. JPEG variants use quality 85 at
+1K and 82 at 512; the Saturn ring PNG variants retain alpha and use lossless
+optimization. These are adaptations of the same CC BY 4.0 assets, not separate
+sources or scientifically improved maps. The original 2K files remain unchanged.
+
 ## NASA 3D assets
 
 NASA's 3D Resources hub says its listed assets are free to download and use, subject to NASA Images and Media Usage Guidelines. For every model we add, record the individual asset page, any third-party notice, creator, download file, usage note and required credit here. Do not assume every item hosted on a NASA site is automatically NASA-owned or freely reusable.

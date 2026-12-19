@@ -1,4 +1,5 @@
 import type { PlanetId } from "../data/planets";
+import type { TextureResolution } from "./quality";
 
 export interface BodyConfig {
   id: PlanetId;
@@ -118,4 +119,8 @@ export const bodies: BodyConfig[] = [
   },
 ];
 
-export const textureUrl = (file: string) => `/assets/textures/${file}`;
+export const textureUrl = (
+  file: string,
+  resolution: TextureResolution = "2k",
+) =>
+  `/assets/textures/${file.replace(/^2k_/, `${resolution}_`)}`;
