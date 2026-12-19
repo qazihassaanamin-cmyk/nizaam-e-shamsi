@@ -1,10 +1,10 @@
-# NIZAAM-E-SHAMSI — Complete Project Handbook
+# nizaam-e-shamsi — Complete Project Handbook
 
 > This is the complete compiled project handbook. It defines the product and its staged implementation. The repository initially contained no application code; this document is the foundation.
 
 ## 1. Start here: the product in plain language
 
-NIZAAM-E-SHAMSI is a browser-based interactive space and astronomy museum. A visitor explores a 3D Solar System, selects worlds, travels closer, rotates and zooms, learns from sourced facts, and later explores real spacecraft, robotic missions, small bodies and deep-space observations through a Mission Hangar and narrated mission stories. It should work on ordinary desktop and mobile browsers without downloads, VR hardware, accounts, paid APIs or a backend for the first release.
+nizaam-e-shamsi is a browser-based interactive space and astronomy museum. A visitor explores a 3D Solar System, selects worlds, travels closer, rotates and zooms, learns from sourced facts, and later explores real spacecraft, robotic missions, small bodies and deep-space observations through a Mission Hangar and narrated mission stories. It should work on ordinary desktop and mobile browsers without downloads, VR hardware, accounts, paid APIs or a backend for the first release.
 
 ### What each technology does
 
@@ -421,7 +421,7 @@ Never let both people independently rewrite the same file without coordinating. 
 
 ### Master instruction — use before every task
 ```text
-You are a careful senior frontend/3D web engineer helping build NIZAAM-E-SHAMSI.
+You are a careful senior frontend/3D web engineer helping build nizaam-e-shamsi.
 First inspect the existing repository and explain its current state. Read README.md and
 the relevant project documentation. Do not replace working architecture or rewrite
 unrelated files. Implement only the requested phase. Use React + TypeScript + Vite
@@ -445,7 +445,7 @@ the solar system yet. Report exact commands and results.
 
 ### Prompt 2 — app shell
 ```text
-Build the NIZAAM-E-SHAMSI visual shell: dark space-inspired interface, accessible
+Build the nizaam-e-shamsi visual shell: dark space-inspired interface, accessible
 top planet selector, main 3D viewport placeholder, responsive information card,
 bottom action area and help/reset controls. Use a polished but restrained visual
 system. All controls must have real behaviour or be clearly marked disabled. Check
@@ -547,14 +547,14 @@ Do not demo a fragile webcam feature at the expense of the working core.
 The MVP is done when a first-time visitor can open the deployed site, understand controls, select all eight planets, navigate with mouse and touch, read reliable sourced facts, complete a learning activity, and hear narration without an API key. Optional voice recognition and hand gestures are not blockers.
 
 ---
-**Project:** NIZAAM-E-SHAMSI  
+**Project:** nizaam-e-shamsi  
 **Tagline:** Explore Beyond Your World.  
 **Status:** Documentation foundation; application implementation begins only after the team starts Phase 1.
 
 
 ## 21. Visual quality is a product requirement
 
-The quality standard is defined in [VISUAL-QUALITY-GUIDE.md](VISUAL-QUALITY-GUIDE.md). NIZAAM-E-SHAMSI should feel like a cinematic interactive planetarium, with planet-specific visual identities, high-quality maps, believable sunlight, subtle atmosphere, an excellent Saturn ring system, premium editorial typography, and deliberately composed responsive controls.
+The quality standard is defined in [VISUAL-QUALITY-GUIDE.md](VISUAL-QUALITY-GUIDE.md). nizaam-e-shamsi should feel like a cinematic interactive planetarium, with planet-specific visual identities, high-quality maps, believable sunlight, subtle atmosphere, an excellent Saturn ring system, premium editorial typography, and deliberately composed responsive controls.
 
 The owner also supplied this visual inspiration link: https://www.youtube.com/watch?v=wXepiOtrD28&list=WL&index=1. Inspect it directly where playback is available. Do not claim to have seen it if unavailable. Translate broad ideas into an original product; do not copy its protected design or assets.
 
@@ -595,7 +595,7 @@ Use one prompt at a time from [AI-CODING-PROMPTS.md](AI-CODING-PROMPTS.md). Do n
 
 ## 24. Mission Hangar: explore more than planets
 
-After the core planetarium is stable, expand NIZAAM-E-SHAMSI into a wider space
+After the core planetarium is stable, expand nizaam-e-shamsi into a wider space
 exploration museum. The Mission Hangar includes:
 - **Crewed spacecraft and launch systems:** Space Shuttle, Apollo Saturn V,
   Command/Service Module and Lunar Module, with historically correct context.
@@ -722,24 +722,28 @@ endpoint status during implementation.
 
 ### Free provider for the prototype
 
-The current preferred starting point is OpenRouter's free-model API. It exposes an
-OpenAI-compatible chat-completions interface and a free model router. At the time
-this handbook was checked, free model variants had a limit of 20 requests per minute
-and 50 requests per day for accounts with less than $10 of credits. The free model
-catalogue and provider availability can change, so verify the current model ID,
-quota and terms before each public release. This allowance is suitable for testing
-and a small demo, not unlimited public use. Do not add credits or a paid model
-without owner approval.
+Use GroqCloud's Free Plan, following the same server-side Groq integration
+pattern already used in the KAROBAR IQ project. Use the Groq OpenAI-compatible
+chat-completions endpoint and keep the key on the server.
+
+Use `openai/gpt-oss-120b` as the default model candidate, matching the current
+KAROBAR IQ architecture documentation. Set it using `GROQ_MODEL` and verify
+availability for the organisation before deployment. As checked on 19 December
+2026, Groq's Free Plan table lists 10 requests/minute, 100 requests/day,
+8,000 tokens/minute and 200,000 tokens/day for this model. Limits are organisation-
+level, can change, and the exact account Limits page/response headers take
+precedence. This is a limited demo allowance, not unlimited public capacity.
+Do not upgrade to a paid plan or incur charges without owner approval.
 
 ### Safe technical design
 
 The browser calls our own server endpoint (for example /api/ask); that endpoint
-calls the model provider. Keep OPENROUTER_API_KEY in a server-side environment
-variable and never expose it through Vite client variables, browser code, GitHub or
-local storage. For Vercel, use a serverless function and configure the key in
-Project Settings → Environment Variables. For local development use a secure
-local environment file that is gitignored, or the same local server-function
-workflow. Commit only a .env.example containing placeholder names.
+calls Groq. Keep GROQ_API_KEY in a server-side environment variable and never
+expose it through Vite client variables, browser code, GitHub or local storage. For Vercel, use a serverless function and configure the key in
+Project Settings → Environment Variables. For local development use the same
+pattern as KAROBAR IQ: a shared Groq handler, a local Node API server and a Vite
+proxy. Keep .env.local gitignored and commit only a .env.example with placeholder
+names. The browser must call our own /api/ask route, never Groq directly.
 
 Do not require accounts or persist chat history for the prototype. Keep the active
 conversation in page memory, show that questions are sent to an external provider,
@@ -760,6 +764,9 @@ never depend on this service.
 - Explain that AI-generated answers can be wrong; source links are available.
 - Do not claim the service is free or unlimited forever; document the live quota.
 
+Groq's inference data is not retained by default, but inputs/outputs may be
+temporarily logged for reliability or abuse monitoring for up to 30 days; an
+organisation can enable Zero Data Retention in Data Controls. Verify the setting.
 NASA's API portal lists a default 1,000 requests/hour for a registered API key and
 lower limits for DEMO_KEY; actual services may differ. The portal notes the legacy
 APOD API was scheduled for archival on December 1, 2026, and the Mars Rover API
