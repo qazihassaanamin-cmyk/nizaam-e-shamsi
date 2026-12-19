@@ -1,0 +1,100 @@
+{
+  "source": "Solar System Scope / INOVE",
+  "sourcePage": "https://www.solarsystemscope.com/textures/",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Planetary texture maps: Solar System Scope (solarsystemscope.com), CC BY 4.0.",
+  "notes": [
+    "These equirectangular maps are visualisation assets based on NASA elevation and imagery data.",
+    "The provider states that unmapped gaps may be filled with fictional terrain and colours may be more saturated.",
+    "The provider describes Jupiter, Saturn, Uranus and Neptune maps as representative; gas-giant atmospheres change over time.",
+    "Do not use these maps as scientific measurement products."
+  ],
+  "assets": [
+    {
+      "file": "2k_sun.jpg",
+      "body": "Sun",
+      "mapType": "surface visualisation"
+    },
+    {
+      "file": "2k_mercury.jpg",
+      "body": "Mercury",
+      "mapType": "albedo"
+    },
+    {
+      "file": "2k_venus_surface.jpg",
+      "body": "Venus",
+      "mapType": "radar/surface visualisation"
+    },
+    {
+      "file": "2k_venus_atmosphere.jpg",
+      "body": "Venus",
+      "mapType": "cloud/atmosphere"
+    },
+    {
+      "file": "2k_earth_daymap.jpg",
+      "body": "Earth",
+      "mapType": "day albedo"
+    },
+    {
+      "file": "2k_earth_nightmap.jpg",
+      "body": "Earth",
+      "mapType": "night lights"
+    },
+    {
+      "file": "2k_earth_clouds.jpg",
+      "body": "Earth",
+      "mapType": "cloud layer"
+    },
+    {
+      "file": "2k_earth_normal_map.tif",
+      "body": "Earth",
+      "mapType": "normal/data map"
+    },
+    {
+      "file": "2k_earth_specular_map.tif",
+      "body": "Earth",
+      "mapType": "specular/data map"
+    },
+    {
+      "file": "2k_mars.jpg",
+      "body": "Mars",
+      "mapType": "albedo"
+    },
+    {
+      "file": "2k_jupiter.jpg",
+      "body": "Jupiter",
+      "mapType": "representative atmosphere"
+    },
+    {
+      "file": "2k_saturn.jpg",
+      "body": "Saturn",
+      "mapType": "representative atmosphere"
+    },
+    {
+      "file": "2k_saturn_ring_alpha.png",
+      "body": "Saturn",
+      "mapType": "ring alpha"
+    },
+    {
+      "file": "2k_uranus.jpg",
+      "body": "Uranus",
+      "mapType": "representative atmosphere"
+    },
+    {
+      "file": "2k_neptune.jpg",
+      "body": "Neptune",
+      "mapType": "representative atmosphere"
+    },
+    {
+      "file": "2k_moon.jpg",
+      "body": "Moon",
+      "mapType": "albedo"
+    },
+    {
+      "file": "2k_stars_milky_way.jpg",
+      "body": "Background",
+      "mapType": "star panorama"
+    }
+  ]
+}
