@@ -351,6 +351,7 @@ export default function App() {
             </p>
             <p>When configured, Groq receives narration text; otherwise your browser voice is used.</p>
             <p>Voice navigation is separate from narration. Press Voice, allow microphone access, and say “show Mars”, “go to Jupiter” or “overview”. One command is recognised per activation; press Stop to cancel listening.</p>
+            <p>Voice commands currently use English planet names and your browser’s speech-recognition service. This is separate from Groq narration; browser support and speech-data handling vary.</p>
             <p className="credit-line">
               Planetary textures: Solar System Scope, CC BY 4.0.
             </p>
