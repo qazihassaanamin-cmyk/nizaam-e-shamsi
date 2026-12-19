@@ -1,33 +1,63 @@
 # NIZAAM-E-SHAMSI (نِظَامِ شَمْسِی)
 
-**Explore Beyond Your World.**  
-A browser-based, voice-first, touch-friendly 3D Solar System explorer with astronomy learning built in.
+**Explore Beyond Your World.**
 
-## Documentation
+A cinematic, browser-based 3D Solar System explorer and interactive astronomy planetarium. The goal is a premium, realistic planet experience with meaningful education, voice narration and touch-friendly navigation.
 
-- [Complete Project Handbook](MASTER-HANDBOOK.md) — product vision, plain-language technical concepts, requirements, education design, architecture, 3D scene, voice and gestures, accessibility, privacy, performance, testing, roadmap, collaboration, deployment and risks.
-- [AI Coding Prompts](AI-CODING-PROMPTS.md) — sequential implementation prompts, master coding rules, phase checklists and demo script.
-- [Research References](RESEARCH-REFERENCES.md) — official technical and astronomy references.
+## Start with these documents
 
-## Product principles
+1. [Master Handbook](MASTER-HANDBOOK.md) — product vision, concepts, requirements, architecture, educational design, performance, collaboration and release.
+2. [Visual Quality Guide](VISUAL-QUALITY-GUIDE.md) — mandatory art direction, planet-by-planet visual identity, lighting, camera, interface and visual sign-off.
+3. [Detailed AI Coding Prompts](AI-CODING-PROMPTS.md) — sequential, copy-paste prompts. Give the coding assistant one phase at a time.
+4. [3D Asset Pipeline](3D-ASSET-PIPELINE.md) — free texture sourcing, asset intake, optimisation, credits and download workflow.
+5. [Asset Manifest](ASSET-MANIFEST.json) and [Asset Credits](ASSET-CREDITS.md) — exact texture list and attribution.
+6. [Research References](RESEARCH-REFERENCES.md) — technical and astronomy sources.
 
-1. Explore first; learn through the interaction.
-2. Mouse, touch, keyboard and visible controls always work without microphone or camera permissions.
-3. Label scale simplifications honestly; do not imply a compressed diagram is physically to scale.
-4. Build in small tested phases and keep the local preview working.
-5. The MVP must not depend on a paid AI API, account, database or backend.
-6. Mobile is a first-class experience.
+## Visual direction
 
-## Planned stack
+Build a cinematic digital planetarium, not a generic dashboard or toy-like solar-system diagram. Each planet must have a distinctive, credible look, properly aligned maps, coherent lighting and a deliberate close-up composition. Earth should use day/night/cloud layers; Saturn should have a convincing translucent ring system; the Sun should have restrained luminosity. The interface must feel premium, editorial and responsive.
 
-React + TypeScript + Vite, Three.js via React Three Fiber, Drei, Lucide React, browser Speech Synthesis, optional speech recognition, and optional later-stage MediaPipe hand tracking. Verify dependency version compatibility before installing.
+Owner-supplied inspiration video: https://www.youtube.com/watch?v=wXepiOtrD28&list=WL&index=1
 
-## Build rule
+Inspect the video directly when playback is available. Do not pretend to have watched it if it cannot be accessed, and do not copy its exact UI, footage, code or protected assets.
 
-Read the handbook first. Give the AI coding assistant one prompt at a time from [AI-CODING-PROMPTS.md](AI-CODING-PROMPTS.md). After every phase inspect the live browser preview, run lint/typecheck/build, complete the phase checklist, and commit the working result before moving on.
+## Zero-cost stack and assets
 
-## Status
+- React + TypeScript + Vite
+- Three.js through React Three Fiber and Drei
+- Browser Speech Synthesis for narration
+- Optional speech recognition and later MediaPipe hand tracking
+- Free fonts / system fonts and open-source libraries
+- Free Solar System Scope 2K textures under CC BY 4.0 (attribution required)
+- NASA 3D Resources for individually reviewed free models
+- Free static hosting such as Vercel Hobby
 
-This repository currently contains the project documentation foundation. It is not a claim that the application has already been implemented.
+No paid APIs, subscriptions, premium models, paid fonts or paid hosting dependency in the MVP.
 
-Start with [the complete handbook](MASTER-HANDBOOK.md), then use prompt 01.
+### Download the planet texture set
+
+The repo includes a Node.js 18+ downloader and manifest. After Phase 2 has created the app, run:
+
+```bash
+node scripts/download-assets.mjs --dry-run
+node scripts/download-assets.mjs
+```
+
+The real image files should appear in `public/assets/textures/`. Inspect them, then commit and push them. The presence of the script alone does not mean the binary textures are already downloaded.
+
+## Build rules
+
+- Keep the local preview working throughout development.
+- Use one prompt at a time; do not ask AI to build the entire product in one shot.
+- Inspect every phase in a real browser, not just by reading code.
+- Run lint, typecheck and production build after every phase.
+- Test on desktop and a real phone.
+- Keep mouse, touch and visible controls working without mic/camera permission.
+- Label compressed scale and illustrative texture maps honestly.
+- Commit working phases to GitHub with descriptive messages.
+
+## Current repository status
+
+This repository currently contains the documentation foundation, detailed prompt sequence, visual guide, asset manifest, asset credits and automated texture downloader. The app implementation has not yet begun. The texture downloader still needs to be run in the local development environment to add the actual binary image files to GitHub.
+
+Start with [AI-CODING-PROMPTS.md](AI-CODING-PROMPTS.md), Phase 1.
