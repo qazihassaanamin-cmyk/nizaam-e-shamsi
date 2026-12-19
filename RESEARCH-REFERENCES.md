@@ -158,3 +158,30 @@ limit of 1,000 requests/hour per registered API key and lower DEMO_KEY limits
 The portal notes the legacy APOD API was scheduled for archival on December 1,
 2026, and the Mars Rover API has been archived. Use the current APOD documentation
 and currently supported NASA endpoints rather than copying old tutorials.
+
+
+## Moon explorer and full-system preview references
+
+### NASA Moon science and numeric facts
+- NASA Moon facts: https://science.nasa.gov/moon/facts/
+- NASA/NSSDC Planetary Fact Sheet (includes the Moon and Pluto): https://nssdc.gsfc.nasa.gov/planetary/factsheet/
+- NASA Moon exploration overview: https://science.nasa.gov/moon/exploration/
+- NASA Moon missions: https://science.nasa.gov/moon/missions/
+
+NASA's Moon facts page gives a mean Earth–Moon distance of about 384,400 km, a radius of about 1,740 km, and explains synchronous rotation. Use the NSSDC fact sheet for tabulated measurements and record definitions/units. Distinguish the Moon's approximately 27.3-day sidereal orbit/rotation from the approximately 29.5-day phase cycle seen from Earth. Do not call the far side the "dark side".
+
+### NASA lunar visual assets
+- NASA SVS CGI Moon Kit: https://science.nasa.gov/svs/cgi-moon-kit/
+  - Includes a 2048 × 1024 colour map and separate elevation/displacement maps.
+  - The current colour map is a visualisation map assembled from LRO camera data; the page says it is optimised for aesthetics, not scientific applications. The displacement data is from LRO's LOLA instrument products.
+  - Page credit includes NASA Goddard Space Flight Center, visualizer Ernie Wright (USRA), and scientist Noah Petro (NASA/GSFC). Check the current page and full credits at download time.
+- NASA SVS Moon 3D Models for Web, AR, and Animation: https://svs.gsfc.nasa.gov/14959
+  - Models are made with imagery and topographic data from NASA's Lunar Reconnaissance Orbiter.
+  - The page lists moon_small.glb at about 13.2 MB and moon.glb at about 51.4 MB. The small model is the first candidate to inspect for browser use.
+  - Displayed credit: NASA's Goddard Space Flight Center; producer Dan Gallagher (eMITS); data provider Ernie Wright (USRA); data analysts Tuomas Kankola and Josh Klint (Leadwerks Game Engine); technical support Aaron E. Lepsch (ADNET Systems, Inc.).
+- NASA Images and Media Usage Guidelines: https://www.nasa.gov/nasa-brand-center/images-and-media/
+
+NASA media guidance and the exact asset page must be reviewed before bundling. The Moon map is a visualisation product, not a substitute for scientific measurement data. Do not claim a candidate is downloaded until the binary is in the repository and its rendering/credit have been checked.
+
+### Whole-system layout and scientific caveat
+NASA Solar System facts are the reference for planet ordering and body data. A compact browser overview must compress distances, and the Earth–Moon pair may need a separate additional compression. Display a clear not-to-scale disclosure and preserve the correct orbital order. The first overview scope is the Sun, eight planets and Earth's Moon; add asteroid belts, dwarf planets and additional moons as optional layers only after the required overview works.
