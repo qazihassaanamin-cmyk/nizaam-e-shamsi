@@ -15,6 +15,8 @@ import {
 import { NarrationControls } from "../speech/NarrationControls";
 import { getNarrationText } from "../speech/narrationText";
 import { useNarration } from "../speech/useNarration";
+import { useVoiceCommands } from "../speech/useVoiceCommands";
+import type { VoiceNavigationCommand } from "../speech/voiceCommands";
 import {
   parseQualityPreference,
   readQualityPreference,
@@ -28,7 +30,7 @@ const SolarSystemScene = lazy(() =>
   })),
 );
 
-function Icon({ name }: { name: "home" | "help" | "zoom" | "zoomOut" | "sound" | "learn" | "close" }) {
+function Icon({ name }: { name: "home" | "help" | "zoom" | "zoomOut" | "sound" | "learn" | "close" | "mic" }) {
   const paths = {
     home: <><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10.5V20h13v-9.5M9 20v-6h6v6" /></>,
     help: <><circle cx="12" cy="12" r="9" /><path d="M9.8 9a2.3 2.3 0 1 1 3.2 2.1c-.8.4-1 1.1-1 2" /><path d="M12 16.8h.01" /></>,
@@ -37,6 +39,7 @@ function Icon({ name }: { name: "home" | "help" | "zoom" | "zoomOut" | "sound" |
     sound: <><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" /></>,
     learn: <><path d="M3 5.5h6a3 3 0 0 1 3 3v10a3 3 0 0 0-3-3H3z" /><path d="M21 5.5h-6a3 3 0 0 0-3 3v10a3 3 0 0 1 3-3h6z" /></>,
     close: <><path d="m6 6 12 12M18 6 6 18" /></>,
+    mic: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8" /></>,
   };
 
   return (
@@ -113,6 +116,15 @@ export default function App() {
     setSelectedId("sun");
     setFocusedId(null);
   }, [resetNarration]);
+  const handleVoiceCommand = useCallback((command: VoiceNavigationCommand) => {
+    setEducationOpen(false);
+    if (command.type === "overview") {
+      handleOverview();
+      return;
+    }
+    handleSelect(command.id);
+  }, [handleOverview, handleSelect]);
+  const voiceCommands = useVoiceCommands(handleVoiceCommand);
   const handleEducationTabChange = useCallback((tab: EducationTab) => {
     if (tab !== educationTab) resetNarration();
     setEducationTab(tab);
@@ -240,6 +252,16 @@ export default function App() {
         </div>
         <button
           type="button"
+          onClick={voiceCommands.listening ? voiceCommands.stop : voiceCommands.start}
+          aria-pressed={voiceCommands.listening}
+          aria-label={voiceCommands.listening ? "Stop voice command listening" : "Start voice commands"}
+          title={voiceCommands.supported ? "Say: show Mars, go to Jupiter, or overview" : "Voice commands are not supported in this browser"}
+        >
+          <Icon name="mic" />
+          <span>{voiceCommands.listening ? "Stop" : "Voice"}</span>
+        </button>
+        <button
+          type="button"
           onClick={handleNarrationToggle}
           disabled={narration.status === "loading"}
           aria-label={
@@ -274,6 +296,12 @@ export default function App() {
           <span>Help</span>
         </button>
       </div>
+
+      {voiceCommands.message && (
+        <p className={`voice-command-status ${voiceCommands.listening ? "is-listening" : ""}`} role="status" aria-live="polite">
+          {voiceCommands.message}
+        </p>
+      )}
 
       <p className="scale-note">Illustrative view — not to scale</p>
 
@@ -322,6 +350,7 @@ export default function App() {
               55 fps on capable desktop profiles.
             </p>
             <p>When configured, Groq receives narration text; otherwise your browser voice is used.</p>
+            <p>Voice navigation is separate from narration. Press Voice, allow microphone access, and say “show Mars”, “go to Jupiter” or “overview”. One command is recognised per activation; press Stop to cancel listening.</p>
             <p className="credit-line">
               Planetary textures: Solar System Scope, CC BY 4.0.
             </p>
