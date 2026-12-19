@@ -1,4 +1,4 @@
-# NIZAAM-E-SHAMSI — Visual Design & 3D Quality Bible
+# nizaam-e-shamsi — Visual Design & 3D Quality Bible
 
 > The visual standard for the product. Treat this as a production brief, not optional inspiration. A working feature that looks unfinished is not visually complete.
 
@@ -31,7 +31,7 @@ The visual reference language is high-end space photography, observatory interfa
 ## 3. Brand and art direction
 
 ### Identity
-- Product name: **NIZAAM-E-SHAMSI**
+- Product name: **nizaam-e-shamsi**
 - Urdu: **نِظَامِ شَمْسِی**
 - Tagline: **Explore Beyond Your World.**
 - Voice: curious, confident, calm, intelligent and welcoming.
@@ -357,7 +357,7 @@ Before starting visual implementation, the design/coding agent should attempt to
 - HUD / typography / information hierarchy;
 - pacing, sound and interaction feedback.
 
-If playback is unavailable, explicitly state that the video could not be inspected and use the rest of this guide as the source of truth. Do not invent a summary. Do not copy footage, code, logo, exact layout, textures or proprietary assets. NIZAAM-E-SHAMSI must have its own identity.
+If playback is unavailable, explicitly state that the video could not be inspected and use the rest of this guide as the source of truth. Do not invent a summary. Do not copy footage, code, logo, exact layout, textures or proprietary assets. nizaam-e-shamsi must have its own identity.
 
 ## 14. Free asset requirement
 
@@ -371,7 +371,7 @@ For the exact commands see [3D-ASSET-PIPELINE.md](3D-ASSET-PIPELINE.md) and [AI-
 ## 15. Mission Hangar and space-exploration visual direction
 
 The Mission Hangar is a curated aerospace museum and cinematic mission archive. It
-must feel like part of NIZAAM-E-SHAMSI, not a disconnected dashboard or generic game.
+must feel like part of nizaam-e-shamsi, not a disconnected dashboard or generic game.
 
 ### Spacecraft gallery
 - Let one selected spacecraft dominate a calm dark stage or orbital environment.
