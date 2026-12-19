@@ -959,3 +959,34 @@ Do not proceed to unrelated features until the whole-system overview and Moon se
 7. Complete one guided mission and one quiz question.
 8. Play a planet narration with transcript.
 9. Show a real phone layout. Demonstrate voice only if reliable on that device.
+
+---
+
+## Short missions must be visual, interactive and asset-led
+
+Short missions are **playable 3D experiences, not text-only reading exercises**. The visitor should learn by seeing and doing something in the scene. Do not turn a mission into a long description inside a card, a sequence of paragraphs or a slideshow of text.
+
+For each short mission, design a focused experience with:
+- a clear objective and a short instruction;
+- a visible destination, spacecraft, surface feature or mission event;
+- a meaningful action such as travelling, approaching, orbiting, landing, inspecting, comparing or collecting a sample;
+- a visual result that explains what happened and why it matters;
+- only brief supporting text: labels, captions, safety/context notes, verified facts and a short explanation;
+- an optional short knowledge check, followed by a clear return to exploration.
+
+Use the actual 3D scene and camera to tell the story. Animate only what is useful to understanding the real event or scientific idea. A short mission should feel concise and replayable, not like a lengthy text lesson. Keep it usable with mouse, touch and keyboard; never make voice, webcam or paid services required.
+
+### Free NASA and space-agency assets
+
+Prefer suitable **free, locally stored assets from NASA and other reputable space/science agencies** to make missions visually rich. Check NASA 3D Resources, NASA Scientific Visualization Studio, JPL and other official agency collections, as well as the existing project asset pipeline. NASA is a preferred source, not a blanket licence: inspect the exact asset page, creator/contributor credit, third-party notices and applicable reuse terms before downloading or shipping anything. Check other agencies' terms individually too.
+
+Asset rules:
+1. Prefer original, approved 3D models, spacecraft models, terrain/shape models, maps, photographs, videos and mission visualisations that directly support the mission.
+2. Download approved assets into the repository (for example under `public/assets/missions/`); do not rely on hotlinked files at runtime.
+3. Record the exact source page, direct asset URL where available, creator/agency, credit wording, licence or usage terms, date checked, local file path and intended mission in `MISSION-ASSET-MANIFEST.json` and `ASSET-CREDITS.md`.
+4. Verify that each downloaded file is real, non-empty, viewable/loadable and suitable for the scene. Optimise large models and media for browser performance while preserving required attribution.
+5. Do not assume that an asset is reusable just because it is on a NASA website, marked free to view, or downloadable. Do not use restricted third-party media, paid packs, paywalled APIs or assets with unclear rights. Do not use NASA insignia or imply NASA endorsement.
+6. If no suitable approved asset exists, create an original procedural model or clearly labelled 3D reconstruction. Do not pretend it is official mission footage or an original NASA model.
+7. If an asset cannot be downloaded or its usage terms cannot be verified, report the exact blocker and use an honest original fallback; never claim the asset is included when only a link or download script exists.
+
+Keep the mission scientifically and historically accurate. Distinguish real mission events from simulated visitor actions, and label reconstructions or compressed routes clearly. A model should represent the correct spacecraft and its actual role. Keep each mission small enough to finish in a short visit and test it end-to-end on desktop and mobile.
