@@ -411,7 +411,7 @@ Do not claim a test passed unless it was actually run.
 
 Coding prompt:
 
-\`\`\`text
+```text
 Read MASTER-HANDBOOK.md, VISUAL-QUALITY-GUIDE.md, 3D-ASSET-PIPELINE.md,
 ASSET-CREDITS.md, RESEARCH-REFERENCES.md and MISSION-ASSET-MANIFEST.json first.
 Inspect the actual application and preserve the working Solar System.
@@ -529,7 +529,7 @@ ACCEPTANCE
 - [ ] Every asset has exact credits, source and usage notes.
 - [ ] Desktop, mobile, keyboard and touch work.
 - [ ] Existing planet features still work; lint, typecheck and build pass.
-\`\`\`
+```
 
 ## Phase 15 — Moon exploration story: from the first probes to Apollo 11
 
@@ -538,7 +538,7 @@ Begin with early robotic probes and finish with the first human Moon landing.
 
 Coding prompt:
 
-\`\`\`text
+```text
 Read the lunar history sources in RESEARCH-REFERENCES.md and the mission-story
 requirements in MASTER-HANDBOOK.md. Build STORY MODE titled
 "Journey to the Moon: From the First Probes to Apollo 11".
@@ -645,7 +645,7 @@ FACT-CHECK / ACCEPTANCE
 - [ ] Narration is original, user-initiated and captioned.
 - [ ] Story can be completed on desktop and mobile.
 - [ ] Existing Mission Hangar and Solar System features still work.
-\`\`\`
+```
 
 
 ## After every phase — required checklist
