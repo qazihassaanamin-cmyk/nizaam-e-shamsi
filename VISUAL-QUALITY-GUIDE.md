@@ -366,3 +366,52 @@ All textures, models, fonts, icons and tools used for the prototype must have a 
 Use the Solar System Scope texture maps under CC BY 4.0 with the attribution specified in `ASSET-CREDITS.md`. NASA 3D models may be used when the individual asset page and NASA media guidelines permit the intended reuse. Skip third-party assets if usage is unclear. "Free to view" is not enough; no paid packs, subscriptions, ripped YouTube footage or unapproved image-search downloads.
 
 For the exact commands see [3D-ASSET-PIPELINE.md](3D-ASSET-PIPELINE.md) and [AI-CODING-PROMPTS.md](AI-CODING-PROMPTS.md), Phase 4.
+
+
+## 15. Mission Hangar and space-exploration visual direction
+
+The Mission Hangar is a curated aerospace museum and cinematic mission archive. It
+must feel like part of NIZAAM-E-SHAMSI, not a disconnected dashboard or generic game.
+
+### Spacecraft gallery
+- Let one selected spacecraft dominate a calm dark stage or orbital environment.
+  Use a 3D turntable, deliberate lighting and a readable silhouette.
+- Show actual vehicle name, class, operator, real mission role, era, destinations
+  visited and source/credit. Label real assets versus fictional NIZAAM Explorer.
+- Avoid random sci-fi greebles, fake NASA decals, unreadable technical HUDs and
+  excessive coloured engine glows.
+- The 3D model is the hero; filters and text should support it rather than dominate.
+
+### Journey and destination views
+- Show origin, destination, a route line and stage captions. Keep a visible
+  "simulated journey" notice for fictional trips.
+- Earth orbit should show Earth's curvature and subtle atmosphere. Never show a
+  Shuttle departing Earth for another planet.
+- Lunar scenes need stark directional sunlight, long shadows, a black sky without
+  blue atmospheric haze, credible grey regolith and a sense of scale.
+- Mars scenes should feel dusty and restrained. Rover models must sit plausibly on
+  the ground. Explain Ingenuity's actual Mars rotorcraft role.
+- Asteroid views should use sourced shape models. Disclose low-detail or reconstructed
+  geometry. Optimise high-poly source models before mobile use.
+- Deep-space telescope targets should become observation compositions: show the
+  observatory in context and the nebula/galaxy as imagery or data visualisation.
+  Never invent a solid landing surface for a nebula.
+
+### Apollo 11 story presentation
+- Build a cinematic chronology from early robotic lunar missions to Apollo 11.
+- Pair each chapter with one clear scene: lunar flyby, far-side imagery, robotic
+  lander, lunar mapping, Apollo 8 orbit, Apollo 10 rehearsal, Saturn V launch,
+  Columbia/Eagle journey, lunar landing, surface work and return.
+- Separate archival images/video from new 3D scenes with clear labels.
+- Show crew names and roles accurately. Do not invent dialogue or reactions.
+- Keep timeline, captions, skip, pause and chapter controls usable on small phones.
+
+### Mission visual quality checks
+- [ ] Every real spacecraft has accurate role labels and a credit/source entry.
+- [ ] No Space Shuttle-to-Moon/Mars depiction.
+- [ ] NIZAAM Explorer is clearly marked fictional/conceptual.
+- [ ] Lunar surface has no fabricated atmosphere or exaggerated effects.
+- [ ] Asteroid and deep-space observation scenes are visually distinct.
+- [ ] Reconstructed scenes are not passed off as archival footage.
+- [ ] Mobile story controls do not cover the main scene.
+- [ ] Hangar meets the existing visual and performance standards.
