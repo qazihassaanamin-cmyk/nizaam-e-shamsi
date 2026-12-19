@@ -4,7 +4,7 @@
 
 ## 1. Start here: the product in plain language
 
-NIZAAM-E-SHAMSI is a browser-based interactive science museum for the Solar System. A visitor sees a 3D scene, selects a planet, travels closer, rotates and zooms, reads or hears verified facts, and completes a short learning activity. It should work on ordinary desktop and mobile browsers without downloads, VR hardware, accounts, paid APIs or a backend for the first release.
+NIZAAM-E-SHAMSI is a browser-based interactive space and astronomy museum. A visitor explores a 3D Solar System, selects worlds, travels closer, rotates and zooms, learns from sourced facts, and later explores real spacecraft, robotic missions, small bodies and deep-space observations through a Mission Hangar and narrated mission stories. It should work on ordinary desktop and mobile browsers without downloads, VR hardware, accounts, paid APIs or a backend for the first release.
 
 ### What each technology does
 
@@ -75,9 +75,11 @@ Principles:
 - Keyboard shortcuts and richer accessibility polish.
 
 ### P2 — stretch / post-hackathon
-- MediaPipe hand gestures.
-- Local planet Q&A dialogue beyond curated FAQ.
-- More moons, dwarf planets, asteroid belt and spacecraft.
+- Mission Hangar with NASA spacecraft, stations, rovers, probes, observatories, asteroids and comets.
+- A complete Moon exploration story from early robotic probes to Apollo 11, followed by other mission stories.
+- A clearly fictional NIZAAM Explorer vehicle for simulated journeys beyond Earth orbit.
+- More moons, dwarf planets, asteroid belt and deep-space observation targets.
+- MediaPipe hand gestures and local planet/mission Q&A dialogue beyond curated FAQ.
 - Teacher mode, saved progress, classroom features.
 - Real-time ephemeris, multiplayer, VR/AR and backend accounts.
 
@@ -176,6 +178,7 @@ src/
     hud/
     planet/
     education/
+    mission/
     accessibility/
   scene/
     SolarSystemScene.tsx
@@ -187,6 +190,9 @@ src/
   data/
     planets.ts
     missions.ts
+    spacecraft.ts
+    destinations.ts
+    missionStories.ts
     quiz.ts
   hooks/
   services/
@@ -323,6 +329,7 @@ Targets are goals to measure, not promises:
 - Aim for a stable, responsive experience on typical recent phones and laptops.
 - Prefer 30–60 FPS depending on device capability; do not claim guaranteed 60 FPS on all phones.
 - Use adaptive device quality: reduce star count, texture resolution, shadows and post-processing on weaker devices.
+- Load spacecraft, rovers, observatories and high-detail small-body meshes only when selected.
 - Use compressed and appropriately sized textures.
 - Avoid unnecessary React state updates per animation frame.
 - Dispose of Three.js geometries, materials and textures when removed.
@@ -584,3 +591,108 @@ Never add paid asset dependencies. Use free/openly reusable files and keep their
 9. Test desktop and mobile and deploy.
 
 Use one prompt at a time from [AI-CODING-PROMPTS.md](AI-CODING-PROMPTS.md). Do not start hand tracking until the MVP and visual sign-off checklist pass.
+
+
+## 24. Mission Hangar: explore more than planets
+
+After the core planetarium is stable, expand NIZAAM-E-SHAMSI into a wider space
+exploration museum. The Mission Hangar includes:
+- **Crewed spacecraft and launch systems:** Space Shuttle, Apollo Saturn V,
+  Command/Service Module and Lunar Module, with historically correct context.
+- **Stations and satellites:** International Space Station and selected satellites.
+- **Robotic explorers:** Mars rovers, Ingenuity, lunar orbiters/landers, Voyager,
+  OSIRIS-REx and other probes with documented mission histories.
+- **Small bodies:** asteroid Bennu and selected comets/asteroids with sourced
+  shape models and mission histories.
+- **Outer-world exploration:** moons, dwarf planets and probe flyby/orbit missions.
+- **Space observatories:** Hubble, James Webb and other observatories, with nebulae,
+  galaxies and exoplanets presented as telescope observation targets.
+
+### Real spacecraft versus visitor simulator
+
+The real Space Shuttle was an Earth-orbit vehicle. NASA records 135 Shuttle missions
+from its first launch in 1981 to the final landing in 2011. It helped construct the
+ISS, deployed and serviced satellites and supported research. It did not travel
+to the Moon or another planet. The Shuttle can be used for Earth-orbit history and
+experiences only.
+
+For free exploration between planets and other destinations, create an original
+fictional craft called the **NIZAAM Explorer** (working name). Mark it clearly as
+a conceptual simulator vehicle, not a real NASA spacecraft. It can provide short,
+guided visual journeys to educational destinations. Routes, travel durations and
+flight controls are simulated, not real orbital mechanics or mission telemetry.
+
+Real craft must be represented only in their documented roles: a rover explores
+a surface, a flyby probe passes a body, an orbiter stays in orbit, a lander lands
+only where it actually landed, and a telescope observes distant objects.
+
+### Moon exploration story
+
+The first full mission story is **Journey to the Moon: From the First Probes to
+Apollo 11**. It begins before Apollo with the early robotic lunar missions, then
+shows how mapping and landing experiments prepared the way for crewed exploration.
+
+The chronology must distinguish:
+- Luna 1's lunar flyby, Luna 2's lunar impact and Luna 3's first far-side images (1959).
+- Ranger close-up photography and the robotic Luna 9 first successful soft landing
+  (February 1966).
+- Surveyor 1's first successful U.S. soft landing (June 1966) and Lunar Orbiter mapping.
+- Apollo 8's first crewed lunar orbit (December 1968), followed by Apollo 10's
+  landing rehearsal (May 1969).
+- Apollo 11 launch on July 16, 1969; lunar landing in the Sea of Tranquility on
+  July 20; return and Pacific splashdown on July 24.
+
+Apollo 11's crew:
+- Neil Armstrong — commander.
+- Michael Collins — command module pilot; remained in lunar orbit in Columbia.
+- Buzz Aldrin — lunar module pilot; descended with Armstrong in Eagle.
+
+Armstrong was the first human to step onto the lunar surface; Aldrin followed.
+Apollo 11 was the first crewed lunar landing, not the first robotic spacecraft to
+visit, impact or soft-land on the Moon. The story must explain this distinction.
+All dates, events, landing sites, vehicles and crew roles need NASA/NSSDCA sources.
+Use original narration based on facts, not invented dialogue or emotions. Label
+recreated 3D scenes as reconstructions and archival media with exact credits.
+
+### Mission content model and module boundaries
+
+Add typed local data rather than mixing mission history into planet facts:
+- Destination: id, name, kind (orbit, planet, moon, asteroid, comet, observation
+  target), parent body, verified coordinates if available, summary, scene id, sources.
+- Spacecraft: id, name, category, real-or-conceptual status, operator, actual role,
+  compatible historical missions, model path, asset credit and source records.
+- Mission: id, name, agency/operator, dates, objective, spacecraft IDs, destination
+  IDs, mission type (flyby, orbit, landing, sample return, crewed flight), events
+  and sources.
+- Timeline event: id, mission id, date/time and time zone where known, title,
+  description, media reference, scene cue, narration, sources and caveats.
+
+Keep data in separate modules such as spacecraft.ts, destinations.ts,
+missionStories.ts and missions.ts. Keep route state, story playback state, asset
+credits and 3D rendering separate.
+
+### Mission learning flow
+
+Use the same pattern as planet learning:
+1. Observe the craft or destination.
+2. Read/listen to a concise, sourced explanation.
+3. Explore a route, landing site, model or observation view.
+4. Answer a short knowledge check.
+5. Explain the answer and offer a return-to-exploration action.
+
+Do not make every destination and story mandatory for the MVP. Keep the core planet
+experience reliable first; then deliver Mission Hangar and Apollo 11 story as
+complete, separately testable additions.
+
+### NASA model and media acquisition
+
+NASA's 3D Resources catalogue contains categories such as Asteroid, Lunar, Mars,
+Rocket, Satellite and Shuttle, and offers formats including GLB. The hub describes
+its assets as free to download/use subject to NASA Images and Media Usage Guidelines.
+Inspect each exact asset page, contributor credit and any third-party notice before
+download. A catalogue listing is not proof the binary is already in this repository.
+
+NASA imagery/media can generally be used under NASA's media guidelines, but NASA
+pages may contain third-party content with separate restrictions. NASA insignia,
+logotype and identifiers are protected; do not use them as project branding or
+imply NASA sponsorship or endorsement.
