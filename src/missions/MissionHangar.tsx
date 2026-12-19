@@ -138,7 +138,7 @@ function ModelUnavailable({ assetName }: { assetName: string }) {
   );
 }
 
-function DownloadedCraft({
+export function DownloadedCraft({
   assetPath,
   name,
   journeyMode,

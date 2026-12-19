@@ -31,6 +31,8 @@ import {
   type QualityTier,
 } from "../scene/quality";
 
+import "../styles/experiences.css";
+const MoonStory = lazy(() => import("../missions/MoonStory"));
 const SolarSystemScene = lazy(() =>
   import("../scene/SolarSystemScene").then((module) => ({
     default: module.SolarSystemScene,
@@ -82,6 +84,7 @@ export default function App() {
   const [focusedId, setFocusedId] = useState<PlanetId | null>(null);
   const [educationOpen, setEducationOpen] = useState(false);
   const [educationTab, setEducationTab] = useState<EducationTab>("profile");
+  const [story, setStory] = useState(false);
   const [hangarOpen, setHangarOpen] = useState(false);
   const [solarSceneMounted, setSolarSceneMounted] = useState(true);
   const [qualityPreference, setQualityPreference] = useState(readQualityPreference);
@@ -295,6 +298,19 @@ export default function App() {
         </div>
       </header>
 
+      <nav className="expeditions" aria-label="Experiences">
+        <button onClick={() => {
+          if (voiceListening) stopVoiceCommands();
+          resetNarration();
+          setStory(true);
+        }}>Moon story</button>
+      </nav>
+      {story && <Suspense fallback={<p role="status">Opening Moon story?</p>}>
+        <MoonStory narration={narration} close={() => {
+          resetNarration();
+          setStory(false);
+        }} />
+      </Suspense>}
       <nav className="planet-nav" aria-label="Celestial bodies">
         <span className="nav-index">{String(planets.findIndex((planet) => planet.id === selectedId) + 1).padStart(2, "0")} / {String(planets.length).padStart(2, "0")}</span>
         <div className="planet-list">
@@ -318,7 +334,7 @@ export default function App() {
           <span>Solar System</span>
           <span>Illustrative view — not to scale</span>
         </div>
-        {solarSceneMounted && (
+        {solarSceneMounted && !story && (
           <Suspense fallback={<div className="scene-fallback" role="status">Preparing the planetarium…</div>}>
             <SolarSystemScene
               selectedId={selectedId}
