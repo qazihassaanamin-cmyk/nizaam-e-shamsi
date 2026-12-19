@@ -84,3 +84,15 @@ and are not project branding.
 After acquisition, add the exact local path, file size, conversion/optimisation
 changes, date checked and required attribution to the Additional assets table above.
 Keep candidate and acquired states distinct.
+
+
+## Moon asset candidates — not downloaded or approved yet
+
+The repository's Solar System Scope texture list already includes 2k_moon.jpg. The following NASA sources are alternatives/additional candidates. Do not describe them as bundled until their binary files are downloaded, inspected, usage conditions checked and committed.
+
+| Candidate | Source / displayed credit | File and reported size | Source page | Status |
+|---|---|---|---|---|
+| NASA Moon web model | NASA's Goddard Space Flight Center; producer Dan Gallagher (eMITS); data provider Ernie Wright (USRA); analysts Tuomas Kankola and Josh Klint; technical support Aaron E. Lepsch | moon_small.glb, 13.2 MB | https://svs.gsfc.nasa.gov/14959 | Candidate — not downloaded |
+| NASA Moon colour map | NASA Goddard Space Flight Center; visualizer Ernie Wright (USRA); scientist Noah Petro (NASA/GSFC) | lroc_color_2k.jpg, 2048 × 1024 | https://science.nasa.gov/svs/cgi-moon-kit/ | Candidate — not downloaded |
+
+The CGI Moon Kit page describes the colour map as a visualisation product optimised for appearance, not scientific measurement. Its separate LOLA elevation data has different technical units/formats; do not apply it as a colour texture. Check the exact page and usage guidance when downloading.
