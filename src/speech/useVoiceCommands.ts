@@ -32,7 +32,7 @@ interface SpeechRecognitionLike {
 
 type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
 
-interface SpeechRecognitionWindow extends Window {
+interface SpeechRecognitionWindow {
   SpeechRecognition?: SpeechRecognitionConstructor;
   webkitSpeechRecognition?: SpeechRecognitionConstructor;
 }
@@ -47,7 +47,7 @@ export interface VoiceCommandsController {
 
 function getSpeechRecognitionConstructor() {
   if (typeof window === "undefined") return undefined;
-  const speechWindow = window as SpeechRecognitionWindow;
+  const speechWindow = window as unknown as SpeechRecognitionWindow;
   return speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
 }
 
