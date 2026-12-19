@@ -1,4 +1,4 @@
-# NIZAAM-E-SHAMSI — AI Assistant Architecture
+# nizaam-e-shamsi — AI Assistant Architecture
 
 ## Purpose
 
@@ -22,28 +22,36 @@ Use both only where each adds value. Do not send every user question to every
 NASA endpoint. First retrieve the relevant facts from the project's local,
 curated knowledge base; request live data only when the question genuinely needs it.
 
-## Recommended free prototype provider
+## Provider: GroqCloud Free Plan
 
-Start with OpenRouter's free-model API.
+Use GroqCloud, matching the working Groq integration pattern already used by
+KAROBAR IQ. Use Groq's OpenAI-compatible chat-completions endpoint from a
+server-only handler:
 
-- Free-model catalogue: https://openrouter.ai/models?max_price=0
-- Free-model router: https://openrouter.ai/collections/free-models/
-- FAQ: https://openrouter.ai/docs/faq
-- Limits: https://openrouter.ai/docs/api_reference/limits
-- Pricing: https://openrouter.ai/pricing
-- Quickstart: https://openrouter.ai/docs/quick-start
+`https://api.groq.com/openai/v1/chat/completions`
 
-OpenRouter documents an OpenAI-compatible chat-completions endpoint and a free
-model router called openrouter/free. At the time these docs were checked, free
-model variants were limited to 20 requests per minute and 50 requests per day
-for accounts with less than $10 in purchased credits. Free variants do not require
-a credit purchase.
+Default model candidate: `openai/gpt-oss-120b`, the model currently documented
+for KAROBAR IQ. Set it through `GROQ_MODEL`; verify the model is still available
+to this Groq organisation before implementation and deployment. Do not blindly
+copy the older `llama-3.3-70b-versatile` value from the old KAROBAR IQ
+`.env.example`.
 
-This is a small prototype/demo allowance. It is not unlimited, it may be shared
-at account/provider level, and free models can change or become temporarily
-unavailable. Verify the actual account's current quota and the selected model
-before implementation and again before a public demo. Do not purchase credits or
-use a paid model without explicit owner approval.
+Official references:
+- Groq quickstart: https://console.groq.com/docs/quickstart
+- Supported models: https://console.groq.com/docs/models
+- Rate limits: https://console.groq.com/docs/rate-limits
+- OpenAI compatibility: https://console.groq.com/docs/openai
+- Data retention: https://console.groq.com/docs/your-data
+- Billing FAQs: https://console.groq.com/docs/billing-faqs
+
+As checked on 19 December 2026, Groq's official Free Plan table lists these
+limits for `openai/gpt-oss-120b`: 10 requests per minute (RPM), 100 requests
+per day (RPD), 8,000 tokens per minute (TPM) and 200,000 tokens per day (TPD).
+Limits apply at organisation level, and the table is a high-level summary.
+The exact organisation Limits page and live response headers take precedence.
+Limits and model availability may change. This is a limited prototype/demo
+allowance, not unlimited public capacity. Do not upgrade to a paid Developer
+plan or incur charges without explicit owner approval.
 
 ## Request architecture
 
@@ -54,7 +62,7 @@ Recommended path:
    the project's own backend endpoint, such as /api/ask.
 3. The server validates the request and retrieves related records from the curated
    local knowledge base.
-4. The server calls OpenRouter using the server-side API key.
+4. The server calls Groq using the server-side API key.
 5. The AI produces an explanation based on the supplied facts.
 6. The server returns answer text and source records from the retrieval result.
 7. The browser displays the explanation and clickable source links.
@@ -79,8 +87,7 @@ src/
     astronomyKnowledge.ts   # curated facts or imports from existing data
   services/
     ai/
-      provider.ts            # provider interface and response validation
-      openRouterProvider.ts  # server-only provider implementation
+      groq-handler.mjs       # shared server-only Groq request/validation logic
 .env.example
 ```
 
@@ -90,26 +97,29 @@ secrets in a browser-imported module.
 
 ## Environment variables and secret safety
 
-Server-side environment variables:
+Use these server-side environment variables, following KAROBAR IQ:
 
-- OPENROUTER_API_KEY — secret key from the OpenRouter account.
-- OPENROUTER_MODEL — optional model selection; use only a currently available
-  free model variant or openrouter/free after verifying current support.
+- `GROQ_API_KEY` — secret key created in the GroqCloud console.
+- `GROQ_MODEL` — model ID; default candidate `openai/gpt-oss-120b`.
+- `ASK_ALLOWED_ORIGINS` — optional comma-separated exact origins permitted to
+  call the API from another origin. Same-origin Vercel requests should work
+  without adding the deployed site to a cross-origin allowlist.
 
-Never name the secret VITE_OPENROUTER_API_KEY. Vite exposes variables prefixed
-with VITE_ to browser code. Never put the key in a React component, a public
+Never name the secret `VITE_GROQ_API_KEY`. Vite exposes variables prefixed
+with `VITE_` to browser code. Never put the key in a React component, a public
 config file, browser local storage, GitHub, screenshots or chat messages.
 
-Create .env.example with placeholder names only. Store the real local key in a
-gitignored .env.local file or another server-only local environment. Add the key
-to Vercel Project Settings → Environment Variables for deployed functions.
-Never commit .env or .env.local. Check the final production bundle and browser
-network requests to confirm that the key is not exposed.
+Create `.env.example` with placeholder names only. Store the real local key in a
+gitignored `.env.local` file. Add the key to Vercel Project Settings →
+Environment Variables for deployed functions. Never commit `.env` or
+`.env.local`. Check the final production bundle and browser network requests
+to confirm that the key is not exposed.
 
-Use Vercel serverless functions when the app is deployed there. Local Vite alone
-does not automatically execute a Vercel /api function; use a compatible local
-function workflow (for example Vercel CLI) or an explicit local server proxy.
-Document the exact command and test the same endpoint locally and in production.
+Follow the KAROBAR IQ development/deployment pattern: a shared handler module,
+a thin Vercel function at `api/ask.js` (or the runtime-appropriate equivalent),
+and a local Node server at `127.0.0.1:3001` with Vite proxying `/api` to it.
+Inspect the actual package and Vercel setup before choosing file extensions.
+Document the local start command and test the same endpoint locally and on Vercel.
 
 ## Curated knowledge and source records
 
@@ -178,8 +188,8 @@ check representative answers and their source links.
 
 ## Rate limits, reliability and fallback
 
-The current OpenRouter free-model allowance is limited. Build the UI and backend
-to handle:
+Groq's Free Plan has model-specific request and token limits. Build the UI and
+backend to handle:
 
 - 401/403: missing or invalid key / provider permission problem;
 - 404: selected model or endpoint unavailable;
@@ -187,9 +197,11 @@ to handle:
 - 5xx / timeout / offline: provider unavailable;
 - malformed or empty model output.
 
-For 429, show a clear message that the free AI allowance is temporarily exhausted.
-Do not retry in a tight loop, rotate keys, create multiple accounts or otherwise
-bypass provider limits. Allow at most a sensible retry after a transient error.
+For 429, read Groq's `retry-after` and `x-ratelimit-*` headers when available,
+and show a clear message that a Groq Free Plan request or token limit has been
+reached. Do not retry in a tight loop, rotate keys, create multiple accounts or
+otherwise bypass provider limits. Allow at most a sensible retry after a transient
+error.
 
 Limit question length, conversation history and output size. Disable duplicate
 submissions and apply a visible cooldown. A browser-side counter is only a
@@ -213,9 +225,12 @@ For the prototype:
 - check current provider and selected model data-retention/training terms before
   making the feature public.
 
-The provider's free-tier privacy terms may differ from its paid terms. Do not
-promise that prompts are never stored or used unless the current provider terms
-explicitly support that claim.
+Groq says inference customer data is not retained by default. Inputs/outputs may
+be temporarily logged for system reliability or abuse monitoring for up to 30 days.
+Organisations can enable Zero Data Retention (ZDR) in Data Controls; verify the
+setting for this organisation rather than assuming it is enabled. Usage metadata
+is retained but does not contain customer inputs or outputs. Re-check the current
+Groq policy before public release.
 
 ## NASA API notes
 
@@ -248,9 +263,11 @@ and currently supported NASA services only.
 
 ## Official references
 
-- OpenRouter free models: https://openrouter.ai/collections/free-models/
-- OpenRouter FAQ: https://openrouter.ai/docs/faq
-- OpenRouter rate limits: https://openrouter.ai/docs/api_reference/limits
-- OpenRouter pricing: https://openrouter.ai/pricing
+- Groq quickstart: https://console.groq.com/docs/quickstart
+- Groq supported models: https://console.groq.com/docs/models
+- Groq rate limits: https://console.groq.com/docs/rate-limits
+- Groq OpenAI compatibility: https://console.groq.com/docs/openai
+- Groq data retention: https://console.groq.com/docs/your-data
+- Groq billing FAQs: https://console.groq.com/docs/billing-faqs
 - NASA Open APIs: https://api.nasa.gov/
 - NASA API authentication: https://api.nasa.gov/assets/html/authentication.html
