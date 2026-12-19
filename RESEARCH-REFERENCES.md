@@ -118,3 +118,35 @@ project branding or imply NASA sponsorship.
 
 Check exact event times, time zones and coordinates against mission records if shown
 in the app. These are the high-level story dates; do not invent telemetry or dialogue.
+
+
+## AI question-answering and live astronomy data (checked 19 December 2026)
+
+### AI model API
+- OpenRouter model catalogue: https://openrouter.ai/models?max_price=0
+- OpenRouter free models collection: https://openrouter.ai/collections/free-models/
+- OpenRouter FAQ and current free-tier rules: https://openrouter.ai/docs/faq
+- OpenRouter API limits: https://openrouter.ai/docs/api_reference/limits
+- OpenRouter pricing: https://openrouter.ai/pricing
+- OpenRouter API quickstart: https://openrouter.ai/docs/quick-start
+
+OpenRouter offers free model variants and an OpenAI-compatible chat-completions
+interface. Its current documentation states that free variants are limited to 20
+requests per minute and 50 requests per day for accounts with less than $10 in
+purchased credits; the free variants do not require a credit purchase. The
+catalogue, models, provider availability and limits can change. Re-check the
+live documentation before implementation and deployment. A free allowance is
+not an unlimited or guaranteed production capacity.
+
+### NASA APIs
+- NASA Open APIs portal: https://api.nasa.gov/
+- NASA API authentication and rate limits: https://api.nasa.gov/assets/html/authentication.html
+- NASA API documentation repository: https://github.com/nasa/api-docs
+
+NASA APIs provide structured data and media for supported NASA services; they do
+not generate conversational answers. NASA's portal currently documents a default
+limit of 1,000 requests/hour per registered API key and lower DEMO_KEY limits
+(30/hour and 50/day per IP). Check endpoint-specific limits and response headers.
+The portal notes the legacy APOD API was scheduled for archival on December 1,
+2026, and the Mars Rover API has been archived. Use the current APOD documentation
+and currently supported NASA endpoints rather than copying old tutorials.
