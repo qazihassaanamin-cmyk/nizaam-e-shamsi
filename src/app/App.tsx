@@ -1,5 +1,9 @@
 import { lazy, Suspense, useCallback, useRef, useState, type CSSProperties } from "react";
 import { planets, type PlanetId, type PlanetSummary } from "../data/planets";
+import {
+  EducationPanel,
+  type EducationTab,
+} from "../education/EducationPanel";
 
 const SolarSystemScene = lazy(() =>
   import("../scene/SolarSystemScene").then((module) => ({
@@ -31,6 +35,8 @@ export default function App() {
   const [sheetOpen, setSheetOpen] = useState(true);
   const [sceneReady, setSceneReady] = useState(false);
   const [focusedId, setFocusedId] = useState<PlanetId | null>(null);
+  const [educationOpen, setEducationOpen] = useState(false);
+  const [educationTab, setEducationTab] = useState<EducationTab>("profile");
   const [zoomRequest, setZoomRequest] = useState<{
     direction: "in" | "out";
     request: number;
@@ -46,6 +52,10 @@ export default function App() {
   const handleSceneReady = useCallback(() => setSceneReady(true), []);
   const handleZoom = useCallback((direction: "in" | "out") => {
     setZoomRequest({ direction, request: ++zoomRequestSequence.current });
+  }, []);
+  const openEducation = useCallback((tab: EducationTab) => {
+    setEducationTab(tab);
+    setEducationOpen(true);
   }, []);
   const handleOverview = useCallback(() => {
     setSelectedId("sun");
@@ -123,9 +133,13 @@ export default function App() {
               <dd>Compressed</dd>
             </div>
           </dl>
-          <button className="details-button" type="button" disabled>
+          <button
+            className="details-button"
+            type="button"
+            onClick={() => openEducation("profile")}
+          >
             Planet profile
-            <span aria-hidden="true">—</span>
+            <span aria-hidden="true">Open</span>
           </button>
         </div>
       </aside>
@@ -149,7 +163,11 @@ export default function App() {
           <Icon name="sound" />
           <span>Listen</span>
         </button>
-        <button type="button" disabled aria-label="Learning activities are available in a later phase">
+        <button
+          type="button"
+          onClick={() => openEducation("profile")}
+          aria-label="Open learning studio"
+        >
           <Icon name="learn" />
           <span>Learn</span>
         </button>
@@ -181,6 +199,15 @@ export default function App() {
           </section>
         </div>
       )}
+
+      <EducationPanel
+        open={educationOpen}
+        selectedId={selectedId}
+        tab={educationTab}
+        onTabChange={setEducationTab}
+        onClose={() => setEducationOpen(false)}
+        onSelect={handleSelect}
+      />
     </main>
   );
 }

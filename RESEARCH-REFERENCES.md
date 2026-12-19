@@ -24,6 +24,43 @@ These references are the starting point for implementation and scientific conten
 - International Astronomical Union: https://www.iau.org/
 - IAU resolutions and definitions: https://www.iau.org/public/themes/pluto/
 
+## Phase 9 local learning content (checked 19 December 2026)
+
+The app's structured offline educational data is in `src/education/planetEducation.ts`
+and `src/education/learningActivities.ts`. Numeric planet measurements use NASA's
+NSSDC Planetary Fact Sheet - Metric:
+
+- Values: https://nssdc.gsfc.nasa.gov/planetary/factsheet/
+- Definitions and conventions: https://nssdc.gsfc.nasa.gov/planetary/factsheet/planetfact_notes.html
+
+The fact sheet was last updated 13 November 2026 when checked. The app preserves
+its conventions: diameter is equatorial; mean Sun-distance is the orbital
+semi-major axis; rotation is relative to distant stars (negative values indicate
+retrograde rotation); solar day is average noon-to-noon at the equator; orbital
+period is the listed tropical period in Earth days; gravity is equatorial and
+includes rotation, with giant-planet values at the 1-bar pressure level. These
+definitions are stored alongside the displayed values and linked in the profiles.
+
+Planet overviews, atmosphere summaries, moon examples, and selected highlights
+link to NASA's current fact pages:
+
+- Mercury: https://science.nasa.gov/mercury/facts/
+- Venus: https://science.nasa.gov/venus/venus-facts/
+- Earth: https://science.nasa.gov/earth/facts/
+- Mars: https://science.nasa.gov/mars/facts/
+- Jupiter: https://science.nasa.gov/jupiter/jupiter-facts/
+- Saturn: https://science.nasa.gov/saturn/facts/
+- Uranus: https://science.nasa.gov/uranus/facts/
+- Uranus moons: https://science.nasa.gov/uranus/moons/
+- Neptune: https://science.nasa.gov/neptune/neptune-facts/
+- Sun: https://science.nasa.gov/sun/facts/
+
+Moon lists in profiles are examples, not full inventories; changing moon counts
+are intentionally not shown. Mission-history cards link each destination to the
+relevant NASA mission record (MESSENGER, Magellan, the ISS, Perseverance, Juno,
+Cassini-Huygens, Voyager 2, or Parker Solar Probe). Mission dates and findings are
+summaries, not live spacecraft positions or telemetry.
+
 ## Content research rules
 For every numeric value displayed in the app, record the source URL, date checked, unit, and definition. Distinguish mean distance from instantaneous distance; rotation from revolution; diameter definitions; and illustrative artwork from actual imagery. If sources disagree or a value depends on a convention, document the convention instead of silently selecting a number.
 
