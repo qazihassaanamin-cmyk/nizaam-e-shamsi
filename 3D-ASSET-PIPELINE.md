@@ -184,3 +184,49 @@ For other libraries, verify the specific licence and any attribution, non-commer
 - NASA Images and Media Usage Guidelines: https://www.nasa.gov/nasa-brand-center/images-and-media/
 - NASA Scientific Visualization Studio: https://svs.gsfc.nasa.gov/
 - Sketchfab licence types: https://sketchfab.com/licenses
+
+
+## 13. The repository's actual free texture download workflow
+
+The starter project now includes:
+- `ASSET-MANIFEST.json` — exact approved texture filenames, subjects, map types and source/licence metadata.
+- `ASSET-CREDITS.md` — required source attribution and caveats.
+- `scripts/download-assets.mjs` — a Node.js 18+ downloader for the 2K texture set.
+
+Once Phase 2 has created the app package scripts, the coding assistant must execute:
+
+```bash
+node scripts/download-assets.mjs --dry-run
+node scripts/download-assets.mjs
+```
+
+The output target is:
+
+```text
+public/assets/textures/
+```
+
+The downloader includes:
+- retry on failed network requests;
+- HTTP status and image content-type checks;
+- basic JPG/PNG/TIFF signature validation;
+- skip-existing behaviour;
+- `--force` to replace existing files;
+- `--dry-run` to preview the download list.
+
+**Do not treat the presence of this script as proof that the files have been downloaded.** The AI coding agent must run it, inspect file sizes and image contents, and commit the real binary files to the project repository. If the local environment cannot access the internet, the agent must report the exact error and ask the owner to run the command locally.
+
+### Required git verification after download
+
+```bash
+git status --short
+git add public/assets/textures ASSET-CREDITS.md ASSET-MANIFEST.json scripts/download-assets.mjs
+git commit -m "assets: add free planet texture maps"
+git push
+```
+
+After pushing, open the GitHub repository in a browser and verify that the JPG, PNG and TIFF files are actually visible. Do not claim the assets are committed based only on a successful local download.
+
+### Important licence point
+
+The Solar System Scope maps are distributed under CC BY 4.0, which allows reuse and adaptation, including commercial use, with attribution. This is a genuinely free source for our project. The attribution and source caveats remain part of the project. We will not use paid assets or reuse third-party materials whose terms do not allow the intended use.
