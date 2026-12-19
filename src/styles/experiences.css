@@ -71,3 +71,23 @@ dialog::backdrop {background:#02050be8;backdrop-filter:blur(12px)}
   .documentary footer {gap:2px;flex-wrap:wrap}
   .tableau small {font-size:.65rem}
 }
+
+.guide[open] {
+  width:min(640px,100vw);
+  display:grid;
+  gap:14px;
+  grid-template-rows:auto minmax(0,1fr) auto auto;
+}
+.guide header h2 {margin-right:auto;font-size:clamp(1rem,4vw,1.5rem)}
+.guide section button {display:block;text-align:left;margin:8px 0}
+.guide article {border-bottom:1px solid #243549;overflow-wrap:anywhere}
+.guide form {display:flex;gap:8px}
+.guide input {min-width:0;flex:1;font:inherit;background:#08111e;border:1px solid #567189;color:white;border-radius:10px;padding:12px}
+@media(max-width:600px) {
+  .expeditions span {display:none}
+  .guide button {padding:6px 9px}
+}
+@media(max-width:366px) {
+  .brand-mark {display:none}
+  .brand-name {font-size:.62rem}
+}

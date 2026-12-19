@@ -32,6 +32,7 @@ import {
 } from "../scene/quality";
 
 import "../styles/experiences.css";
+const Guide = lazy(() => import("../components/Guide"));
 const MoonStory = lazy(() => import("../missions/MoonStory"));
 const SolarSystemScene = lazy(() =>
   import("../scene/SolarSystemScene").then((module) => ({
@@ -84,6 +85,7 @@ export default function App() {
   const [focusedId, setFocusedId] = useState<PlanetId | null>(null);
   const [educationOpen, setEducationOpen] = useState(false);
   const [educationTab, setEducationTab] = useState<EducationTab>("profile");
+  const [guide, setGuide] = useState(false);
   const [story, setStory] = useState(false);
   const [hangarOpen, setHangarOpen] = useState(false);
   const [solarSceneMounted, setSolarSceneMounted] = useState(true);
@@ -304,7 +306,13 @@ export default function App() {
           resetNarration();
           setStory(true);
         }}>Moon story</button>
+        <button aria-label="Ask the Universe" onClick={() => {
+          if (voiceListening) stopVoiceCommands();
+          resetNarration();
+          setGuide(true);
+        }}>Ask<span> the Universe</span></button>
       </nav>
+      {guide && <Suspense fallback={null}><Guide close={() => setGuide(false)} /></Suspense>}
       {story && <Suspense fallback={<p role="status">Opening Moon story?</p>}>
         <MoonStory narration={narration} close={() => {
           resetNarration();
