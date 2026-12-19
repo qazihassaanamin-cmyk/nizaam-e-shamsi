@@ -122,21 +122,29 @@ in the app. These are the high-level story dates; do not invent telemetry or dia
 
 ## AI question-answering and live astronomy data (checked 19 December 2026)
 
-### AI model API
-- OpenRouter model catalogue: https://openrouter.ai/models?max_price=0
-- OpenRouter free models collection: https://openrouter.ai/collections/free-models/
-- OpenRouter FAQ and current free-tier rules: https://openrouter.ai/docs/faq
-- OpenRouter API limits: https://openrouter.ai/docs/api_reference/limits
-- OpenRouter pricing: https://openrouter.ai/pricing
-- OpenRouter API quickstart: https://openrouter.ai/docs/quick-start
+### Groq model API
+- Groq quickstart: https://console.groq.com/docs/quickstart
+- Supported models: https://console.groq.com/docs/models
+- Rate limits: https://console.groq.com/docs/rate-limits
+- OpenAI compatibility: https://console.groq.com/docs/openai
+- Data retention: https://console.groq.com/docs/your-data
+- Billing FAQs: https://console.groq.com/docs/billing-faqs
+- API endpoint: https://api.groq.com/openai/v1/chat/completions
 
-OpenRouter offers free model variants and an OpenAI-compatible chat-completions
-interface. Its current documentation states that free variants are limited to 20
-requests per minute and 50 requests per day for accounts with less than $10 in
-purchased credits; the free variants do not require a credit purchase. The
-catalogue, models, provider availability and limits can change. Re-check the
-live documentation before implementation and deployment. A free allowance is
-not an unlimited or guaranteed production capacity.
+Use GroqCloud Free Plan for the conversational model. The current KAROBAR IQ
+architecture uses `openai/gpt-oss-120b`; keep the value configurable through
+`GROQ_MODEL` and verify the exact model ID is available to this organisation.
+Groq's official Free Plan table currently lists this model at 10 requests/minute,
+100 requests/day, 8,000 tokens/minute and 200,000 tokens/day. These are
+organisation-level limits, the published table is a high-level summary, and the
+exact organisation Limits page and response headers take precedence. Re-check
+before implementation and deployment because models and limits can change.
+
+Groq says inference customer data is not retained by default. Inputs and outputs
+may be temporarily logged for reliability or abuse monitoring for up to 30 days.
+Organisations can enable Zero Data Retention in Data Controls; verify the actual
+setting before making privacy claims. Usage metadata is always collected and
+does not contain customer inputs or outputs.
 
 ### NASA APIs
 - NASA Open APIs portal: https://api.nasa.gov/
