@@ -11,6 +11,7 @@ import { SceneAssetBoundary } from "./SceneAssetBoundary";
 interface SolarSystemSceneProps {
   selectedId: PlanetId;
   focusedId: PlanetId | null;
+  zoomRequest: { direction: "in" | "out"; request: number } | null;
   onSelect: (id: PlanetId) => void;
   onReady: () => void;
 }
@@ -52,10 +53,17 @@ function OrbitGuide({ radius }: { radius: number }) {
   );
 }
 
-function SceneContents({ selectedId, focusedId, onSelect, onReady }: SolarSystemSceneProps) {
+function SceneContents({
+  selectedId,
+  focusedId,
+  zoomRequest,
+  onSelect,
+  onReady,
+}: SolarSystemSceneProps) {
   const { camera, size, setDpr } = useThree();
   const controls = useRef<OrbitControlsImpl>(null);
   const cameraGoal = useRef<{ position: THREE.Vector3; target: THREE.Vector3 } | null>(null);
+  const lastZoomRequest = useRef(0);
   const isMobile = size.width < 600;
   const compactMobile = isMobile && size.height <= 800;
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -67,6 +75,13 @@ function SceneContents({ selectedId, focusedId, onSelect, onReady }: SolarSystem
   const focusedBody = focusedId
     ? bodies.find((body) => body.id === focusedId)
     : undefined;
+  const minDistance = focusedBody
+    ? Math.max(
+        focusedBody.radius * (focusedBody.id === "saturn" ? 5.7 : 2.3),
+        0.45,
+      )
+    : 1.4;
+  const maxDistance = isMobile ? 78 : 38;
 
   useEffect(() => {
     setDpr(Math.min(window.devicePixelRatio || 1, isMobile ? 1.15 : 1.5));
@@ -101,7 +116,7 @@ function SceneContents({ selectedId, focusedId, onSelect, onReady }: SolarSystem
       body.distance + (isMobile ? 0 : body.radius * 0.8),
       isMobile
         ? body.id === "saturn"
-          ? -body.radius * (compactMobile ? 2.45 : 2.25)
+        ? -body.radius * (compactMobile ? 2.8 : 2.25)
           : -body.radius * 1.1 - (compactMobile ? 0.1 : 0)
         : 0,
       0,
@@ -111,6 +126,32 @@ function SceneContents({ selectedId, focusedId, onSelect, onReady }: SolarSystem
       target,
     };
   }, [camera, compactMobile, focusedId, isMobile, targetX]);
+
+  useEffect(() => {
+    if (
+      !zoomRequest ||
+      zoomRequest.request === lastZoomRequest.current ||
+      !controls.current
+    ) {
+      return;
+    }
+    lastZoomRequest.current = zoomRequest.request;
+
+    const goal = cameraGoal.current;
+    const target = goal?.target ?? controls.current.target.clone();
+    const position = goal?.position ?? camera.position.clone();
+    const offset = position.sub(target);
+    const nextDistance = THREE.MathUtils.clamp(
+      offset.length() * (zoomRequest.direction === "in" ? 0.75 : 1 / 0.75),
+      minDistance,
+      maxDistance,
+    );
+
+    cameraGoal.current = {
+      position: target.clone().add(offset.normalize().multiplyScalar(nextDistance)),
+      target,
+    };
+  }, [camera, focusedId, maxDistance, minDistance, zoomRequest]);
 
   useFrame((_, delta) => {
     const goal = cameraGoal.current;
@@ -186,15 +227,8 @@ function SceneContents({ selectedId, focusedId, onSelect, onReady }: SolarSystem
         enablePan={false}
         enableDamping
         dampingFactor={0.08}
-        minDistance={
-          focusedBody
-            ? Math.max(
-                focusedBody.radius * (focusedBody.id === "saturn" ? 5.7 : 2.3),
-                0.45,
-              )
-            : 1.4
-        }
-        maxDistance={isMobile ? 78 : 38}
+        minDistance={minDistance}
+        maxDistance={maxDistance}
         minPolarAngle={0.28}
         maxPolarAngle={Math.PI - 0.28}
       />

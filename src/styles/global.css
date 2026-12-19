@@ -372,6 +372,15 @@ button:focus-visible {
   font-size: 0.58rem;
 }
 
+.zoom-controls {
+  display: flex;
+  width: 124px;
+}
+
+.zoom-controls button {
+  width: 50%;
+}
+
 .bottom-controls button:not(:disabled):hover {
   color: var(--text-primary);
   background: rgba(18, 32, 51, 0.8);
@@ -559,12 +568,18 @@ button:focus-visible {
     right: 8px;
     bottom: max(8px, env(safe-area-inset-bottom));
     left: 8px;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     transform: none;
   }
 
-  .bottom-controls button {
-    width: 20%;
+  .bottom-controls > button,
+  .zoom-controls {
+    width: auto;
+  }
+
+  .zoom-controls button {
+    width: 50%;
   }
 }
 

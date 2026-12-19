@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useCallback, useRef, useState, type CSSProperties } from "react";
 import { planets, type PlanetId, type PlanetSummary } from "../data/planets";
 
 const SolarSystemScene = lazy(() =>
@@ -7,11 +7,12 @@ const SolarSystemScene = lazy(() =>
   })),
 );
 
-function Icon({ name }: { name: "home" | "help" | "zoom" | "sound" | "learn" | "close" }) {
+function Icon({ name }: { name: "home" | "help" | "zoom" | "zoomOut" | "sound" | "learn" | "close" }) {
   const paths = {
     home: <><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10.5V20h13v-9.5M9 20v-6h6v6" /></>,
     help: <><circle cx="12" cy="12" r="9" /><path d="M9.8 9a2.3 2.3 0 1 1 3.2 2.1c-.8.4-1 1.1-1 2" /><path d="M12 16.8h.01" /></>,
     zoom: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6" /></>,
+    zoomOut: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5M7.5 10.5h6" /></>,
     sound: <><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" /></>,
     learn: <><path d="M3 5.5h6a3 3 0 0 1 3 3v10a3 3 0 0 0-3-3H3z" /><path d="M21 5.5h-6a3 3 0 0 0-3 3v10a3 3 0 0 1 3-3h6z" /></>,
     close: <><path d="m6 6 12 12M18 6 6 18" /></>,
@@ -30,6 +31,11 @@ export default function App() {
   const [sheetOpen, setSheetOpen] = useState(true);
   const [sceneReady, setSceneReady] = useState(false);
   const [focusedId, setFocusedId] = useState<PlanetId | null>(null);
+  const [zoomRequest, setZoomRequest] = useState<{
+    direction: "in" | "out";
+    request: number;
+  } | null>(null);
+  const zoomRequestSequence = useRef(0);
   const selected = planets.find((planet) => planet.id === selectedId) ?? planets[3];
 
   const handleSelect = useCallback((id: PlanetId) => {
@@ -38,6 +44,9 @@ export default function App() {
     setSheetOpen(true);
   }, []);
   const handleSceneReady = useCallback(() => setSceneReady(true), []);
+  const handleZoom = useCallback((direction: "in" | "out") => {
+    setZoomRequest({ direction, request: ++zoomRequestSequence.current });
+  }, []);
   const handleOverview = useCallback(() => {
     setSelectedId("sun");
     setFocusedId(null);
@@ -84,6 +93,7 @@ export default function App() {
           <SolarSystemScene
             selectedId={selectedId}
             focusedId={focusedId}
+            zoomRequest={zoomRequest}
             onSelect={handleSelect}
             onReady={handleSceneReady}
           />
@@ -125,10 +135,16 @@ export default function App() {
           <Icon name="home" />
           <span>Overview</span>
         </button>
-        <button type="button" disabled aria-label="Zoom using scroll or pinch gestures">
-          <Icon name="zoom" />
-          <span>Zoom</span>
-        </button>
+        <div className="zoom-controls" role="group" aria-label="Zoom controls">
+          <button type="button" disabled={!sceneReady} onClick={() => handleZoom("in")} aria-label="Zoom in">
+            <Icon name="zoom" />
+            <span>Zoom in</span>
+          </button>
+          <button type="button" disabled={!sceneReady} onClick={() => handleZoom("out")} aria-label="Zoom out">
+            <Icon name="zoomOut" />
+            <span>Zoom out</span>
+          </button>
+        </div>
         <button type="button" disabled aria-label="Narration is available in a later phase">
           <Icon name="sound" />
           <span>Listen</span>
