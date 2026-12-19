@@ -1,6 +1,6 @@
 # NIZAAM-E-SHAMSI — Detailed Visual-First AI Build Prompts
 
-**Read before coding:** `MASTER-HANDBOOK.md`, `VISUAL-QUALITY-GUIDE.md`, `3D-ASSET-PIPELINE.md`, `ASSET-MANIFEST.json`, `ASSET-CREDITS.md`, and `RESEARCH-REFERENCES.md`.
+**Read before coding:** `MASTER-HANDBOOK.md`, `VISUAL-QUALITY-GUIDE.md`, `3D-ASSET-PIPELINE.md`, `ASSET-MANIFEST.json`, `ASSET-CREDITS.md`, and `RESEARCH-REFERENCES.md`. For Phase 16, also read `AI-ASSISTANT-ARCHITECTURE.md`.
 
 Give your coding assistant **one phase at a time**. Do not paste every phase at once. The local Vite preview must keep working after every phase.
 
@@ -650,6 +650,8 @@ FACT-CHECK / ACCEPTANCE
 
 
 ## Phase 16 — Ask the Universe: free AI astronomy Q&A
+
+**Read first:** `MASTER-HANDBOOK.md` Section 25, `AI-ASSISTANT-ARCHITECTURE.md` and the AI/NASA API references in `RESEARCH-REFERENCES.md`.
 
 ```text
 Build an optional conversational astronomy guide called “Ask the Universe”.
