@@ -224,14 +224,16 @@ body {
 .viewport-status {
   position: absolute;
   top: 30px;
-  right: 32px;
+  left: 50%;
   display: flex;
   gap: 18px;
+  transform: translateX(-50%);
+  white-space: nowrap;
 }
 
 .engine-state {
   position: absolute;
-  right: 32px;
+  left: 50%;
   bottom: 32px;
   display: flex;
   align-items: center;
@@ -240,6 +242,8 @@ body {
   color: var(--text-muted);
   font-size: 0.68rem;
   letter-spacing: 0.04em;
+  transform: translateX(-50%);
+  white-space: nowrap;
 }
 
 .engine-dot {
@@ -1374,10 +1378,17 @@ button:focus-visible {
 
   .viewport-status {
     top: 126px;
+    left: 16px;
     right: 16px;
+    justify-content: center;
+    transform: none;
+    white-space: normal;
+    text-align: center;
+    font-size: 0.61rem;
+    letter-spacing: 0.11em;
   }
 
-  .viewport-status.is-focused {
+  .viewport-status > span:first-child {
     display: none;
   }
 
@@ -1451,8 +1462,9 @@ button:focus-visible {
   }
 
   .voice-command-status {
+    top: 152px;
     right: 16px;
-    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 64px);
+    bottom: auto;
     left: 16px;
     max-width: none;
     transform: none;

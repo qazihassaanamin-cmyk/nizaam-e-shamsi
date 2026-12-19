@@ -189,8 +189,9 @@ function SceneContents({
     }
     lastOrbitRequest.current = orbitRequest.request;
 
-    const target = controls.current.target.clone();
-    const offset = camera.position.clone().sub(target);
+    const goal = cameraGoal.current;
+    const target = goal?.target.clone() ?? controls.current.target.clone();
+    const offset = (goal?.position.clone() ?? camera.position.clone()).sub(target);
     const angle = orbitRequest.direction === "right" ? 0.32 : -0.32;
     offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), angle);
     cameraGoal.current = {
@@ -276,7 +277,9 @@ function SceneContents({
 
   return (
     <>
-      <fog attach="fog" args={["#050811", 23, 54]} />
+      {/* Mobile uses a more distant camera to frame every planet. Keep the
+          overview bodies in front of the fog instead of fading them to black. */}
+      <fog attach="fog" args={["#050811", isMobile ? 70 : 34, isMobile ? 120 : 70]} />
       <ambientLight intensity={0.22} />
       <pointLight position={[0, 0, 0]} intensity={70} distance={45} decay={1.7} color="#fff0d6" />
       <Stars
@@ -341,6 +344,7 @@ function SceneContents({
         target={[targetX, 0, 0]}
         enablePan={false}
         enableDamping
+        onStart={() => { cameraGoal.current = null; }}
         dampingFactor={0.08}
         minDistance={minDistance}
         maxDistance={maxDistance}

@@ -36,7 +36,7 @@ function narrationApi(environment: Record<string, string>): Plugin {
       }
 
       if (request.method !== "POST") {
-        response.setHeader("Allow", "POST");
+        response.setHeader("Allow", "GET, POST");
         sendJson(response, 405, "Method not allowed.");
         return;
       }
