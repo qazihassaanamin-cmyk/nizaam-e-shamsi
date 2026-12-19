@@ -826,6 +826,112 @@ model, observed free quota, changed files, tests, source checks and any limitati
 - [ ] All existing exploration features still work.
 
 
+
+## Phase 17 — Earth's Moon explorer and whole Solar System preview
+
+**Goal:** Make Earth's Moon a first-class selectable 3D destination in the main explorer, and give visitors a reliable one-action view of the entire major Solar System layout. This is separate from Phase 15's historical Apollo story: the visitor must be able to explore the Moon as a world even when they are not inside the history experience.
+
+### A. Required experience
+
+1. Add a visible **Whole Solar System** / **Overview** control to the main HUD and a matching item in the navigation menu.
+2. The overview must show the Sun, all eight planets in the correct order, and Earth's Moon visibly associated with Earth. Do not leave Neptune or the outer planets outside the camera frame.
+3. Clicking the overview control from any selected planet, the Moon, the Mission Hangar or a close-up must smoothly return the camera to a framed system-wide view.
+4. Selecting any planet or the Moon from the scene or a selector must use the same selection and camera-navigation state.
+5. Add Earth's Moon as a distinct selectable celestial body with its own profile, facts, narration, learning prompts and mission links. It is Earth's natural satellite, not a ninth planet.
+6. Selecting the Moon should frame the Moon and enough of Earth to make the Earth–Moon relationship understandable. Include a one-action return to the Whole Solar System overview.
+7. Preserve the current selected target when opening and closing an information panel. Do not let UI panel state accidentally reset the camera.
+8. Make the overview and Moon controls usable on desktop and mobile, with keyboard-accessible labels and visible focus states.
+
+### B. Whole Solar System overview behaviour
+
+Implement one authoritative scene action, named showSolarSystemOverview() or an equivalent that matches the existing architecture. Do not create multiple competing overview handlers.
+
+The action must:
+- switch the navigation target to the system overview;
+- calculate or use a known bounding region that contains the Sun, Mercury, Venus, Earth, the Moon, Mars, Jupiter, Saturn, Uranus and Neptune;
+- move the camera to a position that frames the complete system with comfortable margin on wide, square and tall/mobile screens;
+- use a smooth, interruptible camera transition rather than a sudden teleport;
+- make orbit guides and object labels available through clear toggles;
+- keep labels readable and prevent them from covering the Sun or planet silhouettes;
+- provide a visible selected-object state when the visitor leaves overview mode;
+- work after the scene has loaded and during normal scene interaction;
+- avoid resetting narration, lesson progress or unrelated app state.
+
+The overview is an educational presentation layout, not a true-scale measurement view. Planetary distances are enormous, so use a clearly disclosed compressed/presentation scale. Keep the order from the Sun correct, make the Earth–Moon pair visually legible, and do not imply that the Moon's orbit is drawn at the same scale as the interplanetary distances. Add an always-available **Not to scale** or **Distances compressed** note.
+
+On desktop, keep the full-system layout across the available viewport. On mobile, use responsive camera framing and a compact label/selector mode rather than hiding the outer planets. If the visitor zooms into a body, the overview action must still return to the complete system.
+
+### C. Moon scene and educational profile
+
+Use a discriminated celestial-body model or a compatible extension of the current data model. Keep the eight planets as planets and represent the Moon as a moon/satellite with parentBodyId: "earth" (or the equivalent relationship). Avoid forcing the Moon into a planet-only array or duplicating its facts in multiple places.
+
+Moon presentation requirements:
+- cratered grey surface with visible maria, highlands and impact features;
+- lighting from the Sun; the Moon must not look self-luminous;
+- no blue atmospheric haze or invented clouds;
+- selectable near-side and far-side inspection through rotation/inspection controls;
+- identify the far side correctly; never call it the "dark side";
+- show that synchronous rotation means the same lunar hemisphere generally faces Earth;
+- an optional educational Moon-phase control may demonstrate illumination geometry, but label it as a simplified demonstration;
+- pause/resume for orbital animation and a clear indication that simulation speed is illustrative.
+
+Use verified, sourced values with units. Starting values to verify against NASA/NSSDC at implementation time include mean Earth–Moon distance about 384,400 km, mean diameter about 3,475 km and an orbital period about 27.3 days. Distinguish the Moon's sidereal orbit/rotation from the roughly 29.5-day phase cycle as seen from Earth. Record source URL and date checked in the typed data. Do not mix the mean distance with instantaneous distance.
+
+The Moon profile should include:
+- a short introduction;
+- classification: natural satellite of Earth;
+- mean diameter and mean distance from Earth;
+- orbital and synchronous-rotation explanation;
+- surface features and crater formation;
+- lunar phases explanation;
+- selected exploration milestones linked to Phase 15;
+- a short narration and at least one quiz/prediction prompt;
+- sources and asset credits.
+
+### D. Asset and performance requirements
+
+First inspect the repository's current Moon texture and scene implementation. The existing Solar System Scope texture manifest already lists a Moon map; do not download duplicate assets without comparing them.
+
+NASA candidate sources documented in RESEARCH-REFERENCES.md and MISSION-ASSET-MANIFEST.json include:
+- NASA SVS Moon 3D Models for Web, AR, and Animation: a small GLB is listed at about 13.2 MB, with a larger version listed at about 51.4 MB. Prefer testing the small model first; it is still a candidate until individually checked and downloaded.
+- NASA SVS CGI Moon Kit: a 2048 × 1024 lunar colour map and separate elevation/displacement maps. Inspect each map's limitations and credit; do not mistake an aesthetic visualisation map for scientific measurement data.
+
+Do not load a large lunar GLB or high-resolution map in the initial page bundle if a lighter sphere + map will work. Lazy-load the detailed Moon asset when the visitor selects Moon or opens the lunar detail scene. Provide a low-quality mobile fallback and a procedural/material fallback if the asset fails. Record exact model/map source, creator, displayed credit, usage notes, local path, file size, processing changes and verification status. Candidate manifest entries are not downloaded assets.
+
+### E. Architecture guidance
+
+Before coding, inspect the existing files and extend their actual structures. Likely relevant modules include:
+- src/scene/SolarSystemScene.tsx
+- src/scene/Planet.tsx
+- src/scene/bodyConfig.ts
+- the current camera rig/navigation controller;
+- typed body data and selector/HUD components.
+
+Do not assume those exact files are the only correct place to implement the feature. Reuse existing scene objects, camera state and selection callbacks. If the current architecture is planet-only, add a safe celestial-body abstraction or a minimal Moon-specific extension without breaking existing planet rendering.
+
+Do not rewrite the whole scene, replace working planet models or remove existing controls just to add the Moon. Keep scientific content in data modules and rendering in scene components.
+
+### F. Acceptance tests
+
+- [ ] The initial/overview scene contains the Sun, all eight planets and Earth's Moon.
+- [ ] The Moon is selectable from both the 3D scene and the body selector.
+- [ ] The Moon has its own fact panel, narration and source links.
+- [ ] The Moon is visually a satellite of Earth, not a ninth planet.
+- [ ] The Whole Solar System control works from every close-up and returns to a complete, framed view.
+- [ ] All eight planets remain visible in overview on desktop and mobile.
+- [ ] The Moon is visible near Earth; the compressed Moon orbit is disclosed.
+- [ ] The camera transition is smooth, interruptible and does not reset unrelated state.
+- [ ] Labels, orbit guides and the not-to-scale notice are readable and controllable.
+- [ ] Moon lighting, surface, near/far-side explanation and rotation are scientifically responsible.
+- [ ] The scene remains useful if the optional NASA Moon asset fails to load.
+- [ ] No external asset is added without verifying its exact usage terms and credit.
+- [ ] Existing planet selection, Phase 15 lunar history, Mission Hangar, narration and AI Q&A still work.
+- [ ] Run lint, typecheck, build, desktop browser QA and real mobile QA.
+- [ ] Keep the local preview open during implementation and show the actual working overview and Moon close-up before marking the phase complete.
+
+Do not proceed to unrelated features until the whole-system overview and Moon selection work. Report the files changed, exact test results, asset status and known scale/performance limitations.
+
+
 ## After every phase — required checklist
 
 - [ ] Read related handbook and visual-guide section.
