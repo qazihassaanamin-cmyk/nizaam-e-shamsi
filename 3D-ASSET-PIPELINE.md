@@ -1,4 +1,4 @@
-# NIZAAM-E-SHAMSI — 3D Model & Asset Pipeline
+# nizaam-e-shamsi — 3D Model & Asset Pipeline
 
 This document explains what should be modelled, what should be textured, where to research assets, how to check licences and how to keep downloads and GPU memory under control.
 
