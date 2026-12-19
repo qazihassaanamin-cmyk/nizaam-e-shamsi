@@ -415,3 +415,35 @@ must feel like part of nizaam-e-shamsi, not a disconnected dashboard or generic 
 - [ ] Reconstructed scenes are not passed off as archival footage.
 - [ ] Mobile story controls do not cover the main scene.
 - [ ] Hangar meets the existing visual and performance standards.
+
+
+## 16. Earth's Moon and Whole Solar System overview composition
+
+### The Moon as a world
+- Give the Moon its own selectable 3D sphere or validated web-ready model, separate from the Apollo story scenes.
+- Surface should read as lunar regolith: restrained grey/brown tones, crater fields, maria and brighter highlands. Avoid a generic smooth grey ball.
+- Light it from the Sun. Use a hard terminator and long shadows; do not add a blue sky, weather, clouds or a self-emitting glow.
+- Keep the near side and far side inspectable. Explain that the far side is not permanently dark.
+- Show Earth in the Moon-focused composition when practical so visitors understand the satellite relationship.
+- Treat orbital motion as an educational animation with a visible pause/slow control; do not imply the short animation cycle is real time.
+- Keep the lunar profile and source/asset credit accessible without filling the view with text.
+
+### Whole Solar System overview scene
+- Compose the Sun and every one of the eight planets in the correct order, with the Moon visibly paired with Earth.
+- Use a generous full-system camera frame and a clean visual rhythm; Neptune must not disappear beyond the viewport.
+- Use orbit paths and planet labels as optional layers, with labels that stay legible and do not collide.
+- Make the overview-to-close-up transition feel continuous and intentional. The Whole Solar System control must work from the Moon, every planet and mission scenes.
+- Keep the overview uncluttered. Do not add spacecraft, mission labels, asteroid swarms or every moon to the base view.
+- On mobile, preserve the complete system in a responsive frame and use a compact label/selector treatment instead of hiding outer planets.
+- Keep an explicit "Distances compressed — not to scale" note visible. The Moon's orbit must also be visually compressed for legibility; it is not at the same scale as the interplanetary spacing.
+
+### Visual QA
+- [ ] Sun and all eight planets are inside the overview camera frame on desktop and mobile.
+- [ ] Moon is visible next to Earth and can be selected independently.
+- [ ] The order of planets from the Sun is correct.
+- [ ] The overview has no clipped outer planets or unreadable label pile-up.
+- [ ] Moon close-up looks lunar, not like a small planet with an atmosphere.
+- [ ] Near/far-side explanation is accurate.
+- [ ] Camera returns to overview smoothly from all close-up targets.
+- [ ] The not-to-scale disclosure remains visible in overview mode.
+- [ ] The view stays responsive when textures or optional model files fail.
