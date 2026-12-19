@@ -91,3 +91,46 @@ dialog::backdrop {background:#02050be8;backdrop-filter:blur(12px)}
   .brand-mark {display:none}
   .brand-name {font-size:.62rem}
 }
+
+.map-tools {
+  position:absolute;z-index:4;top:24px;left:46%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:6px;white-space:nowrap;
+}
+.map-tools small {font-size:.66rem;color:#b1c5d7;position:absolute;top:46px;left:50%;transform:translateX(-50%)}
+.map-tools button {min-height:38px;padding:4px 12px}
+.lunar {font-size:.84rem;line-height:1.6;color:#c2d1e2}
+.lunar button {margin-right:6px}
+.orbit-label {position:absolute;transform:translateX(-50%);font-size:.7rem;color:#daeaf7;white-space:nowrap;text-shadow:0 1px 5px black}
+.system-return {color:var(--accent-cyan)}
+@media(min-width:901px){
+  .viewport {position:absolute;left:158px;right:332px;top:88px;bottom:88px;width:auto;height:auto;margin:0;place-self:stretch}
+  .planet-panel,.planet-nav {max-height:calc(100dvh - 206px);overflow:auto;scrollbar-width:thin}
+  .planet-nav {width:134px}
+  .planet-option {min-height:36px}
+  .viewport-status {top:8px}
+  .engine-state {bottom:2px}
+}
+@media(max-width:900px) {
+  .map-tools {top:150px;left:50%}
+  .orbit-label {font-size:.57rem}
+  .planet-nav {top:64px}
+  .viewport-status {top:116px}
+  .voice-command-status {top:220px}
+  .sheet-toggle {position:sticky;top:0;background:#09121f;z-index:1}
+}
+@media(max-height:590px) and (max-width:900px) {
+  .map-tools {top:113px;left:22%;gap:2px}
+  .map-tools small,.viewport-status {display:none}
+  .scale-note {display:block;top:118px;right:12px;left:auto;bottom:auto}
+  .planet-nav {top:51px}
+  .planet-panel:not(.is-open) {right:auto;width:150px;bottom:74px}
+  .planet-panel.is-open {max-height:calc(100dvh - 85px);bottom:72px}
+}
+
+@media(min-width:901px) {
+  .viewport-status {font-size:.59rem}
+  .viewport {overflow:hidden}
+}
+@media(max-width:375px) {
+  .orbit-label {font-size:.49rem}
+}

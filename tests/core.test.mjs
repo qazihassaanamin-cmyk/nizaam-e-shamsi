@@ -113,3 +113,17 @@ test("automatic rendering quality respects device and frame-rate thresholds", ()
   assert.equal(getTextureResolution("high", false), "1k");
   assert.equal(getTextureResolution("low", true), "512");
 });
+
+test("Moon navigation, chronology and spacecraft restrictions", async () => {
+  const {chapters} = await import("../src/missions/chapters.ts");
+  const {missionCraft,missionDestinations} = await import("../src/missions/missionData.ts");
+  const {existsSync} = await import("node:fs");
+  assert.equal(chapters.length,10);
+  assert.ok(chapters.every(c => c.sources.length && c.sources.every(s => new URL(s).hostname.endsWith(".nasa.gov"))));
+  assert.deepEqual(parseVoiceNavigationCommand("show the moon"),{type:"select",id:"moon"});
+  assert.deepEqual(missionCraft.find(c => c.id === "space-shuttle").destinations,["earth-orbit"]);
+  for (const c of missionCraft) {
+    if (c.real) assert.ok(existsSync("public"+c.assetPath));
+    assert.ok(c.destinations.every(id => missionDestinations.some(d => d.id === id)));
+  }
+});

@@ -1,14 +1,15 @@
-import type { PlanetId } from "../data/planets";
+import type { BodyId } from "../data/moon";
 
 export type VoiceNavigationCommand =
-  | { type: "select"; id: PlanetId }
+  | { type: "select"; id: BodyId }
   | { type: "overview" };
 
-const planetAliases: Record<PlanetId, readonly string[]> = {
+const planetAliases: Record<BodyId, readonly string[]> = {
   sun: ["sun"],
   mercury: ["mercury"],
   venus: ["venus"],
   earth: ["earth"],
+  moon: ["moon", "luna", "earth s moon"],
   mars: ["mars"],
   jupiter: ["jupiter"],
   saturn: ["saturn"],
@@ -58,7 +59,7 @@ export function parseVoiceNavigationCommand(
     .trim();
 
   for (const [id, aliases] of Object.entries(planetAliases) as [
-    PlanetId,
+    BodyId,
     readonly string[],
   ][]) {
     if (aliases.includes(target)) return { type: "select", id };

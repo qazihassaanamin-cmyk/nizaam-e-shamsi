@@ -135,7 +135,7 @@ Hangar. A source file or downloaded model alone does not prove a feature is
 visually complete. Run a clean install, inspect the app in a WebGL-capable
 browser, and verify the actual target devices before calling a phase complete.
 
-Start with [AI-CODING-PROMPTS.md](AI-CODING-PROMPTS.md), Phase 1.
+For current verification and remaining checks see [PROGRESS.md](PROGRESS.md).
 
 
 ## Mission Hangar and Moon exploration story
@@ -156,11 +156,7 @@ markers are schematic; a verified shape model is not bundled.
 
 The GLB files have valid GLB 2.0 structure, non-empty mesh primitives and
 embedded resources. Their manifest state remains `downloaded_unverified` until
-each model is visually inspected in a neutral viewer and in the app. In the
-current audit environment, the integrated browser reports WebGL unavailable, so
-do not treat the files' structural validation as visual sign-off.
-
-The first mission story is "Journey to the Moon: From the First Probes to Apollo 11":
+each model is visually inspected in a neutral viewer and in the app. The first mission story is "Journey to the Moon: From the First Probes to Apollo 11":
 a sourced timeline covering early robotic lunar missions, the first soft landings,
 Apollo 8, Apollo 10, and the Apollo 11 launch, landing and return.
 
@@ -193,17 +189,11 @@ is not endorsed by NASA.
 
 ## Known limitations from the current audit
 
-- The integrated browser reports that WebGL is unavailable. The app's 3D
-  fallback works, but planet close-ups, ring transparency, spacecraft model
-  framing, and in-app visual inspection could not be signed off in that browser.
 - The eight downloaded NASA models are structurally valid GLB 2.0 files with no
   external dependencies, but remain `downloaded_unverified` until their visual
   inspection is completed in a WebGL-capable app and neutral viewer.
 - Bennu and comet 67P use explicitly labelled schematic markers; no verified
   shape models are bundled.
-- The repository has no GitHub deployment record or public preview URL recorded
-  for this audit. A local production preview is not a substitute for checking
-  the deployed site.
 - Browser viewport emulation is not a physical-phone test. Verify camera
   permissions, heat, loading and touch gestures on a real device before release.
 - The current Vite build reports the Three.js vendor chunk above its 500 KB
@@ -213,10 +203,14 @@ is not endorsed by NASA.
 ## Ask the Universe — AI astronomy Q&A
 
 Phase 16 adds an optional astronomy question-answering guide powered by Groq.
-It uses the Groq Free Plan through a server-side function and grounds answers in
+It supports Groq through a server-side function and grounds answers in
 curated, cited NASA/agency sources. Groq's free allowance is limited, so the app
 must keep working with local educational content when the key is missing or a
 request/token limit is reached. Never put API keys in frontend code or GitHub.
+
+Open Ask the Universe (Ask on phones). Without a key the guide uses local notes. Optional server variables are GROQ_API_KEY and GROQ_MODEL. Confirm model availability, free plan and usage limits in the provider dashboard before enabling. In-memory limits do not enforce shared quotas. The guide sends the current and previous question, keeps ten turns in memory and clears them on close. Both npm run dev and npm run preview serve /api/ask. Vercel uses api/ask.js.
+
+Help offers optional camera-based hand controls. Hold steady to calibrate, pinch for zoom and swipe to orbit. Video processing stays local. The model and runtime download on activation. Stop releases the camera.
 
 See [AI Assistant Architecture](AI-ASSISTANT-ARCHITECTURE.md) and Phase 16 in
 [AI Coding Prompts](AI-CODING-PROMPTS.md).
