@@ -1,4 +1,4 @@
-# Asset Credits — NIZAAM-E-SHAMSI
+# Asset Credits — nizaam-e-shamsi
 
 ## Planet texture maps
 
@@ -51,7 +51,7 @@ Add every future asset below after its exact source and licence have been checke
 
 ## Branding note
 
-NIZAAM-E-SHAMSI is an independent educational project. NASA, Solar System Scope and other data/asset providers do not endorse it.
+nizaam-e-shamsi is an independent educational project. NASA, Solar System Scope and other data/asset providers do not endorse it.
 
 
 ## NASA 3D model shortlist — reviewed candidates, not yet downloaded
