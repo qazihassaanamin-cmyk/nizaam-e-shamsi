@@ -835,3 +835,23 @@ Use the step-by-step guide in [LOCAL-DEVELOPMENT-AND-SYNC.md](LOCAL-DEVELOPMENT-
 6. If a push is rejected because GitHub has new commits, inspect the history and use git pull --rebase origin main only when the working tree is clean. Never force-push to fix an ordinary rejection.
 
 After direct GitHub documentation edits, synchronize the local folder before editing those same files in VS Code. Check the GitHub commit and Vercel deployment separately; a synchronized Git branch does not prove that a production build succeeded.
+
+## 29. Short missions are visual, interactive experiences
+
+Short missions must not be text-only reading exercises. They should be concise, replayable **3D mini-experiences** in which visitors learn by seeing and doing. Use the Solar System scene, camera movement, spacecraft, destination models, surface details and meaningful interactions to communicate the story.
+
+A short mission should have a clear objective, one or more visible targets, a meaningful visitor action (for example travel, approach, orbit, land, inspect, compare or collect), a visual outcome and a brief explanation of what was learned. Keep text to short instructions, captions, labels, sourced facts and context. Avoid long paragraphs, text-heavy cards and slideshow-style missions. Provide mouse, touch and keyboard alternatives; narration, webcam and voice controls must remain optional.
+
+### Free NASA and other agency assets
+
+Prefer suitable free assets from NASA and other reputable space/science agencies to build these experiences. Check NASA 3D Resources, NASA Scientific Visualization Studio, JPL and relevant official agency collections. Sources are preferred, but **free to view or hosted by NASA does not automatically mean unrestricted reuse**. Verify the exact asset page, creator/contributor, third-party notices and applicable reuse terms before downloading or publishing. Check the terms for every other agency/source individually.
+
+- Prefer relevant 3D spacecraft, landers, rovers, probes, terrain/shape models, maps, images, video and mission visualisations.
+- Download approved assets into the repository, for example under `public/assets/missions/`; do not hotlink final assets at runtime.
+- Record the source page, direct asset URL where available, creator/agency, exact credit, licence/usage terms, date checked, local path and mission use in `MISSION-ASSET-MANIFEST.json` and `ASSET-CREDITS.md`.
+- Verify every file is real, non-empty and actually loads. Optimise models and media for browser/mobile performance.
+- Do not use paid asset packs, paid APIs, restricted third-party media or assets whose reuse terms are unclear. Do not use NASA insignia or imply NASA sponsorship or endorsement.
+- When no suitable reusable asset is available, create an original procedural model or clearly labelled 3D reconstruction. Never present a reconstruction as official footage or an official agency model.
+- Do not mark an asset as acquired until its actual file is present in the repository and has been tested; a URL or downloader script is not the asset.
+
+Keep real mission facts, spacecraft roles and event chronology accurate. Clearly distinguish the real historical mission from the visitor's simulated actions, and label reconstructed scenes and simplified travel routes. Missions should be short and focused, not long reading assignments.
