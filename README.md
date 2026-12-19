@@ -156,9 +156,14 @@ markers are schematic; a verified shape model is not bundled.
 
 The GLB files have valid GLB 2.0 structure, non-empty mesh primitives and
 embedded resources. Their manifest state remains `downloaded_unverified` until
-each model is visually inspected in a neutral viewer and in the app. The first mission story is "Journey to the Moon: From the First Probes to Apollo 11":
-a sourced timeline covering early robotic lunar missions, the first soft landings,
-Apollo 8, Apollo 10, and the Apollo 11 launch, landing and return.
+each model is visually inspected in a neutral viewer and in the app. The first
+mission story is "Journey to the Moon: From the First Probes to Apollo 11": a
+17-event, source-linked timeline from Luna 1 through Apollo 11 and later lunar
+landings. It includes a mobile-scrollable timeline, chapter knowledge checks,
+user-started narration with mute/skip controls, labelled 3D reconstructions and
+an optional unaltered NASA Apollo 11 archival photo. Source access dates and the
+photo credit are recorded in the story data, [RESEARCH-REFERENCES.md](RESEARCH-REFERENCES.md),
+[ASSET-CREDITS.md](ASSET-CREDITS.md) and [MISSION-ASSET-MANIFEST.json](MISSION-ASSET-MANIFEST.json).
 
 Read Phases 14–15 in AI-CODING-PROMPTS.md. nizaam-e-shamsi is independent and
 is not endorsed by NASA.

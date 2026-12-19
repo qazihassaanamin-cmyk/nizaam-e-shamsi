@@ -3,7 +3,17 @@ import test from "node:test";
 import { planets } from "../src/data/planets.ts";
 import { parseVoiceNavigationCommand } from "../src/speech/voiceCommands.ts";
 import { HandGestureController } from "../src/handTracking/handGestures.ts";
+import { createSelfieCameraConstraints, isUserFacingCamera } from "../src/handTracking/cameraConstraints.ts";
 import { getAutomaticQuality, getTextureResolution } from "../src/scene/quality.ts";
+
+test("hand controls request only the selfie camera and reject a rear camera", () => {
+  const constraints = createSelfieCameraConstraints();
+  assert.equal(constraints.audio, false);
+  assert.deepEqual(constraints.video.facingMode, { exact: "user" });
+  assert.equal(isUserFacingCamera("user"), true);
+  assert.equal(isUserFacingCamera(undefined), true);
+  assert.equal(isUserFacingCamera("environment"), false);
+});
 
 test("voice navigation recognizes the Sun and all eight planets", () => {
   for (const body of planets) {
@@ -114,12 +124,35 @@ test("automatic rendering quality respects device and frame-rate thresholds", ()
   assert.equal(getTextureResolution("low", true), "512");
 });
 
-test("Moon navigation, chronology and spacecraft restrictions", async () => {
-  const {chapters} = await import("../src/missions/chapters.ts");
+test("Moon story covers the sourced lunar chronology and archival photo", async () => {
+  const {chapters, storySources, STORY_ACCESS_DATE} = await import("../src/missions/chapters.ts");
   const {missionCraft,missionDestinations} = await import("../src/missions/missionData.ts");
-  const {existsSync} = await import("node:fs");
-  assert.equal(chapters.length,10);
-  assert.ok(chapters.every(c => c.sources.length && c.sources.every(s => new URL(s).hostname.endsWith(".nasa.gov"))));
+  const {existsSync, readFileSync} = await import("node:fs");
+  const byId = new Map(chapters.map((chapter) => [chapter.id, chapter]));
+  assert.equal(chapters.length, 17);
+  assert.ok(chapters.every((chapter) =>
+    chapter.sourceIds.length > 0 &&
+    chapter.sourceIds.every((sourceId) => storySources[sourceId]) &&
+    chapter.narration.trim().length > 0
+  ));
+  assert.ok(Object.values(storySources).every((source) =>
+    new URL(source.url).hostname.endsWith(".nasa.gov") &&
+    source.accessedDate === STORY_ACCESS_DATE
+  ));
+  assert.match(byId.get("luna-1").narration, /fly past the Moon/i);
+  assert.match(byId.get("luna-2").narration, /impacting the Moon in September 1959/i);
+  assert.match(byId.get("luna-3").narration, /first images of the Moon's far side/i);
+  assert.match(byId.get("ranger-7").narration, /first close-up images/i);
+  assert.match(byId.get("luna-9").narration, /first successful soft landing/i);
+  assert.match(byId.get("surveyor-1").narration, /first successful U\.S\. soft landing/i);
+  assert.match(byId.get("apollo-8").narration, /did not land/i);
+  assert.match(byId.get("apollo-10").narration, /did not land/i);
+  assert.match(byId.get("apollo-11-landing").narration, /Sea of Tranquility/i);
+  assert.equal(byId.get("apollo-11-landing").sourceIds.includes("apollo11Nssdc"), true);
+  const photo = byId.get("surface-work").archivalMedia;
+  assert.ok(photo);
+  assert.ok(existsSync(`public${photo.path}`));
+  assert.equal(readFileSync(`public${photo.path}`).subarray(0, 3).toString("hex"), "ffd8ff");
   assert.deepEqual(parseVoiceNavigationCommand("show the moon"),{type:"select",id:"moon"});
   assert.deepEqual(missionCraft.find(c => c.id === "space-shuttle").destinations,["earth-orbit"]);
   for (const c of missionCraft) {

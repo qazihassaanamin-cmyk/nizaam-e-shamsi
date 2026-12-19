@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "project": "nizaam-e-shamsi",
-  "purpose": "NASA 3D model candidates for the post-MVP Mission Hangar. These are acquisition leads, not proof that files have been downloaded or approved for bundling. The Moon web model and optional Moon map are also tracked as candidate assets for the main explorer.",
+  "purpose": "NASA 3D model candidates for the post-MVP Mission Hangar, with locally acquired media for mission stories. Candidate model entries are acquisition leads, not proof that files have been downloaded or approved for bundling. The Moon web model and optional Moon map are also tracked as candidate assets for the main explorer.",
   "checkedDate": "2026-12-19",
   "sourceHub": "https://science.nasa.gov/3d-resources/",
   "generalUsageNote": "NASA 3D Resources states listed assets are free to download and use subject to NASA Images and Media Usage Guidelines. Verify the exact asset page, creator, third-party notices and usage conditions before bundling. Do not use NASA insignia, logotype or identifiers as project branding or imply endorsement.",
@@ -286,6 +286,24 @@
       "reportedSize": "2048 × 1024",
       "notes": "NASA page says this map is a visualisation product optimised for aesthetics, not scientific measurement. Separate LOLA displacement maps are elevation data, not colour maps. Verify usage/credit at download time.",
       "status": "candidate_not_downloaded"
+    }
+  ],
+  "missionMedia": [
+    {
+      "id": "apollo11-eva-as11-40-5903",
+      "title": "Buzz Aldrin near the Lunar Module during Apollo 11 EVA",
+      "category": "archival_photo",
+      "missionContext": "Unaltered archival reference for the Moon Story surface-work chapter; it does not depict Armstrong's first step.",
+      "sourcePage": "https://images.nasa.gov/details/as11-40-5903",
+      "directAssetUrl": "https://images-assets.nasa.gov/image/as11-40-5903/as11-40-5903~medium.jpg",
+      "displayedCredit": "NASA / Johnson Space Center",
+      "usageNote": "NASA image record identifies Johnson Space Center. NASA Images and Media Usage Guidelines checked; no separate third-party notice appeared on the image record. Do not imply NASA endorsement.",
+      "acquiredDate": "2026-12-19",
+      "localPath": "public/assets/moon-story/apollo11-as11-40-5903.jpg",
+      "fileSizeBytes": 262221,
+      "actualFormat": "JPEG, 1280 × 1249",
+      "modifications": "None; original image file.",
+      "inspection": "Valid JPEG signature; opened and visually inspected locally. Shows Buzz Aldrin on the lunar surface near Eagle during the Apollo 11 EVA."
     }
   ],
   "notes": [

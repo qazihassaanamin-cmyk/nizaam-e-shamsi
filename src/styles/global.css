@@ -604,12 +604,23 @@ button:focus-visible {
 
 .hand-tracking-video {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
+  z-index: 23;
+  top: calc(max(16px, env(safe-area-inset-top)) + 56px);
+  right: max(16px, env(safe-area-inset-right));
+  width: clamp(84px, 16vw, 128px);
+  aspect-ratio: 3 / 4;
+  height: auto;
+  border: 1px solid rgba(126, 220, 232, 0.48);
+  border-radius: 10px;
+  object-fit: cover;
+  background: #080f1c;
+  transform: scaleX(-1);
   pointer-events: none;
+}
+
+.hand-tracking-video:not(.is-active),
+.hand-tracking-video.is-help-open {
+  display: none;
 }
 
 .hand-controls-section {
@@ -688,10 +699,6 @@ button:focus-visible {
   color: var(--text-primary) !important;
 }
 
-.hand-camera-indicator.is-help-open {
-  display: none;
-}
-
 .hand-controls-credit,
 .hand-controls-credit a {
   color: var(--text-muted) !important;
@@ -704,8 +711,8 @@ button:focus-visible {
 }
 
 .hand-camera-indicator {
-  position: absolute;
-  z-index: 24;
+  position: fixed;
+  z-index: 40;
   top: max(16px, env(safe-area-inset-top));
   right: max(16px, env(safe-area-inset-right));
   display: flex;

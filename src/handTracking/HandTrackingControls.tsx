@@ -6,6 +6,10 @@ import {
   type SwipeDirection,
   type ZoomDirection,
 } from "./handGestures";
+import {
+  createSelfieCameraConstraints,
+  isUserFacingCamera,
+} from "./cameraConstraints";
 
 type HandTrackingStatus =
   | "idle"
@@ -29,6 +33,9 @@ const SLOW_INFERENCE_MS = 240;
 
 function getErrorMessage(error: unknown) {
   if (error instanceof Error) {
+    if (error.message === "selfie-camera-unavailable") {
+      return "The front-facing camera could not be selected. Check camera permission and device availability, then try again. The rear camera is not used; touch and mouse still work.";
+    }
     if (error.message === "slow-tracker") {
       return "Hand tracking is too slow on this device. The camera has been stopped; continue with touch or mouse.";
     }
@@ -70,7 +77,12 @@ function isExpectedFallbackError(error: unknown) {
       "NotReadableError",
       "SecurityError",
     ].includes(name) ||
-    ["slow-tracker", "insecure-context", "camera-unsupported"].includes(message)
+    [
+      "slow-tracker",
+      "insecure-context",
+      "camera-unsupported",
+      "selfie-camera-unavailable",
+    ].includes(message)
   );
 }
 
@@ -172,18 +184,19 @@ export function HandTrackingControls({
         throw new Error("camera-unsupported");
       }
 
-      pendingStream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: {
-          facingMode: "user",
-          width: { ideal: 320, max: 640 },
-          height: { ideal: 240, max: 480 },
-          frameRate: { ideal: 15, max: 20 },
-        },
-      });
+      pendingStream = await navigator.mediaDevices.getUserMedia(
+        createSelfieCameraConstraints(),
+      );
       if (generationRef.current !== generation) {
         stopTracks(pendingStream);
         return;
+      }
+
+      const videoTrack = pendingStream.getVideoTracks()[0];
+      if (!videoTrack || !isUserFacingCamera(videoTrack.getSettings().facingMode)) {
+        stopTracks(pendingStream);
+        pendingStream = null;
+        throw new Error("selfie-camera-unavailable");
       }
 
       streamRef.current = pendingStream;
@@ -257,6 +270,9 @@ export function HandTrackingControls({
       let lastDetectionAt = 0;
       let slowInferenceCount = 0;
       let measuredInferenceCount = 0;
+      const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
+      const slowInferenceLimit = isTouchDevice ? 650 : SLOW_INFERENCE_MS;
+      const slowInferenceFrames = isTouchDevice ? 8 : 4;
       const detectFrame = (now: number) => {
         if (generationRef.current !== generation) return;
         animationFrameRef.current = requestAnimationFrame(detectFrame);
@@ -283,8 +299,8 @@ export function HandTrackingControls({
           measuredInferenceCount += 1;
           if (measuredInferenceCount > 4) {
             slowInferenceCount =
-              inferenceTime > SLOW_INFERENCE_MS ? slowInferenceCount + 1 : 0;
-            if (slowInferenceCount >= 4) {
+              inferenceTime > slowInferenceLimit ? slowInferenceCount + 1 : 0;
+            if (slowInferenceCount >= slowInferenceFrames) {
               fail(new Error("slow-tracker"), generation);
               return;
             }
@@ -357,7 +373,7 @@ export function HandTrackingControls({
       {createPortal(
         <video
           ref={videoRef}
-          className="hand-tracking-video"
+          className={`hand-tracking-video ${showCameraIndicator ? "is-active" : ""} ${helpOpen ? "is-help-open" : ""}`}
           muted
           playsInline
           aria-hidden="true"
@@ -372,12 +388,12 @@ export function HandTrackingControls({
             aria-live="polite"
             aria-label={
               isActive
-                ? "Camera active. Stop hand controls."
-                : "Camera active while hand controls initialize. Stop hand controls."
+                ? "Front camera active. Stop hand controls."
+                : "Front camera active while hand controls initialize. Stop hand controls."
             }
           >
             <span className="hand-camera-dot" aria-hidden="true" />
-            <span>Camera on</span>
+            <span>Front camera on</span>
             <button type="button" onClick={stop} aria-label="Stop hand controls">
               Stop
             </button>
@@ -398,7 +414,7 @@ export function HandTrackingControls({
         {showCameraIndicator && (
           <p className="hand-camera-inline-status" role="status" aria-live="polite">
             <span className="hand-camera-dot" aria-hidden="true" />
-            {isActive ? "Camera on. Tracking locally." : "Camera on while the tracker sets up."}
+            {isActive ? "Front camera on. Tracking locally." : "Front camera on while the tracker sets up."}
           </p>
         )}
         <button
