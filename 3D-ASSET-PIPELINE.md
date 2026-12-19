@@ -191,7 +191,7 @@ For other libraries, verify the specific licence and any attribution, non-commer
 The starter project now includes:
 - `ASSET-MANIFEST.json` — exact approved texture filenames, subjects, map types and source/licence metadata.
 - `ASSET-CREDITS.md` — required source attribution and caveats.
-- `scripts/download-assets.mjs` — a Node.js downloader for the 2K texture set. The Vite 7 project requires Node.js 20.19+ or 22.12+.
+- `scripts/download-assets.mjs` — a Node.js downloader for the 2K texture set. The Vite 7 project supports Node.js 20.19+ in the 20.x line or 22.12+ in later major lines.
 
 Once Phase 2 has created the app package scripts, the coding assistant must execute:
 

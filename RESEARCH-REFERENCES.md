@@ -96,7 +96,7 @@ This is the project owner's supplied visual reference. Inspect the video directl
 ## Asset acquisition scripts in this repository
 
 - `ASSET-MANIFEST.json`: exact starter texture filenames and metadata.
-- `scripts/download-assets.mjs`: Node.js script to download the Solar System Scope texture set into `public/assets/textures/` (the project runtime requirement is Node.js 20.19+ or 22.12+ for Vite 7).
+- `scripts/download-assets.mjs`: Node.js script to download the Solar System Scope texture set into `public/assets/textures/` (the Vite 7 project supports Node.js 20.19+ in the 20.x line or 22.12+ in later major lines).
 - `ASSET-CREDITS.md`: human-readable required attribution and caveats.
 
 

@@ -6,7 +6,7 @@ A cinematic, browser-based 3D Solar System explorer and interactive space museum
 
 ## Phase 2 setup
 
-Requirements: Node.js 20.19+ (or 22.12+) for Vite 7.
+Requirements: Node.js 20.19+ in the 20.x line, or 22.12+ in later major lines, for Vite 7.
 
 ```bash
 npm install

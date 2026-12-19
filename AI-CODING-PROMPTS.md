@@ -45,7 +45,7 @@ the repo and record exact credits. Never use NASA insignia or imply endorsement.
 
 ASSET EXECUTION IS REQUIRED:
 Do not stop after writing a list of recommended assets. The repository contains
-scripts/download-assets.mjs and ASSET-MANIFEST.json. Once Node.js 20.19+ (or 22.12+) is available:
+scripts/download-assets.mjs and ASSET-MANIFEST.json. Once Node.js 20.19+ in the 20.x line (or 22.12+ in later major lines) is available:
 1. Run `node scripts/download-assets.mjs --dry-run`.
 2. Run `node scripts/download-assets.mjs`.
 3. Confirm that all expected binary files exist under
