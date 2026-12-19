@@ -1,4 +1,4 @@
-# NIZAAM-E-SHAMSI (نِظَامِ شَمْسِی)
+# nizaam-e-shamsi (نِظَامِ شَمْسِی)
 
 **Explore Beyond Your World.**
 
@@ -98,16 +98,16 @@ Apollo 8, Apollo 10, and the Apollo 11 launch, landing and return.
 
 Read Phases 14–15 in AI-CODING-PROMPTS.md. NASA model candidates are listed in
 MISSION-ASSET-MANIFEST.json. They remain candidates until downloaded, inspected,
-credited and committed. NIZAAM-E-SHAMSI is independent and is not endorsed by NASA.
+credited and committed. nizaam-e-shamsi is independent and is not endorsed by NASA.
 
 
 ## Ask the Universe — AI astronomy Q&A
 
-Phase 16 adds an optional astronomy question-answering guide. It uses a free-tier
-model API through a server-side function and grounds answers in curated, cited
-NASA/agency sources. OpenRouter's current free allowance is limited, so the app
-must keep working with local educational content when the key is missing or quota
-is exhausted. Never put API keys in frontend code or GitHub.
+Phase 16 adds an optional astronomy question-answering guide powered by Groq.
+It uses the Groq Free Plan through a server-side function and grounds answers in
+curated, cited NASA/agency sources. Groq's free allowance is limited, so the app
+must keep working with local educational content when the key is missing or a
+request/token limit is reached. Never put API keys in frontend code or GitHub.
 
 See [AI Assistant Architecture](AI-ASSISTANT-ARCHITECTURE.md) and Phase 16 in
 [AI Coding Prompts](AI-CODING-PROMPTS.md).
