@@ -1,0 +1,234 @@
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { OrbitControls, Stars } from "@react-three/drei";
+import * as THREE from "three";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
+import type { PlanetId } from "../data/planets";
+import { bodies } from "./bodyConfig";
+import { Planet, PlanetFallback } from "./Planet";
+import { SceneAssetBoundary } from "./SceneAssetBoundary";
+
+interface SolarSystemSceneProps {
+  selectedId: PlanetId;
+  focusedId: PlanetId | null;
+  onSelect: (id: PlanetId) => void;
+  onReady: () => void;
+}
+
+function usePrefersReducedMotion() {
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = () => setPrefersReducedMotion(mediaQuery.matches);
+    updatePreference();
+    mediaQuery.addEventListener("change", updatePreference);
+    return () => mediaQuery.removeEventListener("change", updatePreference);
+  }, []);
+
+  return prefersReducedMotion;
+}
+
+function OrbitGuide({ radius }: { radius: number }) {
+  const geometry = useMemo(() => {
+    const points = Array.from({ length: 193 }, (_, index) => {
+      const angle = (index / 192) * Math.PI * 2;
+      return new THREE.Vector3(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+    }).filter((_, index) => {
+      const angle = (index / 192) * Math.PI * 2;
+      return angle > 0.08 && angle < Math.PI * 2 - 0.08;
+    });
+    const segments: THREE.Vector3[] = [];
+    for (let index = 0; index < points.length - 1; index += 1) {
+      segments.push(points[index], points[index + 1]);
+    }
+    return new THREE.BufferGeometry().setFromPoints(segments);
+  }, [radius]);
+
+  return (
+    <lineSegments geometry={geometry} raycast={() => null}>
+      <lineBasicMaterial color="#90a5bd" transparent opacity={0.08} />
+    </lineSegments>
+  );
+}
+
+function SceneContents({ selectedId, focusedId, onSelect, onReady }: SolarSystemSceneProps) {
+  const { camera, size, setDpr } = useThree();
+  const controls = useRef<OrbitControlsImpl>(null);
+  const cameraGoal = useRef<{ position: THREE.Vector3; target: THREE.Vector3 } | null>(null);
+  const isMobile = size.width < 600;
+  const compactMobile = isMobile && size.height <= 800;
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const sphereGeometry = useMemo(
+    () => new THREE.SphereGeometry(1, isMobile ? 48 : 64, isMobile ? 32 : 48),
+    [isMobile],
+  );
+  const targetX = isMobile ? 7 : 10.1;
+  const focusedBody = focusedId
+    ? bodies.find((body) => body.id === focusedId)
+    : undefined;
+
+  useEffect(() => {
+    setDpr(Math.min(window.devicePixelRatio || 1, isMobile ? 1.15 : 1.5));
+  }, [isMobile, setDpr]);
+
+  useEffect(() => {
+    camera.position.set(targetX, isMobile ? 15.5 : 8.5, isMobile ? 48 : 23);
+    camera.lookAt(targetX, 0, 0);
+    camera.updateProjectionMatrix();
+  }, [camera, isMobile, targetX]);
+
+  useEffect(() => {
+    onReady();
+  }, [onReady]);
+
+  useEffect(() => {
+    const body = bodies.find((item) => item.id === focusedId);
+    if (!body) {
+      cameraGoal.current = {
+        position: new THREE.Vector3(targetX, isMobile ? 15.5 : 8.5, isMobile ? 48 : 23),
+        target: new THREE.Vector3(targetX, 0, 0),
+      };
+      return;
+    }
+
+    const zoomFactor = isMobile
+      ? body.id === "saturn"
+        ? compactMobile ? 20.5 : 18.7
+        : compactMobile ? 9.5 : 8.25
+      : 6.4;
+    const target = new THREE.Vector3(
+      body.distance + (isMobile ? 0 : body.radius * 0.8),
+      isMobile
+        ? body.id === "saturn"
+          ? -body.radius * (compactMobile ? 2.45 : 2.25)
+          : -body.radius * 1.1 - (compactMobile ? 0.1 : 0)
+        : 0,
+      0,
+    );
+    cameraGoal.current = {
+      position: target.clone().add(new THREE.Vector3(0, body.radius * 2, body.radius * zoomFactor)),
+      target,
+    };
+  }, [camera, compactMobile, focusedId, isMobile, targetX]);
+
+  useFrame((_, delta) => {
+    const goal = cameraGoal.current;
+    const orbitControls = controls.current;
+    if (!goal || !orbitControls) return;
+
+    if (prefersReducedMotion) {
+      camera.position.copy(goal.position);
+      orbitControls.target.copy(goal.target);
+      orbitControls.update();
+      cameraGoal.current = null;
+      return;
+    }
+
+    const easing = 1 - Math.exp(-delta * 3.2);
+    camera.position.lerp(goal.position, easing);
+    orbitControls.target.lerp(goal.target, easing);
+    orbitControls.update();
+
+    if (camera.position.distanceTo(goal.position) < 0.025) {
+      camera.position.copy(goal.position);
+      orbitControls.target.copy(goal.target);
+      cameraGoal.current = null;
+    }
+  });
+
+  return (
+    <>
+      <fog attach="fog" args={["#050811", 23, 54]} />
+      <ambientLight intensity={0.22} />
+      <pointLight position={[0, 0, 0]} intensity={70} distance={45} decay={1.7} color="#fff0d6" />
+      <Stars
+        radius={70}
+        depth={35}
+        count={isMobile ? 220 : 560}
+        factor={isMobile ? 0.9 : 1.2}
+        saturation={0}
+        fade
+        speed={prefersReducedMotion ? 0 : isMobile ? 0.04 : 0.12}
+      />
+
+      {!focusedId && bodies.slice(1).map((body) => (
+        <OrbitGuide key={`orbit-${body.id}`} radius={body.distance} />
+      ))}
+
+      {bodies.map((body) => (
+        <SceneAssetBoundary
+          key={body.id}
+          bodyName={body.name}
+          fallback={
+            <PlanetFallback
+              body={body}
+              selected={body.id === selectedId}
+              sphereGeometry={sphereGeometry}
+              onSelect={onSelect}
+            />
+          }
+        >
+          <Planet
+            body={body}
+            selected={body.id === selectedId}
+            sphereGeometry={sphereGeometry}
+            onSelect={onSelect}
+            reducedMotion={prefersReducedMotion}
+          />
+        </SceneAssetBoundary>
+      ))}
+
+      <OrbitControls
+        ref={controls}
+        makeDefault
+        target={[targetX, 0, 0]}
+        enablePan={false}
+        enableDamping
+        dampingFactor={0.08}
+        minDistance={
+          focusedBody
+            ? Math.max(
+                focusedBody.radius * (focusedBody.id === "saturn" ? 5.7 : 2.3),
+                0.45,
+              )
+            : 1.4
+        }
+        maxDistance={isMobile ? 78 : 38}
+        minPolarAngle={0.28}
+        maxPolarAngle={Math.PI - 0.28}
+      />
+    </>
+  );
+}
+
+function SceneLoading() {
+  return (
+    <mesh position={[0, 0, 0]}>
+      <sphereGeometry args={[0.5, 24, 16]} />
+      <meshBasicMaterial color="#9d794d" wireframe transparent opacity={0.15} />
+    </mesh>
+  );
+}
+
+export function SolarSystemScene(props: SolarSystemSceneProps) {
+  return (
+    <Canvas
+      className="solar-canvas"
+      camera={{ position: [6.9, 10.5, 30], fov: 40, near: 0.1, far: 120 }}
+      dpr={[1, 1.5]}
+      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      fallback={<div className="scene-fallback" role="status">WebGL is unavailable in this browser.</div>}
+      onCreated={({ gl }) => {
+        gl.setClearColor("#000000", 0);
+        gl.outputColorSpace = THREE.SRGBColorSpace;
+        gl.toneMapping = THREE.ACESFilmicToneMapping;
+        gl.toneMappingExposure = 1;
+      }}
+    >
+      <Suspense fallback={<SceneLoading />}>
+        <SceneContents {...props} />
+      </Suspense>
+    </Canvas>
+  );
+}

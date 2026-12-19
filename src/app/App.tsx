@@ -1,5 +1,11 @@
-import { useState, type CSSProperties } from "react";
+import { lazy, Suspense, useCallback, useState, type CSSProperties } from "react";
 import { planets, type PlanetId, type PlanetSummary } from "../data/planets";
+
+const SolarSystemScene = lazy(() =>
+  import("../scene/SolarSystemScene").then((module) => ({
+    default: module.SolarSystemScene,
+  })),
+);
 
 function Icon({ name }: { name: "home" | "help" | "zoom" | "sound" | "learn" | "close" }) {
   const paths = {
@@ -22,11 +28,23 @@ export default function App() {
   const [selectedId, setSelectedId] = useState<PlanetId>("earth");
   const [helpOpen, setHelpOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(true);
+  const [sceneReady, setSceneReady] = useState(false);
+  const [focusedId, setFocusedId] = useState<PlanetId | null>(null);
   const selected = planets.find((planet) => planet.id === selectedId) ?? planets[3];
 
-  const selectPlanet = (planet: PlanetSummary) => {
-    setSelectedId(planet.id);
+  const handleSelect = useCallback((id: PlanetId) => {
+    setSelectedId(id);
+    setFocusedId(id);
     setSheetOpen(true);
+  }, []);
+  const handleSceneReady = useCallback(() => setSceneReady(true), []);
+  const handleOverview = useCallback(() => {
+    setSelectedId("sun");
+    setFocusedId(null);
+  }, []);
+
+  const selectPlanet = (planet: PlanetSummary) => {
+    handleSelect(planet.id);
   };
 
   return (
@@ -58,19 +76,21 @@ export default function App() {
       </nav>
 
       <section className="viewport" aria-label="Solar System viewport">
-        <div className="viewport-status">
+        <div className={`viewport-status ${focusedId ? "is-focused" : ""}`}>
           <span>Solar System</span>
           <span>Illustrative view</span>
         </div>
-        <div className="orbital-preview" aria-hidden="true">
-          <span className="preview-sun" />
-          <span className="preview-orbit orbit-one" />
-          <span className="preview-orbit orbit-two" />
-          <span className="preview-orbit orbit-three" />
-        </div>
+        <Suspense fallback={<div className="scene-fallback" role="status">Preparing the planetarium…</div>}>
+          <SolarSystemScene
+            selectedId={selectedId}
+            focusedId={focusedId}
+            onSelect={handleSelect}
+            onReady={handleSceneReady}
+          />
+        </Suspense>
         <p className="engine-state">
           <span className="engine-dot" />
-          3D scene ready for integration
+          {sceneReady ? "Drag to orbit · scroll to zoom" : "Loading planetary textures"}
         </p>
       </section>
 
@@ -101,11 +121,11 @@ export default function App() {
       </aside>
 
       <div className="bottom-controls" role="toolbar" aria-label="Scene controls">
-        <button type="button" onClick={() => setSelectedId("sun")} aria-label="Return to Solar System overview">
+        <button type="button" onClick={handleOverview} aria-label="Return to Solar System overview">
           <Icon name="home" />
           <span>Overview</span>
         </button>
-        <button type="button" disabled aria-label="Zoom controls available after the 3D scene is added">
+        <button type="button" disabled aria-label="Zoom using scroll or pinch gestures">
           <Icon name="zoom" />
           <span>Zoom</span>
         </button>
@@ -133,7 +153,7 @@ export default function App() {
             </button>
             <p className="panel-index">Field guide</p>
             <h2 id="help-title">Explore the Solar System</h2>
-            <p>Choose a named world to open its focus card. A real 3D overview will be connected in the next phase.</p>
+            <p>Choose a named world or select it in the scene. Drag to orbit and scroll or pinch to zoom.</p>
             <ul>
               <li>Navigation is available without voice or camera access.</li>
               <li>Planet sizes and distances are compressed for readability.</li>
