@@ -1,0 +1,545 @@
+# NIZAAM-E-SHAMSI — Complete Project Handbook
+
+> This is the complete compiled project handbook. It defines the product and its staged implementation. The repository initially contained no application code; this document is the foundation.
+
+## 1. Start here: the product in plain language
+
+NIZAAM-E-SHAMSI is a browser-based interactive science museum for the Solar System. A visitor sees a 3D scene, selects a planet, travels closer, rotates and zooms, reads or hears verified facts, and completes a short learning activity. It should work on ordinary desktop and mobile browsers without downloads, VR hardware, accounts, paid APIs or a backend for the first release.
+
+### What each technology does
+
+| Technology | Plain-language purpose |
+|---|---|
+| React | Builds reusable interface pieces such as panels, buttons and quizzes |
+| TypeScript | Adds types to JavaScript and catches many mistakes |
+| Vite | Runs the development preview and builds the production website |
+| Three.js | Draws 3D objects in the browser |
+| React Three Fiber | Lets React components describe the Three.js scene |
+| Drei | Provides useful helpers for common 3D tasks |
+| Web Speech API | Browser speech input/output capabilities |
+| MediaPipe | Optional hand-landmark detection for later gesture controls |
+| Git/GitHub | Tracks changes and lets teammates collaborate |
+| Vercel | Hosts the static web application |
+
+Do not blindly copy old tutorials. Check that the installed React and React Three Fiber major versions are compatible.
+
+## 2. Product vision and principles
+
+**Vision:** Make exploring the Solar System feel like visiting an interactive space museum: visually immersive, approachable, scientifically honest and educational.
+
+Principles:
+1. Explore first; attach learning to what the visitor is seeing.
+2. Mouse, touch, keyboard and visible buttons always work without microphone or camera permissions.
+3. Be honest about scientific simplifications. Label compressed distances, sizes and orbital motion.
+4. Mobile is a first-class experience, not a squeezed desktop layout.
+5. No paid AI API, account, database or backend is required for the MVP.
+6. Build in small phases. Keep the live preview working and verify each phase before proceeding.
+
+### Primary audiences
+- Curious learners and school students.
+- Teachers demonstrating planetary science.
+- Families exploring together.
+- General visitors who want a quick, visual explanation.
+
+### Core user journey
+1. Open the site and see the Solar System.
+2. Understand the basic controls from a short onboarding hint.
+3. Select a planet from the scene or planet selector.
+4. Camera moves smoothly to a useful viewing position.
+5. An information panel presents concise, sourced facts.
+6. User can listen to narration with captions.
+7. User can launch a guided mission, comparison or quiz.
+8. User can return to the overview and explore another world.
+
+## 3. Scope and priorities
+
+### P0 — MVP, must ship
+- Responsive application shell and accessible controls.
+- Interactive Sun and eight planets in a navigable 3D scene.
+- Planet selection from scene and selector.
+- Mouse drag/orbit and scroll zoom on desktop.
+- One-finger orbit and two-finger pinch zoom on touch, plus visible controls.
+- Smooth camera transition to selected planet.
+- Planet information card with verified core facts.
+- Narration using browser speech synthesis, with visible captions or transcript.
+- At least one guided learning mission and one short quiz.
+- Working fallback controls if speech recognition or camera is unsupported/denied.
+- Build, test and deployment instructions.
+
+### P1 — important if P0 is reliable
+- Optional voice commands for a small, explicit command vocabulary.
+- Planet comparison mode.
+- Guided missions for multiple planets.
+- Searchable fact cards, moons and notable missions.
+- Better quality textures and adaptive quality settings.
+- Keyboard shortcuts and richer accessibility polish.
+
+### P2 — stretch / post-hackathon
+- MediaPipe hand gestures.
+- Local planet Q&A dialogue beyond curated FAQ.
+- More moons, dwarf planets, asteroid belt and spacecraft.
+- Teacher mode, saved progress, classroom features.
+- Real-time ephemeris, multiplayer, VR/AR and backend accounts.
+
+Do not allow P2 features to delay the reliable P0 demo.
+
+## 4. Educational design
+
+The product must teach, not merely display beautiful spheres.
+
+### Learning outcomes
+Visitors should be able to:
+- Name the eight planets in order from the Sun.
+- Distinguish terrestrial planets from gas/ice giants.
+- Compare planet diameter, distance, gravity and orbital period.
+- Explain that apparent size and spacing in an overview may be compressed.
+- Understand rotation versus revolution.
+- Connect selected planets to real robotic and crewed exploration.
+- Recognise that scientific facts have units, sources and uncertainty.
+
+### Learning features
+1. **Planet profile:** one-sentence overview, type, diameter, distance from Sun, day length, year length, gravity, atmosphere and moons (where appropriate).
+2. **Compare worlds:** select two planets and compare one metric at a time. Explain units and what the comparison means.
+3. **Scale laboratory:** switch between a planet-size comparison and an orbital-distance demonstration. Do not imply both can be represented at true scale in one convenient scene.
+4. **Guided missions:** short objectives such as “Find the planet with the shortest year” or “Compare rocky worlds.”
+5. **Prediction prompts:** ask learners to predict before revealing an explanation.
+6. **Knowledge checks:** short multiple-choice or true/false questions with explanatory feedback, not just right/wrong.
+7. **Mission history:** connect a planet to real missions and discoveries using verified sources.
+8. **Glossary:** explain terms such as orbit, rotation, axial tilt, atmosphere, gravity, light-year and dwarf planet.
+9. **Accessibility learning modes:** readable text, narration, captions and reduced-motion support.
+
+### Learning interaction pattern
+- Observe: direct attention to a visible feature.
+- Predict: ask a short question.
+- Explore: let the learner rotate, zoom or compare.
+- Explain: present the correct concept in plain language.
+- Check: ask one question and explain the answer.
+- Reflect: provide a memorable takeaway.
+
+Avoid walls of text. Offer a short explanation first, with optional deeper detail.
+
+## 5. Scientific content and visual honesty
+
+Use authoritative sources such as NASA Solar System Exploration, NASA mission pages, NASA/NSSDC fact sheets and International Astronomical Union material for classification. Record source URL, access date, units and any caveat for each numeric fact.
+
+Rules:
+- Distinguish mean distance from instantaneous distance.
+- Label whether diameter is equatorial or mean when relevant.
+- Explain that orbital periods and rotation periods use defined conventions.
+- Do not call every large outer planet a “gas giant”; distinguish ice giants where the educational level requires it.
+- Avoid unsupported superlatives.
+- Do not imply that artistic textures are direct photographs.
+- Use “illustrative” or “not to scale” labels where required.
+- Verify every fact before publishing and re-check facts when data changes.
+
+## 6. UX and interaction requirements
+
+### Desktop
+- Main 3D scene uses most of the viewport.
+- Planet selector is easy to find.
+- Information panel sits to the side without obscuring the selected planet.
+- Mouse drag rotates/orbits; wheel zooms.
+- Keyboard focus is visible and all important controls are reachable.
+- Voice action is explicit and never starts listening unexpectedly.
+
+### Mobile
+- 3D scene remains the main experience.
+- Compact planet selector near the top.
+- Floating microphone control near the bottom, with safe-area spacing.
+- Information card slides up and can be dismissed.
+- One-finger drag orbits; two-finger pinch zooms.
+- Visible zoom, orbit and reset controls are available.
+- Avoid tiny controls, hover-only interactions and excessive overlays.
+- Camera gestures are optional and must not be required.
+
+### Interface states
+Design loading, selected, navigating, narration-playing, listening, permission-denied, unsupported-browser, no-selection and error states. Never leave a blank screen when an optional API fails.
+
+## 7. Technical architecture
+
+Recommended stack:
+- React + TypeScript + Vite.
+- Three.js through React Three Fiber.
+- Drei for selected helpers.
+- Lucide React for icons.
+- Browser SpeechSynthesis for narration.
+- SpeechRecognition only as progressive enhancement.
+- MediaPipe Hand Landmarker only after core controls and performance are stable.
+- Static deployment on Vercel or equivalent.
+
+### Suggested source layout
+```text
+src/
+  app/
+  components/
+    layout/
+    hud/
+    planet/
+    education/
+    accessibility/
+  scene/
+    SolarSystemScene.tsx
+    Sun.tsx
+    Planet.tsx
+    OrbitPath.tsx
+    StarField.tsx
+    CameraRig.tsx
+  data/
+    planets.ts
+    missions.ts
+    quiz.ts
+  hooks/
+  services/
+    speech/
+  utils/
+  styles/
+  App.tsx
+  main.tsx
+public/
+  textures/
+  sounds/
+```
+
+Keep scientific data separate from rendering. Keep camera/navigation state separate from education panel state. Keep speech code behind a small service or hook so unsupported browsers do not crash the app.
+
+### State boundaries
+- Selected celestial body.
+- Camera target and navigation mode.
+- Scene quality setting.
+- Open panel or active learning activity.
+- Narration status and caption text.
+- Speech-recognition availability and listening status.
+- Gesture mode and permission state.
+
+Avoid duplicating state that can be derived from the selected planet.
+
+## 8. 3D scene implementation
+
+### Scene elements
+- Sun with emissive appearance and restrained glow.
+- Eight planets with distinct visual identities.
+- Orbit guides that can be toggled or visually subdued.
+- Background star field.
+- Saturn rings and optional Uranus rings if time permits.
+- Camera rig with smooth transitions.
+- Selection highlight that does not obscure planet textures.
+
+### Geometry and scale
+A literal scale model creates an unusable view because planetary sizes and distances vary enormously. Use a clearly labelled educational/compressed layout for overview navigation. Provide separate size and distance comparison modes if teaching scale.
+
+### Motion
+- Animate planet rotation subtly and at a controlled rate.
+- Do not attempt to represent real orbital speed with misleading proportional animation.
+- Respect reduced-motion preferences.
+- Avoid running expensive animation loops when the scene is idle if possible.
+
+### Textures
+Use properly licensed assets or procedural textures. Keep texture sizes reasonable. Provide fallback materials if textures fail to load. Document asset source, author, licence and modifications.
+
+## 9. Camera and navigation
+
+- Set a sensible overview camera on initial load.
+- Selecting a planet updates the camera target and selected object.
+- Transition smoothly; do not teleport unless user chooses reset.
+- Prevent the camera from passing through the planet.
+- Clamp zoom distance to useful minimum and maximum.
+- Provide reset-to-overview.
+- Ensure selecting a planet from the selector and clicking it in the scene produce the same state.
+- On mobile, avoid gesture conflicts between the canvas and information card.
+
+## 10. Voice, narration and gesture controls
+
+### Narration
+Use browser speech synthesis for MVP. Provide play, pause/resume where supported, stop, mute/volume where available, and a visible text transcript. Narration must not autoplay unexpectedly. Keep captions readable and synchronised as well as the browser API allows.
+
+### Voice commands
+Speech recognition support differs across browsers and operating systems. Treat it as optional. Use a small command grammar:
+- “Go to Mars”
+- “Show Earth”
+- “Zoom in”
+- “Zoom out”
+- “Overview”
+- “Reset view”
+- “Read facts”
+- “Stop speaking”
+
+Show a clear listening indicator. Ask for microphone permission only after a deliberate user action. Handle denied, unavailable, no-speech and network errors. Never require voice to complete a task.
+
+### Gesture mode
+MediaPipe hand tracking is a stretch feature. It requires explicit camera permission, a clear on/off indicator and an obvious stop control. Process frames locally where feasible; do not record or upload video. Provide touch and mouse alternatives. Test battery, heat, latency and low-light conditions. Remove or disable the feature if it destabilises the core app.
+
+## 11. Content model
+
+Keep facts in typed local data. Example shape:
+```ts
+type PlanetFact = {
+  id: string;
+  name: string;
+  classification: string;
+  diameterKm?: number;
+  meanDistanceFromSunKm?: number;
+  orbitalPeriodEarthDays?: number;
+  rotationPeriodHours?: number;
+  gravityRelativeToEarth?: number;
+  overview: string;
+  narration: string;
+  facts: { label: string; value: string; explanation?: string }[];
+  sources: { title: string; url: string; accessed: string }[];
+};
+```
+
+Do not silently fill missing values with guesses. Preserve units. Display source attribution in the UI or a clearly reachable source panel.
+
+## 12. Accessibility, privacy and security
+
+Accessibility:
+- Use semantic HTML for controls and panels.
+- Ensure keyboard navigation and visible focus.
+- Provide text alternatives for information conveyed only by colour.
+- Maintain readable contrast and scalable text.
+- Label icon-only buttons.
+- Support reduced motion.
+- Do not rely on audio alone; provide transcripts/captions.
+- Avoid flashing effects.
+
+Privacy:
+- No account or personal data collection in MVP.
+- Request microphone/camera only after explicit action.
+- Explain why permission is requested.
+- Do not record or upload audio/video.
+- Provide a visible stop/disable control.
+- Do not store permission tokens or sensitive media.
+
+Security:
+- Never put API keys or secrets in frontend code.
+- Avoid unnecessary third-party scripts.
+- Keep dependencies updated and review package licences.
+- Validate any future external content.
+- Deploy only built static assets unless a backend is deliberately introduced.
+
+## 13. Performance and reliability
+
+Targets are goals to measure, not promises:
+- Aim for a stable, responsive experience on typical recent phones and laptops.
+- Prefer 30–60 FPS depending on device capability; do not claim guaranteed 60 FPS on all phones.
+- Use adaptive device quality: reduce star count, texture resolution, shadows and post-processing on weaker devices.
+- Use compressed and appropriately sized textures.
+- Avoid unnecessary React state updates per animation frame.
+- Dispose of Three.js geometries, materials and textures when removed.
+- Pause or reduce animation when the tab is hidden.
+- Lazy-load optional gesture code and large assets.
+- Show loading progress or a graceful fallback.
+- Test on at least one desktop browser and one real mobile device.
+
+## 14. Testing and acceptance checklist
+
+### Foundation
+- [ ] App installs from a clean clone.
+- [ ] Development server starts.
+- [ ] Production build succeeds.
+- [ ] No TypeScript errors.
+- [ ] No unexpected console errors.
+
+### 3D scene
+- [ ] Sun and all eight planets render.
+- [ ] Planet selection works for every planet.
+- [ ] Camera transitions are smooth and reset works.
+- [ ] Textures and fonts have fallbacks.
+- [ ] Scene remains usable on a phone.
+
+### Interaction
+- [ ] Mouse orbit and zoom work.
+- [ ] Touch orbit and pinch zoom work.
+- [ ] Buttons work without voice or camera.
+- [ ] Keyboard navigation and focus work.
+- [ ] Information panel does not block essential controls.
+
+### Education
+- [ ] Planet facts include units.
+- [ ] Facts cite credible sources.
+- [ ] Scale simplification is disclosed.
+- [ ] At least one guided mission can be completed.
+- [ ] Quiz feedback explains the concept.
+- [ ] Comparison values use consistent units.
+
+### Voice and permissions
+- [ ] Narration can be started and stopped.
+- [ ] Text transcript is available.
+- [ ] Unsupported speech recognition does not crash app.
+- [ ] Denied microphone permission leaves app usable.
+- [ ] Camera is never activated without explicit action.
+- [ ] Gesture mode has a clear stop control.
+
+### Release
+- [ ] Production build tested locally.
+- [ ] Deployed URL works on desktop and mobile.
+- [ ] README setup steps are accurate.
+- [ ] Asset credits and licences are present.
+- [ ] Known limitations are documented.
+
+## 15. Time-boxed roadmap
+
+Use percentages if the hackathon duration is not fixed. For a short event, reserve the final 15–20% for integration, testing and demo rehearsal.
+
+1. **Foundation (10%)** — scaffold, dependencies, lint/build, app shell, README.
+2. **3D MVP (25%)** — Sun, planets, orbits, stars, camera, selection.
+3. **Navigation and HUD (15%)** — desktop/mobile controls, planet panel, responsive layout.
+4. **Education (15%)** — verified planet data, guided mission, quiz, comparison.
+5. **Narration and voice (10%)** — speech synthesis first; optional speech recognition only if stable.
+6. **Polish and performance (10%)** — responsive checks, loading/fallback states, quality scaling.
+7. **QA and demo (15%)** — fix bugs, deploy, rehearse a short user journey.
+
+Hand tracking is stretch scope. Cut it before sacrificing core navigation, educational accuracy or a stable demo.
+
+## 16. Two-person team and Git workflow
+
+Suggested ownership:
+- **Developer A — 3D and navigation:** scene, planet meshes, camera, orbit controls, performance.
+- **Developer B — interface and learning:** app shell, planet selector, information panels, data, missions, quizzes, narration UI.
+- Both: agree on component contracts, review integration, test on actual devices and keep main branch working.
+
+Workflow:
+1. One person creates a focused branch, e.g. `feat/planet-scene`.
+2. Make small changes that solve one task.
+3. Run checks locally.
+4. Commit with a descriptive message, e.g. `feat: add selectable planet scene`.
+5. Push branch and open a pull request.
+6. Teammate reviews changed files and tests preview.
+7. Merge only when checks pass.
+8. Pull latest main before starting the next task.
+
+Never let both people independently rewrite the same file without coordinating. Do not commit API keys, build output, node_modules or local environment files.
+
+## 17. AI coding assistant rules and prompts
+
+### Master instruction — use before every task
+```text
+You are a careful senior frontend/3D web engineer helping build NIZAAM-E-SHAMSI.
+First inspect the existing repository and explain its current state. Read README.md and
+the relevant project documentation. Do not replace working architecture or rewrite
+unrelated files. Implement only the requested phase. Use React + TypeScript + Vite
+and the existing compatible Three.js / React Three Fiber versions. Do not add paid
+APIs, backend services, accounts or secrets. Keep mouse, touch and visible controls
+working without microphone/camera permission. Keep scientific facts separate from
+rendering and cite sources. After changes, run available lint, typecheck and build
+commands, explain files changed, list manual browser tests, and fix failures before
+claiming completion. Do not proceed to the next phase without approval.
+```
+
+### Prompt 1 — inspect and initialise
+```text
+Inspect this repository and its documentation. If no app exists, initialise a clean
+React + TypeScript + Vite application. Check React/R3F version compatibility before
+installing Three.js, @react-three/fiber and @react-three/drei. Add useful scripts,
+a clear folder structure, README setup instructions and a minimal responsive app
+shell. Run install, lint/typecheck if configured, and production build. Do not build
+the solar system yet. Report exact commands and results.
+```
+
+### Prompt 2 — app shell
+```text
+Build the NIZAAM-E-SHAMSI visual shell: dark space-inspired interface, accessible
+top planet selector, main 3D viewport placeholder, responsive information card,
+bottom action area and help/reset controls. Use a polished but restrained visual
+system. All controls must have real behaviour or be clearly marked disabled. Check
+desktop and mobile widths. Keep the existing preview working.
+```
+
+### Prompt 3 — 3D Solar System
+```text
+Implement a performant 3D Solar System scene with the Sun and eight distinct planets,
+subtle star background and optional orbit guides. Use reusable typed components and
+data-driven planet configuration. Label the overview as an illustrative compressed
+layout, not a true scale model. Provide fallback materials if textures fail. Do not
+add voice, webcam or quizzes yet. Verify every planet renders and build passes.
+```
+
+### Prompt 4 — selection and camera
+```text
+Add selection by clicking a planet and through the planet selector. Keep selected
+state consistent. Add smooth camera travel, orbit and zoom, useful zoom limits and
+reset-to-overview. Ensure the camera does not clip through planets. Add mouse and
+touch behaviour and visible controls. Test every planet and mobile interaction.
+```
+
+### Prompt 5 — education
+```text
+Create typed, source-attributed planet content with correct units and concise
+explanations. Add a responsive planet information card, one guided mission, one
+quiz with explanatory feedback, and a two-planet comparison. Include a clear
+not-to-scale explanation. Do not invent facts; leave unknown values absent. Test
+content for all eight planets.
+```
+
+### Prompt 6 — narration and voice
+```text
+Add narration using browser SpeechSynthesis with explicit play/stop controls and
+visible text transcript/captions. Then, only if supported, add optional speech
+recognition for a small command set: go to [planet], zoom in/out, overview, reset,
+read facts, stop speaking. Handle unsupported browsers and denied permissions.
+Never autoplay listening. All tasks must remain possible using buttons and touch.
+```
+
+### Prompt 7 — mobile and performance
+```text
+Audit the app on narrow and wide screens. Improve touch targets, safe-area spacing,
+information card behaviour, loading states and error fallbacks. Add adaptive 3D
+quality settings based on device capability and user preference. Reduce expensive
+effects on weaker devices, pause/reduce rendering in hidden tabs and clean up
+Three.js resources. Measure and report performance rather than promising a fixed FPS.
+```
+
+### Prompt 8 — optional hand gestures
+```text
+Only if all MVP acceptance checks pass, prototype optional MediaPipe hand tracking.
+Require explicit user activation and camera permission; show camera-active state and
+a clear stop button. Map a stable pinch gesture to zoom and a deliberate swipe to
+rotation. Keep all video processing local where feasible; do not record or upload
+video. Provide mouse/touch fallback. If performance or reliability is poor, keep the
+feature disabled and document why.
+```
+
+### Prompt 9 — final QA and deployment
+```text
+Run a full release audit against the project checklists. Fix broken navigation,
+mobile layout, accessibility, console errors, missing texture fallbacks, inaccurate
+or unsourced facts, permission failures and build errors. Verify clean install,
+production build and deployed preview. Check all asset licences and credits. Update
+README with setup, features, limitations, controls and deployment. Prepare a short
+demo script and list any remaining known issues honestly.
+```
+
+## 18. Demo script
+
+A strong 2–3 minute demonstration:
+1. Open on the overview and explain that it runs in a normal browser.
+2. Select Earth and travel to it.
+3. Rotate and zoom using mouse or touch.
+4. Open the planet facts and play narration with captions.
+5. Compare Earth with Mars.
+6. Complete one guided mission or quiz.
+7. Demonstrate one voice command only if it works reliably on the demo device.
+8. Finish by showing mobile layout or a pre-tested phone.
+Do not demo a fragile webcam feature at the expense of the working core.
+
+## 19. Risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Voice recognition unsupported | Always provide buttons and selector |
+| Mobile GPU too weak | Adaptive quality and fewer effects |
+| Textures too large | Resize/compress and lazy-load |
+| Scale is misleading | Label compressed overview; separate scale modes |
+| Gesture permission denied | Gesture remains optional |
+| Scope grows too large | P0/P1/P2 priorities and time-boxing |
+| AI generates broken code | One prompt at a time, inspect diffs, run tests |
+| Scientific misinformation | Use authoritative sources and keep source metadata |
+
+## 20. Definition of done
+
+The MVP is done when a first-time visitor can open the deployed site, understand controls, select all eight planets, navigate with mouse and touch, read reliable sourced facts, complete a learning activity, and hear narration without an API key. Optional voice recognition and hand gestures are not blockers.
+
+---
+**Project:** NIZAAM-E-SHAMSI  
+**Tagline:** Explore Beyond Your World.  
+**Status:** Documentation foundation; application implementation begins only after the team starts Phase 1.
