@@ -7,9 +7,10 @@ import {
   planetProfiles,
   sunProfile,
   type PlanetProfile,
-  type PlanetaryId,
+  type WorldId,
   type SourcedFact,
 } from "./planetEducation";
+import { moonProfile, MOON_ACCESS_DATE } from "../data/moon";
 import {
   glossary,
   miniMissions,
@@ -39,6 +40,7 @@ interface EducationPanelProps {
   onTabChange: (tab: EducationTab) => void;
   onClose: () => void;
   onSelect: (id: PlanetId) => void;
+  onOverview: () => void;
   onAsk: () => void;
 }
 
@@ -53,7 +55,8 @@ const educationTabs: { id: EducationTab; label: string }[] = [
 ];
 
 const planetaryChoices = planets.filter(
-  (planet): planet is typeof planet & { id: PlanetaryId } => planet.id !== "sun",
+  (planet): planet is typeof planet & { id: WorldId } =>
+    planet.id !== "sun" && planet.id !== "moon",
 );
 
 function SourceLine({
@@ -131,9 +134,11 @@ function formatRotationHours(hours: number) {
 function ProfileView({
   selectedId,
   onSelect,
+  onOverview,
 }: {
   selectedId: PlanetId;
   onSelect: (id: PlanetId) => void;
+  onOverview: () => void;
 }) {
   if (selectedId === "sun") {
     return (
@@ -158,6 +163,10 @@ function ProfileView({
         </button>
       </section>
     );
+  }
+
+  if (selectedId === "moon") {
+    return <MoonProfileView onSelect={onSelect} onOverview={onOverview} />;
   }
 
   const profile = planetProfiles[selectedId];
@@ -255,6 +264,120 @@ function ProfileView({
   );
 }
 
+function MoonProfileView({
+  onSelect,
+  onOverview,
+}: {
+  onSelect: (id: PlanetId) => void;
+  onOverview: () => void;
+}) {
+  const p = moonProfile;
+  return (
+    <section className="education-section">
+      <p className="education-kicker">{p.classification.value}</p>
+      <SourceLine fact={p.classification} label="Classification source" />
+      <h2>{p.name}</h2>
+      <p>{p.introduction.value}</p>
+      <SourceLine fact={p.introduction} />
+
+      <div className="profile-highlights">
+        <h3>About the Moon</h3>
+        <ul className="highlight-list">
+          {p.milestones.map((milestone) => (
+            <li key={milestone.value}>{milestone.value}</li>
+          ))}
+        </ul>
+        <SourceGroup facts={p.milestones} />
+      </div>
+
+      <dl className="profile-glance">
+        <FactRow
+          label="Mean diameter"
+          fact={p.diameter}
+          value={`${formatNumber(p.diameter.value, 0)} ${p.diameter.unit}`}
+        />
+        <FactRow
+          label="Mean distance from Earth"
+          fact={p.meanEarthDistance}
+          value={`${formatNumber(p.meanEarthDistance.value)} ${p.meanEarthDistance.unit}`}
+        />
+        <FactRow
+          label="Surface gravity"
+          fact={p.gravity}
+          value={`${formatNumber(p.gravity.value)} ${p.gravity.unit}`}
+        />
+        <FactRow
+          label="Orbital period (sidereal)"
+          fact={p.orbitalPeriod}
+          value={`${formatNumber(p.orbitalPeriod.value)} ${p.orbitalPeriod.unit}`}
+        />
+        <FactRow
+          label="Rotation period"
+          fact={p.rotationPeriod}
+          value={`${formatNumber(p.rotationPeriod.value)} ${p.rotationPeriod.unit}`}
+        />
+        <FactRow
+          label="Phase cycle (synodic)"
+          fact={p.phaseCycle}
+          value={`${formatNumber(p.phaseCycle.value)} ${p.phaseCycle.unit}`}
+        />
+      </dl>
+
+      <details className="education-details">
+        <summary>Surface, rotation, and phases</summary>
+        <dl className="education-facts">
+          <FactRow label="Surface" fact={p.surface} value={p.surface.value} />
+          <FactRow label="Craters" fact={p.craters} value={p.craters.value} />
+          <FactRow
+            label="Phases"
+            fact={p.phases}
+            value={p.phases.value}
+          />
+          <FactRow
+            label="Synchronous rotation"
+            fact={p.synchronousRotation}
+            value={p.synchronousRotation.value}
+          />
+        </dl>
+        <p className="education-note">
+          The Moon spins once for every orbit around Earth, so the same near side
+          generally faces Earth. The far side is not permanently dark — it receives
+          sunlight like the near side. Distances in the scene are compressed for
+          readability; the Earth–Moon orbit is not drawn at interplanetary scale.
+          Motion is illustrative and does not model orbital speeds or lunar phases.
+        </p>
+      </details>
+
+      <div className="compare-focus-actions">
+        <button type="button" className="education-action" onClick={() => onSelect("earth")}>
+          Focus Earth in the scene
+        </button>
+      </div>
+
+      <div className="source-group">
+        {p.sources.map((source) => (
+          <SourceLine
+            key={source.url}
+            fact={{ sourceUrl: source.url, accessed: MOON_ACCESS_DATE }}
+            label={source.label}
+          />
+        ))}
+      </div>
+      <p className="education-note">
+        Take the Moon knowledge check in the Quiz tab. Narration for the Moon is
+        available from the panel header controls.
+      </p>
+      <button
+        className="education-action"
+        type="button"
+        onClick={() => onOverview()}
+      >
+        Return to Whole Solar System overview
+      </button>
+    </section>
+  );
+}
+
 type CompareMetric = "diameter" | "distance" | "gravity" | "rotation" | "year";
 
 const compareMetrics: { id: CompareMetric; label: string }[] = [
@@ -326,8 +449,8 @@ function PlanetSelect({
   onChange,
 }: {
   label: string;
-  value: PlanetaryId;
-  onChange: (value: PlanetaryId) => void;
+  value: WorldId;
+  onChange: (value: WorldId) => void;
 }) {
   const handleChange = (value: string) => {
     const selected = planetaryChoices.find((planet) => planet.id === value);
@@ -353,8 +476,8 @@ function CompareView({
 }: {
   onSelect: (id: PlanetId) => void;
 }) {
-  const [firstId, setFirstId] = useState<PlanetaryId>("earth");
-  const [secondId, setSecondId] = useState<PlanetaryId>("mars");
+  const [firstId, setFirstId] = useState<WorldId>("earth");
+  const [secondId, setSecondId] = useState<WorldId>("mars");
   const [metric, setMetric] = useState<CompareMetric>("diameter");
   const first = planetProfiles[firstId];
   const second = planetProfiles[secondId];
@@ -847,6 +970,7 @@ export function EducationPanel({
   onTabChange,
   onClose,
   onSelect,
+  onOverview,
   onAsk,
 }: EducationPanelProps) {
   const contentRef = useRef<HTMLDivElement>(null);
@@ -897,7 +1021,9 @@ export function EducationPanel({
         ))}
       </nav>
       <div className="education-content" key={tab} ref={contentRef}>
-        {tab === "profile" && <ProfileView selectedId={selectedId} onSelect={onSelect} />}
+        {tab === "profile" && (
+          <ProfileView selectedId={selectedId} onSelect={onSelect} onOverview={onOverview} />
+        )}
         {tab === "compare" && <CompareView onSelect={onSelect} />}
         {tab === "labs" && <LabsView onSelect={onSelect} />}
         {tab === "missions" && <MissionsView onSelect={onSelect} />}

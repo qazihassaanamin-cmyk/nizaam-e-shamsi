@@ -14,6 +14,7 @@ const planetAliases: Record<PlanetId, readonly string[]> = {
   saturn: ["saturn"],
   uranus: ["uranus", "your anus"],
   neptune: ["neptune"],
+  moon: ["moon"],
 };
 
 const overviewPhrases = new Set([

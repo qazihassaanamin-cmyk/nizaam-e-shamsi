@@ -1,5 +1,6 @@
 import type { PlanetaryId } from "./planetEducation";
 import { ACCESS_DATE } from "./planetEducation";
+import { MOON_SOURCE_URL } from "../data/moon";
 
 export interface ActivitySource {
   sourceUrl: string;
@@ -201,6 +202,20 @@ export const quizQuestions: QuizQuestion[] = [
     explanation:
       "Calculations based on irregularities in Uranus's orbit predicted a new planet's position; Neptune was observed in 1846.",
     source: source(neptuneFacts),
+  },
+  {
+    id: "moon-synchronous",
+    planetId: "moon",
+    prompt: "Why does the same side of the Moon generally face Earth?",
+    choices: [
+      "The Moon does not rotate",
+      "The Moon spins once for every orbit around Earth",
+      "Earth blocks the Moon's rotation",
+    ],
+    answerIndex: 1,
+    explanation:
+      "The Moon is in synchronous rotation (tidally locked): it rotates once per orbit, so the same near side faces Earth. The far side still receives sunlight; it is not permanently dark.",
+    source: source(MOON_SOURCE_URL),
   },
 ];
 

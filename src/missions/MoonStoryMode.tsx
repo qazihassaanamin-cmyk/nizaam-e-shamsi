@@ -67,6 +67,15 @@ function StoryMoon() {
   );
 }
 
+function StoryMoonFallback() {
+  return (
+    <mesh position={[2.1, -0.05, 0]} rotation={[0.08, -0.6, 0]}>
+      <sphereGeometry args={[1.42, 48, 36]} />
+      <meshStandardMaterial color="#777a78" roughness={1} />
+    </mesh>
+  );
+}
+
 function OriginalColumbiaApproximation({ position = [0.65, 0.35, 0] as [number, number, number] }) {
   return (
     <group position={position} rotation={[0.05, -0.22, 0.18]}>
@@ -145,6 +154,39 @@ function RoboticProbe({ style = 0 }: { style?: number }) {
           <meshStandardMaterial color="#9e9276" metalness={0.16} roughness={0.75} />
         </mesh>
       )}
+    </group>
+  );
+}
+
+function SaturnVApproximation() {
+  return (
+    <group position={[-0.82, -0.25, 0]} rotation={[0, 0, -0.08]}>
+      <mesh position={[0, 0.18, 0]}>
+        <cylinderGeometry args={[0.2, 0.28, 1.05, 16]} />
+        <meshStandardMaterial color="#e4e0d4" roughness={0.62} />
+      </mesh>
+      <mesh position={[0, 0.98, 0]}>
+        <coneGeometry args={[0.2, 0.58, 16]} />
+        <meshStandardMaterial color="#d9d4c8" roughness={0.58} />
+      </mesh>
+      <mesh position={[0, -0.77, 0]}>
+        <cylinderGeometry args={[0.28, 0.32, 0.82, 16]} />
+        <meshStandardMaterial color="#d8d2c3" roughness={0.66} />
+      </mesh>
+      <mesh position={[0, -0.38, 0]}>
+        <cylinderGeometry args={[0.285, 0.285, 0.08, 16]} />
+        <meshStandardMaterial color="#313a43" roughness={0.7} />
+      </mesh>
+      <mesh position={[0, -1.35, 0]}>
+        <cylinderGeometry args={[0.32, 0.2, 0.34, 16]} />
+        <meshStandardMaterial color="#b9b5aa" roughness={0.7} />
+      </mesh>
+      {[-1, 1].map((side) => (
+        <mesh key={side} position={[side * 0.23, -1.46, 0]} rotation={[0, 0, side * -0.18]}>
+          <boxGeometry args={[0.16, 0.43, 0.12]} />
+          <meshStandardMaterial color="#b5b2a8" roughness={0.72} />
+        </mesh>
+      ))}
     </group>
   );
 }
@@ -271,12 +313,18 @@ function StorySceneContent({ scene }: { scene: StoryScene }) {
       <directionalLight position={[-4, 3.5, 5]} intensity={2.2} color="#fff1d7" />
       <pointLight position={[3, -2, 3]} intensity={0.34} color="#8ba7c0" />
       <Stars radius={36} depth={22} count={430} factor={1.2} saturation={0} fade speed={0} />
-      {usesMoon && <StoryMoon />}
+      {usesMoon && (
+        <StoryModelBoundary name="Moon texture" fallback={<StoryMoonFallback />}>
+          <Suspense fallback={<StoryMoonFallback />}>
+            <StoryMoon />
+          </Suspense>
+        </StoryModelBoundary>
+      )}
       {(scene === "moon-observation" || scene === "earth-return" || routeScene) && <EarthMarker />}
       {showRoboticProbe && <RoboticProbe style={scene === "robotic-landing" ? 1 : scene === "ranger-imaging" ? 2 : 0} />}
       {showSaturnV && (
-        <StoryModelBoundary name="Saturn V" fallback={<RoboticProbe style={1} />}>
-          <Suspense fallback={<RoboticProbe style={1} />}>
+        <StoryModelBoundary name="Saturn V" fallback={<SaturnVApproximation />}>
+          <Suspense fallback={<SaturnVApproximation />}>
             <SaturnVModel />
           </Suspense>
         </StoryModelBoundary>
@@ -368,7 +416,7 @@ function StoryVisual({ event, view }: { event: StoryEvent; view: StoryView }) {
           </div>
           {event.scene === "saturn-v-launch" && (
             <div className="moon-story-model-notes">
-              <span>Saturn V · NASA model · NASA/Michael D. Carbajal</span>
+              <span>Saturn V · NASA/Michael D. Carbajal model; schematic rocket used if unavailable</span>
               <span>Columbia · original project approximation; not a NASA model</span>
             </div>
           )}

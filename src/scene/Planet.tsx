@@ -250,7 +250,9 @@ export function Planet({
       files.push("2k_earth_clouds.jpg", "2k_earth_nightmap.jpg");
     }
     if (body.id === "saturn") files.push("2k_saturn_ring_alpha.png");
-    return files.map((file) => textureUrl(file, textureResolution));
+    return files.map((file) =>
+      textureUrl(file, body.id === "moon" ? "2k" : textureResolution),
+    );
   }, [body.id, body.texture, textureResolution]);
   const loadedTextures = useTexture(textureFiles);
   const textureInstances = useRef(new Map<string, THREE.Texture>());
@@ -289,7 +291,39 @@ export function Planet({
     };
   }, [textureFiles, textureInstances]);
 
-  const map = loadedTextures[0];
+  const sourceMap = loadedTextures[0];
+  const map = useMemo(() => {
+    if (body.id !== "moon" || textureResolution === "2k") return sourceMap;
+
+    const targetWidth = textureResolution === "1k" ? 1024 : 512;
+    const image = sourceMap.image as HTMLImageElement;
+    const sourceWidth = image.naturalWidth || image.width;
+    const sourceHeight = image.naturalHeight || image.height;
+    if (!sourceWidth || !sourceHeight || sourceWidth <= targetWidth) return sourceMap;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = targetWidth;
+    canvas.height = Math.max(1, Math.round((sourceHeight / sourceWidth) * targetWidth));
+    const context = canvas.getContext("2d");
+    if (!context) return sourceMap;
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    const resized = new THREE.CanvasTexture(canvas);
+    resized.colorSpace = sourceMap.colorSpace;
+    resized.wrapS = sourceMap.wrapS;
+    resized.wrapT = sourceMap.wrapT;
+    resized.flipY = sourceMap.flipY;
+    resized.anisotropy = sourceMap.anisotropy;
+    resized.offset.copy(sourceMap.offset);
+    resized.repeat.copy(sourceMap.repeat);
+    resized.center.copy(sourceMap.center);
+    resized.rotation = sourceMap.rotation;
+    return resized;
+  }, [body.id, sourceMap, textureResolution]);
+  useEffect(() => () => {
+    if (map !== sourceMap) map.dispose();
+  }, [map, sourceMap]);
+
   const clouds = body.id === "earth" ? loadedTextures[1] : undefined;
   const nightLights = body.id === "earth" ? loadedTextures[2] : undefined;
   const ringAlpha = body.id === "saturn" ? loadedTextures[1] : undefined;
@@ -325,7 +359,7 @@ export function Planet({
     [],
   );
   useFrame((_, delta) => {
-    if (root.current && !reducedMotion) {
+    if (root.current && !reducedMotion && body.id !== "moon") {
       root.current.rotation.y += delta * body.rotationSpeed;
     }
   });
@@ -369,7 +403,10 @@ export function Planet({
       rotation={[0, 0, body.axialTilt]}
       onClick={handleClick}
     >
-      <group ref={root}>
+      <group
+        ref={root}
+        rotation={body.id === "moon" ? [0, Math.PI, 0] : undefined}
+      >
         {body.id === "earth" ? (
           <EarthDaySurface map={map} geometry={sphereGeometry} radius={body.radius} />
         ) : (

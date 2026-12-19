@@ -14,7 +14,6 @@ import {
   type EducationTab,
 } from "../education/EducationPanel";
 import { HandTrackingControls } from "../handTracking/HandTrackingControls";
-import type { SwipeDirection } from "../handTracking/handGestures";
 import { NarrationControls } from "../speech/NarrationControls";
 import { getNarrationText } from "../speech/narrationText";
 import {
@@ -91,6 +90,8 @@ export default function App() {
   const [sheetOpen, setSheetOpen] = useState(() => !matchesMobileLayout());
   const [sceneReady, setSceneReady] = useState(false);
   const [focusedId, setFocusedId] = useState<PlanetId | null>(null);
+  const [showOrbitGuides, setShowOrbitGuides] = useState(true);
+  const [showBodyLabels, setShowBodyLabels] = useState(true);
   const [educationOpen, setEducationOpen] = useState(false);
   const [educationTab, setEducationTab] = useState<EducationTab>("profile");
   const [hangarOpen, setHangarOpen] = useState(false);
@@ -115,14 +116,10 @@ export default function App() {
     direction: "in" | "out";
     request: number;
   } | null>(null);
-  const [orbitRequest, setOrbitRequest] = useState<{
-    direction: SwipeDirection;
-    request: number;
-  } | null>(null);
   const zoomRequestSequence = useRef(0);
-  const orbitRequestSequence = useRef(0);
   const sceneSwapFrame = useRef<number | null>(null);
   const selected = planets.find((planet) => planet.id === selectedId) ?? planets[3];
+  const selectedIndex = planets.findIndex((planet) => planet.id === selectedId) + 1;
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(MOBILE_LAYOUT_QUERY);
@@ -182,22 +179,14 @@ export default function App() {
   const handleZoom = useCallback((direction: "in" | "out") => {
     setZoomRequest({ direction, request: ++zoomRequestSequence.current });
   }, []);
-  const handleHandSwipe = useCallback((direction: SwipeDirection) => {
-    setOrbitRequest({
-      direction,
-      request: ++orbitRequestSequence.current,
-    });
-  }, []);
   const openEducation = useCallback((tab: EducationTab) => {
     resetNarration();
     setEducationTab(tab);
     setEducationOpen(true);
   }, [resetNarration]);
   const handleOverview = useCallback(() => {
-    resetNarration();
-    setSelectedId("sun");
     setFocusedId(null);
-  }, [resetNarration]);
+  }, []);
   const handleHangarOpen = useCallback(() => {
     resetNarration();
     setEducationOpen(false);
@@ -308,28 +297,65 @@ export default function App() {
       </nav>
 
       <nav className="planet-nav" aria-label="Celestial bodies">
-        <span className="nav-index">01 / 09</span>
+        <span className="nav-index">{selectedIndex} / {planets.length}</span>
         <div className="planet-list">
           {planets.map((planet) => (
             <button
               key={planet.id}
-              className={`planet-option ${planet.id === selectedId ? "is-selected" : ""}`}
+              className={`planet-option ${planet.id === selectedId ? "is-selected" : ""} ${planet.parentBodyId ? "is-satellite" : ""}`}
               type="button"
-              aria-current={planet.id === selectedId ? "true" : undefined}
+              aria-label={
+                planet.parentBodyId
+                  ? `${planet.name}, natural satellite of ${planets.find((item) => item.id === planet.parentBodyId)?.name ?? "its parent body"}`
+                  : planet.name
+              }
+              aria-pressed={planet.id === selectedId}
               onClick={() => selectPlanet(planet)}
             >
               <span className="planet-dot" style={{ "--planet-accent": planet.accent } as CSSProperties} />
               <span>{planet.name}</span>
+              {planet.parentBodyId && <span className="planet-parent">of Earth</span>}
             </button>
           ))}
+          <button
+            key="overview"
+            className={`planet-option is-overview ${focusedId === null ? "is-active" : ""}`}
+            type="button"
+            aria-pressed={focusedId === null}
+            onClick={handleOverview}
+          >
+            <span className="planet-dot" style={{ "--planet-accent": "var(--accent-cyan)" } as unknown as React.CSSProperties} />
+            <span>Whole Solar System</span>
+          </button>
         </div>
       </nav>
 
       <section className="viewport" aria-label="Solar System viewport">
         <div className={`viewport-status ${focusedId ? "is-focused" : ""}`}>
-          <span>Solar System</span>
+          <span>
+            {focusedId
+              ? planets.find((planet) => planet.id === focusedId)?.name ?? "Selected body"
+              : "Solar System"}
+          </span>
           <span>Illustrative view — not to scale</span>
         </div>
+        <div className="scene-display-controls" role="group" aria-label="Scene display options">
+          <button
+            type="button"
+            onClick={() => setShowOrbitGuides((showing) => !showing)}
+            aria-pressed={showOrbitGuides}
+          >
+            Orbits {showOrbitGuides ? "on" : "off"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowBodyLabels((showing) => !showing)}
+            aria-pressed={showBodyLabels}
+          >
+            Labels {showBodyLabels ? "on" : "off"}
+          </button>
+        </div>
+        {solarSceneMounted && <HandTrackingControls onZoom={handleZoom} />}
         {solarSceneMounted && (
           <Suspense fallback={<div className="scene-fallback" role="status">Preparing the planetarium…</div>}>
             <SolarSystemScene
@@ -337,7 +363,8 @@ export default function App() {
               focusedId={focusedId}
               qualityPreference={qualityPreference}
               zoomRequest={zoomRequest}
-              orbitRequest={orbitRequest}
+              showOrbitGuides={showOrbitGuides}
+              showBodyLabels={showBodyLabels}
               onSelect={handleSelect}
               onReady={handleSceneReady}
               onPerformanceSample={handlePerformanceSample}
@@ -374,7 +401,7 @@ export default function App() {
             type="button"
             onClick={() => openEducation("profile")}
           >
-            Planet profile
+            Body profile
             <span aria-hidden="true">Open</span>
           </button>
           <NarrationControls
@@ -386,9 +413,9 @@ export default function App() {
       </aside>
 
       <div className="bottom-controls" role="toolbar" aria-label="Scene controls">
-        <button type="button" onClick={handleOverview} aria-label="Return to Solar System overview">
+        <button type="button" onClick={handleOverview} aria-label="Return to Whole Solar System overview">
           <Icon name="home" />
-          <span>Overview</span>
+          <span>Whole Solar System</span>
         </button>
         <div className="zoom-controls" role="group" aria-label="Zoom controls">
           <button type="button" disabled={!sceneReady} onClick={() => handleZoom("in")} aria-label="Zoom in">
@@ -483,11 +510,6 @@ export default function App() {
               <li>Planet sizes and distances are compressed for readability.</li>
               <li>Texture maps are visualisation assets, not scientific measurements.</li>
             </ul>
-            <HandTrackingControls
-              helpOpen={helpOpen}
-              onZoom={handleZoom}
-              onSwipe={handleHandSwipe}
-            />
             <label className="quality-control" htmlFor="quality-level">
               <span>Rendering quality</span>
               <select
@@ -556,6 +578,7 @@ export default function App() {
         onTabChange={handleEducationTabChange}
         onClose={handleEducationClose}
         onSelect={handleSelect}
+        onOverview={handleOverview}
         onAsk={handleAskOpen}
       />
       {hangarOpen && (

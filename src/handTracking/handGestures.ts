@@ -4,168 +4,136 @@ export interface HandPoint {
 }
 
 export type ZoomDirection = "in" | "out";
-export type SwipeDirection = "left" | "right";
+export type HandPose = "fist" | "index" | "index-middle" | null;
 
-const CALIBRATION_SAMPLE_COUNT = 12;
-const ZOOM_COOLDOWN_MS = 450;
-const SWIPE_MIN_DISTANCE = 0.2;
-const SWIPE_MIN_DURATION_MS = 100;
-const SWIPE_MAX_DURATION_MS = 700;
-const SWIPE_REARM_STILL_MS = 350;
-
+const POSE_STABLE_SAMPLES = 3;
+const POSE_STABLE_DURATION_MS = 180;
+const FINGER_EXTENSION_RATIO = 1.12;
 export class HandGestureController {
-  private calibrationSamples: number[] = [];
-  private pinchBaseline: number | null = null;
-  private filteredPinch: number | null = null;
-  private zoomArmed = true;
-  private zoomStillSamples = 0;
-  private sensitivity = 0.5;
-  private lastZoomAt = 0;
-  private swipeAnchor: { x: number; y: number; time: number } | null = null;
-  private previousCenter: HandPoint | null = null;
-  private stillSince: number | null = null;
-  private swipeArmed = true;
+  private zoomArmed = false;
+  private candidatePose: HandPose = null;
+  private candidatePoseSamples = 0;
+  private candidatePoseSince = 0;
+  private readyReported = false;
   private lastSeenAt: number | null = null;
+  private lastReportedPose: HandPose = null;
+  private lastReportedDetection = false;
 
   constructor(
     private readonly onZoom: (direction: ZoomDirection) => void,
-    private readonly onSwipe: (direction: SwipeDirection) => void,
     private readonly onCalibrated: () => void,
+    private readonly onDetection: (detected: boolean) => void,
+    private readonly onPose: (pose: HandPose) => void,
   ) {}
 
-  setSensitivity(value: number) {
-    this.sensitivity = Math.min(1, Math.max(0, value));
-  }
-
   calibrate() {
-    this.calibrationSamples = [];
-    this.pinchBaseline = null;
-    this.filteredPinch = null;
-    this.zoomArmed = true;
-    this.zoomStillSamples = 0;
+    this.zoomArmed = false;
+    this.candidatePose = null;
+    this.candidatePoseSamples = 0;
+    this.candidatePoseSince = 0;
+    this.readyReported = false;
+    this.lastReportedPose = null;
+    this.lastReportedDetection = false;
   }
 
   update(landmarks: readonly HandPoint[], timestamp: number) {
-    if (landmarks.length < 10) {
+    if (landmarks.length < 21) {
+      this.candidatePose = null;
+      this.candidatePoseSamples = 0;
+      this.zoomArmed = false;
+      if (this.lastReportedDetection) {
+        this.lastReportedDetection = false;
+        this.onDetection(false);
+      }
+      if (this.lastReportedPose !== null) {
+        this.lastReportedPose = null;
+        this.onPose(null);
+      }
       if (
         this.lastSeenAt !== null &&
         timestamp - this.lastSeenAt > 600
       ) {
-        this.calibrate();
-        this.swipeArmed = true;
+        this.candidatePose = null;
+        this.candidatePoseSamples = 0;
       }
-      this.swipeAnchor = null;
-      this.previousCenter = null;
-      this.stillSince = null;
       return;
+    }
+    if (!this.lastReportedDetection) {
+      this.lastReportedDetection = true;
+      this.onDetection(true);
     }
     if (
       this.lastSeenAt !== null &&
       timestamp - this.lastSeenAt > 600
     ) {
-      this.calibrate();
-      this.swipeArmed = true;
+      this.candidatePoseSamples = 0;
+      this.zoomArmed = false;
     }
     this.lastSeenAt = timestamp;
 
     const wrist = landmarks[0];
     const middleMcp = landmarks[9];
-    const thumbTip = landmarks[4];
-    const indexTip = landmarks[8];
     const palmScale = Math.hypot(
       middleMcp.x - wrist.x,
       middleMcp.y - wrist.y,
     );
     if (palmScale <= 0) return;
 
-    const pinchRatio =
-      Math.hypot(indexTip.x - thumbTip.x, indexTip.y - thumbTip.y) /
-      palmScale;
-    this.filteredPinch =
-      this.filteredPinch === null
-        ? pinchRatio
-        : this.filteredPinch + (pinchRatio - this.filteredPinch) * 0.35;
+    const extended = [8, 12, 16, 20].map((tipIndex, fingerIndex) => {
+      const pip = landmarks[[6, 10, 14, 18][fingerIndex]];
+      const tip = landmarks[tipIndex];
+      const pipDistance = Math.hypot(pip.x - wrist.x, pip.y - wrist.y);
+      const tipDistance = Math.hypot(tip.x - wrist.x, tip.y - wrist.y);
+      return tipDistance > pipDistance * FINGER_EXTENSION_RATIO;
+    });
+    const pose: HandPose =
+      !extended[0] && !extended[1] && !extended[2] && !extended[3]
+        ? "fist"
+        : extended[0] && !extended[1] && !extended[2] && !extended[3]
+          ? "index"
+          : extended[0] && extended[1] && !extended[2] && !extended[3]
+            ? "index-middle"
+            : null;
 
-    if (this.pinchBaseline === null) {
-      this.calibrationSamples.push(this.filteredPinch);
-      if (this.calibrationSamples.length >= CALIBRATION_SAMPLE_COUNT) {
-        this.pinchBaseline =
-          this.calibrationSamples.reduce((sum, sample) => sum + sample, 0) /
-          this.calibrationSamples.length;
-        this.onCalibrated();
+    if (pose === null) {
+      this.candidatePose = null;
+      this.candidatePoseSamples = 0;
+      if (this.lastReportedPose !== null) {
+        this.lastReportedPose = null;
+        this.onPose(null);
       }
     } else {
-      const zoomThreshold = 0.25 - this.sensitivity * 0.15;
-      const pinchChange = this.filteredPinch - this.pinchBaseline;
-      if (!this.zoomArmed) {
-        this.zoomStillSamples =
-          Math.abs(pinchChange) < zoomThreshold * 0.45
-            ? this.zoomStillSamples + 1
-            : 0;
-        if (this.zoomStillSamples >= 3) {
-          this.zoomArmed = true;
-          this.zoomStillSamples = 0;
+      if (pose !== this.candidatePose) {
+        if (this.lastReportedPose !== null) {
+          this.lastReportedPose = null;
+          this.onPose(null);
         }
-      } else if (
-        Math.abs(pinchChange) >= zoomThreshold &&
-        timestamp - this.lastZoomAt >= ZOOM_COOLDOWN_MS
-      ) {
-        this.onZoom(pinchChange < 0 ? "in" : "out");
-        this.lastZoomAt = timestamp;
-        this.zoomArmed = false;
-        this.zoomStillSamples = 0;
-      }
-    }
-
-    const center = { x: 1 - middleMcp.x, y: middleMcp.y };
-    if (this.pinchBaseline === null) {
-      this.previousCenter = center;
-      return;
-    }
-    const centerMovement = this.previousCenter
-        ? Math.hypot(
-            center.x - this.previousCenter.x,
-            center.y - this.previousCenter.y,
-          )
-        : Infinity;
-    if (!this.swipeArmed) {
-      if (centerMovement < 0.015) {
-        this.stillSince ??= timestamp;
-        if (timestamp - this.stillSince >= SWIPE_REARM_STILL_MS) {
-          this.swipeArmed = true;
-          this.swipeAnchor = { ...center, time: timestamp };
-        }
+        this.candidatePose = pose;
+        this.candidatePoseSamples = 1;
+        this.candidatePoseSince = timestamp;
       } else {
-        this.stillSince = null;
+        this.candidatePoseSamples += 1;
       }
-    } else if (centerMovement < 0.015) {
-      this.stillSince ??= timestamp;
-      this.swipeAnchor = { ...center, time: timestamp };
-    } else {
-      this.stillSince = null;
-      if (!this.swipeAnchor) {
-        this.swipeAnchor = { ...center, time: timestamp };
-        this.previousCenter = center;
-        return;
-      }
-      const elapsed = timestamp - this.swipeAnchor.time;
-      const deltaX = center.x - this.swipeAnchor.x;
-      const deltaY = center.y - this.swipeAnchor.y;
+
       if (
-        elapsed > SWIPE_MAX_DURATION_MS ||
-        Math.abs(deltaY) > SWIPE_MIN_DISTANCE
+        this.candidatePoseSamples >= POSE_STABLE_SAMPLES &&
+        timestamp - this.candidatePoseSince >= POSE_STABLE_DURATION_MS
       ) {
-        this.swipeAnchor = { ...center, time: timestamp };
-      } else if (
-        elapsed >= SWIPE_MIN_DURATION_MS &&
-        Math.abs(deltaX) >= SWIPE_MIN_DISTANCE
-      ) {
-        this.onSwipe(deltaX > 0 ? "right" : "left");
-        this.swipeArmed = false;
-        this.stillSince = null;
-        this.swipeAnchor = null;
+        if (pose !== this.lastReportedPose) {
+          this.lastReportedPose = pose;
+          this.onPose(pose);
+        }
+        if (!this.readyReported) {
+          this.readyReported = true;
+          this.onCalibrated();
+        }
+        if (pose === "fist") {
+          this.zoomArmed = true;
+        } else if (this.zoomArmed) {
+          this.onZoom(pose === "index" ? "in" : "out");
+          this.zoomArmed = false;
+        }
       }
     }
-    this.previousCenter = center;
   }
 }

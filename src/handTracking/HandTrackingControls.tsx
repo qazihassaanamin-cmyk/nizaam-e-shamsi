@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import type { HandLandmarker as MediaPipeHandLandmarker } from "@mediapipe/tasks-vision";
 import {
   HandGestureController,
-  type SwipeDirection,
+  type HandPose,
   type ZoomDirection,
 } from "./handGestures";
 
@@ -15,9 +15,7 @@ type HandTrackingStatus =
   | "error";
 
 interface HandTrackingControlsProps {
-  helpOpen: boolean;
   onZoom: (direction: ZoomDirection) => void;
-  onSwipe: (direction: SwipeDirection) => void;
 }
 
 const MEDIAPIPE_WASM_URL =
@@ -79,9 +77,7 @@ function stopTracks(stream: MediaStream | null) {
 }
 
 export function HandTrackingControls({
-  helpOpen,
   onZoom,
-  onSwipe,
 }: HandTrackingControlsProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -90,18 +86,15 @@ export function HandTrackingControls({
   const generationRef = useRef(0);
   const gestureControllerRef = useRef<HandGestureController | null>(null);
   const onZoomRef = useRef(onZoom);
-  const onSwipeRef = useRef(onSwipe);
   const [status, setStatus] = useState<HandTrackingStatus>("idle");
   const [statusMessage, setStatusMessage] = useState("");
-  const [calibrated, setCalibrated] = useState(false);
-  const [sensitivity, setSensitivity] = useState("0.5");
+  const [gestureReady, setGestureReady] = useState(false);
+  const [pose, setPose] = useState<HandPose>(null);
+  const [handDetected, setHandDetected] = useState(false);
   const isPending = status === "requesting" || status === "loading";
   const isActive = status === "active";
-  const showCameraIndicator =
-    isActive || (status === "loading" && streamRef.current !== null);
-
+  const cameraStarted = status === "loading" || isActive;
   onZoomRef.current = onZoom;
-  onSwipeRef.current = onSwipe;
 
   const releaseResources = useCallback(() => {
     if (animationFrameRef.current !== null) {
@@ -133,7 +126,9 @@ export function HandTrackingControls({
   const stop = useCallback(() => {
     generationRef.current += 1;
     releaseResources();
-    setCalibrated(false);
+    setGestureReady(false);
+    setPose(null);
+    setHandDetected(false);
     setStatus("idle");
     setStatusMessage("Hand controls stopped. Touch and mouse remain available.");
   }, [releaseResources]);
@@ -143,7 +138,9 @@ export function HandTrackingControls({
       if (generationRef.current !== generation) return;
       generationRef.current += 1;
       releaseResources();
-      setCalibrated(false);
+      setGestureReady(false);
+      setPose(null);
+      setHandDetected(false);
       if (!isExpectedFallbackError(error)) {
         console.error("Hand tracking stopped after an error.", error);
       }
@@ -160,7 +157,9 @@ export function HandTrackingControls({
 
     const generation = ++generationRef.current;
     let pendingStream: MediaStream | null = null;
-    setCalibrated(false);
+    setGestureReady(false);
+    setPose(null);
+    setHandDetected(false);
     setStatus("requesting");
     setStatusMessage("Waiting for your camera permission. The camera starts only after approval.");
 
@@ -233,18 +232,20 @@ export function HandTrackingControls({
       landmarkerRef.current = landmarker;
       const gestureController = new HandGestureController(
         (direction) => onZoomRef.current(direction),
-        (direction) => onSwipeRef.current(direction),
         () => {
-          setCalibrated(true);
-          setStatusMessage(
-            "Ready. Pinch closer than your starting spacing to zoom in; spread wider to zoom out. Return to neutral between gestures.",
-          );
+          setGestureReady(true);
+        },
+        (detected) => {
+          setHandDetected(detected);
+          setStatusMessage(detected ? "" : "Show your hand to begin.");
+        },
+        (nextPose) => {
+          setPose(nextPose);
         },
       );
-      gestureController.setSensitivity(Number(sensitivity));
       gestureControllerRef.current = gestureController;
       setStatus("active");
-      setStatusMessage("Hold your hand steady for a moment to calibrate.");
+      setStatusMessage("Show your hand to begin.");
 
       let lastVideoTime = -1;
       let lastDetectionAt = 0;
@@ -282,7 +283,8 @@ export function HandTrackingControls({
               return;
             }
           }
-          activeGestures.update(result.landmarks[0] ?? [], now);
+          const landmarks = result.landmarks[0] ?? [];
+          activeGestures.update(landmarks, now);
         } catch (error) {
           fail(error, generation);
         }
@@ -294,28 +296,16 @@ export function HandTrackingControls({
         return;
       }
       releaseResources();
-      setCalibrated(false);
+      setGestureReady(false);
+      setPose(null);
+      setHandDetected(false);
       setStatus("error");
       setStatusMessage(getErrorMessage(error));
       if (!isExpectedFallbackError(error)) {
         console.error("Could not start hand tracking.", error);
       }
     }
-  }, [fail, releaseResources, sensitivity, status]);
-
-  const calibrate = useCallback(() => {
-    gestureControllerRef.current?.calibrate();
-    setCalibrated(false);
-    setStatusMessage("Hold your hand still in a comfortable open position to calibrate.");
-  }, []);
-
-  const changeSensitivity = useCallback(
-    (value: string) => {
-      setSensitivity(value);
-      gestureControllerRef.current?.setSensitivity(Number(value));
-    },
-    [],
-  );
+  }, [fail, releaseResources, status]);
 
   useEffect(() => {
     return () => {
@@ -335,7 +325,7 @@ export function HandTrackingControls({
       if (document.visibilityState !== "visible") {
         generationRef.current += 1;
         releaseResources();
-        setCalibrated(false);
+        setGestureReady(false);
         setStatus("idle");
         setStatusMessage(
           "Hand controls stopped because this tab became hidden. Enable them again when ready.",
@@ -359,92 +349,43 @@ export function HandTrackingControls({
         />,
         document.body,
       )}
-      {showCameraIndicator &&
-        createPortal(
-          <div
-            className={`hand-camera-indicator ${helpOpen ? "is-help-open" : ""}`}
-            role="status"
-            aria-live="polite"
-            aria-label={
-              isActive
-                ? "Camera active. Stop hand controls."
-                : "Camera active while hand controls initialize. Stop hand controls."
-            }
-          >
-            <span className="hand-camera-dot" aria-hidden="true" />
-            <span>Camera on</span>
-            <button type="button" onClick={stop} aria-label="Stop hand controls">
-              Stop
+      <section className={`hand-controls-card ${isActive ? "is-active" : ""}`} aria-labelledby="hand-controls-title">
+        <div className="hand-controls-copy">
+          <p className="hand-controls-eyebrow">Try hands-free zoom</p>
+          <h2 id="hand-controls-title">Hand Controls</h2>
+          <p className="hand-controls-privacy">Optional camera · processed on this device · never recorded or uploaded.</p>
+          <a className="hand-controls-credit" href="https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/web_js" target="_blank" rel="noreferrer">Powered by MediaPipe Hand Landmarker</a>
+        </div>
+        <div className="hand-gesture-guide" aria-label="Hand gestures">
+          <div className="hand-gesture-item"><span aria-hidden="true">✊</span><strong>Fist</strong><small>Neutral · re-arm</small></div>
+          <div className="hand-gesture-item"><span aria-hidden="true">☝️</span><strong>One finger</strong><small>Zoom in one step</small></div>
+          <div className="hand-gesture-item"><span aria-hidden="true">✌️</span><strong>Two fingers</strong><small>Zoom out one step</small></div>
+        </div>
+        <div className="hand-controls-action-row">
+          {!isActive && !isPending ? (
+            <button className="hand-controls-toggle" type="button" onClick={() => void start()}>
+              Enable Hand Controls
             </button>
-          </div>,
-          document.body,
-        )}
-      <section className="hand-controls-section" aria-labelledby="hand-controls-title">
-        <h3 id="hand-controls-title">Optional hand controls</h3>
-        <p>
-          Enable only when you choose. Camera frames are processed on this device,
-          never recorded or uploaded; tracker files download only when enabled.
-        </p>
-        <p>
-          Hold your hand steady at a comfortable open spacing to calibrate.
-          Pinch closer to zoom in, spread wider to zoom out, then return to
-          neutral. Swipe horizontally to rotate.
-        </p>
-        {showCameraIndicator && (
-          <p className="hand-camera-inline-status" role="status" aria-live="polite">
-            <span className="hand-camera-dot" aria-hidden="true" />
-            {isActive ? "Camera on. Tracking locally." : "Camera on while the tracker sets up."}
+          ) : (
+            <div className="hand-controls-live" role="status" aria-live="polite">
+              {cameraStarted ? (
+                <span className="hand-camera-indicator-inline"><span className="hand-camera-dot" aria-hidden="true" />Camera on</span>
+              ) : (
+                <span className="hand-camera-indicator-inline">Waiting for permission</span>
+              )}
+              <span className={`hand-detection-state ${handDetected ? "is-detected" : ""}`}>
+                {handDetected ? `Hand detected · ${pose === "fist" ? "Fist · neutral" : pose === "index" ? "One finger · zoom in" : pose === "index-middle" ? "Two fingers · zoom out" : "Hold a gesture steady"}` : isPending && cameraStarted ? "Camera starting · loading tracker" : isPending ? "Permission request pending" : "Show your hand"}
+              </span>
+              <button className="hand-controls-stop" type="button" onClick={stop} aria-label="Stop hand controls">Stop</button>
+            </div>
+          )}
+        </div>
+        {(statusMessage || (isActive && !gestureReady)) && (
+          <p className={`hand-controls-status ${status === "error" ? "is-error" : ""}`} role={status === "error" ? "alert" : "status"} aria-live="polite">
+            {statusMessage || "Show your hand to begin."}
           </p>
         )}
-        <button
-          className="hand-controls-toggle"
-          type="button"
-          onClick={isActive || isPending ? stop : () => void start()}
-        >
-          {isPending ? "Cancel setup" : isActive ? "Stop hand controls" : "Enable hand controls"}
-        </button>
-        {isActive && (
-          <div className="hand-controls-settings">
-            <label htmlFor="hand-sensitivity">
-              <span>Gesture sensitivity</span>
-              <select
-                id="hand-sensitivity"
-                value={sensitivity}
-                onChange={(event) => changeSensitivity(event.currentTarget.value)}
-              >
-                <option value="0.35">Low</option>
-                <option value="0.5">Balanced</option>
-                <option value="0.7">High</option>
-              </select>
-            </label>
-            <button type="button" onClick={calibrate}>
-              Recalibrate
-            </button>
-          </div>
-        )}
-        {statusMessage && (
-          <p
-            className={`hand-controls-status ${status === "error" ? "is-error" : ""}`}
-            role={status === "error" ? "alert" : "status"}
-            aria-live="polite"
-          >
-            {statusMessage}
-          </p>
-        )}
-        <p className="hand-controls-credit">
-          Powered by{" "}
-          <a
-            href="https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/web_js"
-            target="_blank"
-            rel="noreferrer"
-          >
-            MediaPipe Hand Landmarker
-          </a>
-          .
-        </p>
-        {isActive && !calibrated && (
-          <p className="hand-controls-hint">Calibrating from your steady hand…</p>
-        )}
+        {isActive && !gestureReady && <p className="hand-controls-hint">Detecting locally. Hold a fist to arm zoom.</p>}
       </section>
     </>
   );

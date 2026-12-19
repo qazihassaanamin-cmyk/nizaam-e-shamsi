@@ -1,5 +1,6 @@
 import { planets, type PlanetId } from "../data/planets";
 import { planetProfiles, sunProfile } from "../education/planetEducation";
+import { moonProfile } from "../data/moon";
 
 function formatNumber(value: number) {
   return new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(value);
@@ -37,6 +38,10 @@ function planetProfileText(id: PlanetId) {
         return `Here's something to know about me: ${firstPerson}`;
       }),
     ].join(" ");
+  }
+
+  if (id === "moon") {
+    return moonProfile.narration;
   }
 
   const profile = planetProfiles[id];

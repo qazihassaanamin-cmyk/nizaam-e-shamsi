@@ -7,15 +7,25 @@ export type PlanetId =
   | "jupiter"
   | "saturn"
   | "uranus"
-  | "neptune";
+  | "neptune"
+  | "moon";
+
+export type BodyKind =
+  | "Star"
+  | "Terrestrial planet"
+  | "Ocean world"
+  | "Gas giant"
+  | "Ice giant"
+  | "Natural satellite";
 
 export interface PlanetSummary {
   id: PlanetId;
   name: string;
-  kind: string;
+  kind: BodyKind;
   symbol: string;
   accent: string;
   description: string;
+  parentBodyId?: PlanetId;
 }
 
 export const planets: PlanetSummary[] = [
@@ -50,6 +60,15 @@ export const planets: PlanetSummary[] = [
     symbol: "E",
     accent: "#66b8d6",
     description: "Our ocean world, with a dynamic atmosphere and life.",
+  },
+  {
+    id: "moon",
+    name: "Moon",
+    kind: "Natural satellite",
+    symbol: "M",
+    accent: "#b9c4c8",
+    description: "Earth's natural satellite, a cratered world locked in synchronous rotation.",
+    parentBodyId: "earth",
   },
   {
     id: "mars",

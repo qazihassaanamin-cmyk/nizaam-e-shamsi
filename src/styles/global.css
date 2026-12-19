@@ -187,6 +187,15 @@ body {
   color: var(--text-primary);
 }
 
+.planet-option.is-overview.is-active {
+  border-left-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+
+.planet-option.is-overview.is-active:hover {
+  color: var(--text-primary);
+}
+
 .planet-dot {
   width: 7px;
   height: 7px;
@@ -211,6 +220,10 @@ body {
   touch-action: none;
 }
 
+.solar-canvas canvas {
+  touch-action: none !important;
+}
+
 .scene-fallback {
   position: absolute;
   inset: 0;
@@ -227,6 +240,217 @@ body {
   right: 32px;
   display: flex;
   gap: 18px;
+}
+
+.scene-display-controls {
+  position: absolute;
+  top: 56px;
+  right: 32px;
+  z-index: 3;
+  display: flex;
+  gap: 6px;
+}
+
+.scene-display-controls button {
+  min-height: 28px;
+  border: 1px solid var(--line-subtle);
+  border-radius: 999px;
+  padding: 0 10px;
+  color: var(--text-secondary);
+  background: rgba(8, 15, 28, 0.78);
+  font: inherit;
+  font-size: 0.64rem;
+  cursor: pointer;
+}
+
+.scene-display-controls button[aria-pressed="true"] {
+  border-color: rgba(126, 220, 232, 0.4);
+  color: var(--accent-cyan);
+}
+
+.scene-display-controls button:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 3px;
+}
+
+.hand-controls-card {
+  position: absolute;
+  z-index: 4;
+  top: 88px;
+  left: 216px;
+  width: min(340px, calc(100% - 232px));
+  border: 1px solid rgba(126, 220, 232, 0.26);
+  border-radius: 14px;
+  padding: 14px;
+  color: var(--text-primary);
+  background: linear-gradient(145deg, rgba(13, 27, 43, 0.96), rgba(7, 14, 25, 0.94));
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(14px);
+}
+
+.hand-controls-copy h2 {
+  margin: 2px 0 4px;
+  font-size: 1.08rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.hand-controls-eyebrow {
+  margin: 0;
+  color: var(--accent-cyan);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.hand-controls-privacy {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.62rem;
+  line-height: 1.4;
+}
+
+.hand-controls-credit {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 0.54rem;
+  text-underline-offset: 2px;
+}
+
+.hand-gesture-guide {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.hand-gesture-item {
+  display: grid;
+  min-height: 70px;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  border: 1px solid rgba(166, 190, 207, 0.12);
+  border-radius: 9px;
+  padding: 6px 3px;
+  background: rgba(255, 255, 255, 0.025);
+  text-align: center;
+}
+
+.hand-gesture-item > span {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.hand-gesture-item strong {
+  font-size: 0.6rem;
+}
+
+.hand-gesture-item small {
+  color: var(--text-muted);
+  font-size: 0.52rem;
+  line-height: 1.3;
+}
+
+.hand-controls-action-row,
+.hand-controls-live {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hand-controls-live {
+  width: 100%;
+  min-height: 38px;
+  flex-wrap: wrap;
+  font-size: 0.62rem;
+}
+
+.hand-camera-indicator-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #b6e8d2;
+  font-weight: 650;
+}
+
+.hand-camera-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #64d89b;
+  box-shadow: 0 0 9px rgba(100, 216, 155, 0.65);
+}
+
+.hand-detection-state {
+  flex: 1 1 135px;
+  color: var(--text-secondary);
+}
+
+.hand-detection-state.is-detected {
+  color: var(--accent-cyan);
+}
+
+.hand-controls-toggle,
+.hand-controls-stop {
+  min-height: 38px;
+  border: 1px solid rgba(126, 220, 232, 0.42);
+  border-radius: 8px;
+  padding: 0 13px;
+  color: #06121a;
+  background: var(--accent-cyan);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.hand-controls-toggle {
+  width: 100%;
+}
+
+.hand-controls-stop {
+  min-height: 32px;
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.hand-controls-toggle:hover,
+.hand-controls-stop:hover {
+  filter: brightness(1.12);
+}
+
+.hand-controls-toggle:focus-visible,
+.hand-controls-stop:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.hand-controls-status,
+.hand-controls-hint {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 0.61rem;
+  line-height: 1.4;
+}
+
+.hand-controls-status.is-error {
+  color: #ffb1a8;
+}
+
+.body-scene-label {
+  display: block;
+  border: 1px solid rgba(166, 190, 207, 0.24);
+  border-radius: 999px;
+  padding: 3px 7px;
+  color: rgba(237, 243, 248, 0.94);
+  background: rgba(5, 9, 17, 0.8);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .engine-state {
@@ -606,142 +830,6 @@ button:focus-visible {
   height: 1px;
   opacity: 0;
   pointer-events: none;
-}
-
-.hand-controls-section {
-  border-top: 1px solid var(--line-subtle);
-  margin-top: 24px;
-  padding-top: 16px;
-}
-
-.hand-controls-section h3 {
-  margin: 0;
-  color: var(--text-primary);
-  font-size: 0.96rem;
-}
-
-.hand-controls-section p {
-  margin: 8px 0 0;
-}
-
-.hand-controls-toggle,
-.hand-controls-settings button {
-  min-height: 44px;
-  border: 1px solid var(--line-subtle);
-  border-radius: 7px;
-  padding: 0 12px;
-  color: var(--text-primary);
-  background: rgba(15, 27, 43, 0.9);
-  font: inherit;
-  cursor: pointer;
-}
-
-.hand-controls-toggle {
-  margin-top: 14px;
-}
-
-.hand-controls-settings {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.hand-controls-settings label {
-  display: grid;
-  flex: 1;
-  gap: 5px;
-  color: var(--text-secondary);
-  font-size: 0.78rem;
-}
-
-.hand-controls-settings select {
-  min-height: 40px;
-  border: 1px solid var(--line-subtle);
-  border-radius: 7px;
-  padding: 0 8px;
-  color: var(--text-primary);
-  background: var(--space-900);
-  font: inherit;
-}
-
-.hand-controls-status.is-error {
-  color: #ffb7a9;
-}
-
-.hand-controls-hint {
-  color: var(--accent-cyan) !important;
-}
-
-.hand-camera-inline-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid rgba(224, 95, 89, 0.3);
-  border-radius: 6px;
-  padding: 8px 10px;
-  color: var(--text-primary) !important;
-}
-
-.hand-camera-indicator.is-help-open {
-  display: none;
-}
-
-.hand-controls-credit,
-.hand-controls-credit a {
-  color: var(--text-muted) !important;
-  font-size: 0.72rem !important;
-}
-
-.hand-controls-credit a {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.hand-camera-indicator {
-  position: absolute;
-  z-index: 24;
-  top: max(16px, env(safe-area-inset-top));
-  right: max(16px, env(safe-area-inset-right));
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid rgba(126, 220, 232, 0.38);
-  border-radius: 8px;
-  padding: 4px 6px 4px 10px;
-  color: var(--text-primary);
-  background: rgba(8, 15, 28, 0.96);
-  font-size: 0.76rem;
-}
-
-.hand-camera-dot {
-  width: 8px;
-  height: 8px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: #e05f59;
-  box-shadow: 0 0 0 3px rgba(224, 95, 89, 0.16);
-}
-
-.hand-camera-indicator button {
-  min-width: 48px;
-  min-height: 36px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 6px;
-  color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.07);
-  font: inherit;
-  cursor: pointer;
-}
-
-.hand-controls-toggle:focus-visible,
-.hand-controls-settings button:focus-visible,
-.hand-controls-settings select:focus-visible,
-.hand-camera-indicator button:focus-visible {
-  outline: 2px solid var(--accent-cyan);
-  outline-offset: 3px;
 }
 
 .credit-line {
@@ -1377,8 +1465,28 @@ button:focus-visible {
     right: 16px;
   }
 
-  .viewport-status.is-focused {
+  .hand-controls-card {
+    top: 190px;
+    left: 12px;
+    width: min(340px, calc(100% - 24px));
+    padding: 11px;
+  }
+
+  .hand-gesture-guide {
+    margin: 8px 0;
+  }
+
+  .hand-gesture-item {
+    min-height: 62px;
+  }
+
+  .hand-controls-credit {
     display: none;
+  }
+
+  .scene-display-controls {
+    top: 154px;
+    right: 16px;
   }
 
   .orbit-one { width: 160px; height: 75px; }
@@ -1520,9 +1628,38 @@ button:focus-visible {
     overscroll-behavior: contain;
   }
 
-  .hand-camera-indicator {
-    top: max(14px, env(safe-area-inset-top));
-    right: max(12px, env(safe-area-inset-right));
+}
+
+@media (max-width: 800px) and (max-height: 500px) and (orientation: landscape) {
+  .hand-controls-card {
+    top: 124px;
+    left: 10px;
+    width: min(292px, calc(100% - 20px));
+    padding: 8px;
+  }
+
+  .hand-controls-copy h2 {
+    font-size: 0.94rem;
+  }
+
+  .hand-controls-credit {
+    display: none;
+  }
+
+  .hand-gesture-guide {
+    margin: 6px 0;
+  }
+
+  .hand-gesture-item {
+    min-height: 52px;
+  }
+}
+
+@media (min-width: 601px) and (max-height: 500px) and (orientation: landscape) {
+  .hand-controls-card {
+    top: 34px;
+    left: 216px;
+    width: min(292px, calc(100% - 232px));
   }
 }
 

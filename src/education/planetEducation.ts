@@ -1,4 +1,9 @@
 import type { PlanetId } from "../data/planets";
+import {
+  MOON_ACCESS_DATE,
+  MOON_MISSIONS_URL,
+  MOON_SOURCE_URL,
+} from "../data/moon";
 
 export interface SourcedFact<T> {
   value: T;
@@ -9,9 +14,10 @@ export interface SourcedFact<T> {
 }
 
 export type PlanetaryId = Exclude<PlanetId, "sun">;
+export type WorldId = Exclude<PlanetaryId, "moon">;
 
 export interface PlanetProfile {
-  id: PlanetaryId;
+  id: WorldId;
   classification: SourcedFact<string>;
   overview: SourcedFact<string>;
   highlights: SourcedFact<string>[];
@@ -69,15 +75,15 @@ const planetUrl = {
   saturn: "https://science.nasa.gov/saturn/facts/",
   uranus: "https://science.nasa.gov/uranus/facts/",
   neptune: "https://science.nasa.gov/neptune/neptune-facts/",
-} satisfies Record<PlanetaryId, string>;
+} satisfies Record<WorldId, string>;
 
 const planetFact = <T,>(
-  id: PlanetaryId,
+  id: WorldId,
   value: T,
   unit?: string,
   caveat?: string,
 ): SourcedFact<T> => fact(value, unit, planetUrl[id], caveat);
-const highlightFacts = (id: PlanetaryId, values: string[]) =>
+const highlightFacts = (id: WorldId, values: string[]) =>
   values.map((value) => planetFact(id, value));
 
 const equatorialDiameter = (value: number) =>
@@ -117,7 +123,7 @@ const gravity = (value: number, caveat?: string) =>
     caveat ?? "Equatorial gravitational acceleration includes rotational effects.",
   );
 
-export const planetProfiles: Record<PlanetaryId, PlanetProfile> = {
+export const planetProfiles: Record<WorldId, PlanetProfile> = {
   mercury: {
     id: "mercury",
     classification: planetFact("mercury", "Terrestrial planet"),
@@ -423,6 +429,16 @@ export const missionHistory: Record<PlanetId, MissionHistory> = {
     sourceLabel: "NASA International Space Station",
     planetSourceUrl: planetUrl.earth,
     accessed: ACCESS_DATE,
+  },
+  moon: {
+    title: "Apollo 11",
+    era: "First crewed lunar landing: 1969",
+    summary:
+      "Apollo 11 landed at the Sea of Tranquility on July 20, 1969. Earlier robotic missions had already reached the Moon, including Luna 2 and the first far-side images from Luna 3.",
+    sourceUrl: MOON_MISSIONS_URL,
+    sourceLabel: "NASA Moon missions",
+    planetSourceUrl: MOON_SOURCE_URL,
+    accessed: MOON_ACCESS_DATE,
   },
   mars: {
     title: "Mars 2020: Perseverance",

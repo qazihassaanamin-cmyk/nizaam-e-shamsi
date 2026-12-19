@@ -12,6 +12,7 @@ export interface BodyConfig {
   roughness: number;
   atmosphereColor?: string;
   atmosphereStrength?: number;
+  parentBodyId?: PlanetId;
 }
 
 export const bodies: BodyConfig[] = [
@@ -58,6 +59,18 @@ export const bodies: BodyConfig[] = [
     roughness: 0.68,
     atmosphereColor: "#66b8d6",
     atmosphereStrength: 0.25,
+  },
+  {
+    // The Moon's near side remains Earth-facing in this static illustrative layout.
+    id: "moon",
+    name: "Moon",
+    texture: "2k_moon.jpg",
+    radius: 0.07,
+    distance: 4.55,
+    rotationSpeed: 0,
+    axialTilt: 0,
+    roughness: 0.96,
+    parentBodyId: "earth",
   },
   {
     id: "mars",

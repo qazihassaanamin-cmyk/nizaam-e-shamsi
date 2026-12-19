@@ -33,12 +33,17 @@ interface MissionHangarProps {
   initialDestinationId?: string;
 }
 
-function SchematicWorldMarker() {
+function SchematicWorldMarker({ label = "Schematic destination" }: { label?: string }) {
   return (
-    <mesh position={[3.2, 0, 0]}>
-      <sphereGeometry args={[0.82, 32, 24]} />
-      <meshStandardMaterial color="#526373" roughness={0.92} />
-    </mesh>
+    <group>
+      <mesh position={[3.2, 0, 0]}>
+        <sphereGeometry args={[0.82, 32, 24]} />
+        <meshStandardMaterial color="#526373" roughness={0.92} />
+      </mesh>
+      <Html position={[3.2, -1.05, 0]} center>
+        <span className="hangar-destination-label">{label}</span>
+      </Html>
+    </group>
   );
 }
 
@@ -64,7 +69,7 @@ class MissionAssetBoundary extends Component<
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error(`Could not load the ${this.props.assetName} model.`, error, info);
+    console.error(`Could not load ${this.props.assetName}.`, error, info);
     this.props.onError?.();
   }
 
@@ -259,8 +264,8 @@ function ConceptExplorer({
 
 const destinationTexture: Partial<Record<string, string>> = {
   "earth-orbit": "/assets/textures/1k_earth_daymap.jpg",
-  "moon-sea-of-tranquility": "/assets/textures/1k_moon.jpg",
-  "moon-far-side": "/assets/textures/1k_moon.jpg",
+  "moon-sea-of-tranquility": "/assets/textures/2k_moon.jpg",
+  "moon-far-side": "/assets/textures/2k_moon.jpg",
   mercury: "/assets/textures/1k_mercury.jpg",
   venus: "/assets/textures/1k_venus_atmosphere.jpg",
   "mars-jezero": "/assets/textures/1k_mars.jpg",
@@ -387,9 +392,19 @@ function HangarScene({
             ) : targetIsObservation ? (
               <ObservationMarker />
             ) : texturePath ? (
-              <TexturedDestination texturePath={texturePath} />
+              <MissionAssetBoundary
+                key={`${destination.id}-texture`}
+                assetName={`${destination.name} texture`}
+                fallback={<SchematicWorldMarker label={`${destination.name} · schematic fallback`} />}
+              >
+                <Suspense
+                  fallback={<SchematicWorldMarker label={`${destination.name} · loading texture`} />}
+                >
+                  <TexturedDestination texturePath={texturePath} />
+                </Suspense>
+              </MissionAssetBoundary>
             ) : (
-              <SchematicWorldMarker />
+              <SchematicWorldMarker label={`${destination.name} · schematic`} />
             ))}
         </>
       )}
