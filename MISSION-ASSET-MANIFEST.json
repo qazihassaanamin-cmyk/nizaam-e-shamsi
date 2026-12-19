@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "project": "NIZAAM-E-SHAMSI",
-  "purpose": "NASA 3D model candidates for the post-MVP Mission Hangar. These are acquisition leads, not proof that files have been downloaded or approved for bundling.",
+  "project": "nizaam-e-shamsi",
+  "purpose": "NASA 3D model candidates for the post-MVP Mission Hangar. These are acquisition leads, not proof that files have been downloaded or approved for bundling. The Moon web model and optional Moon map are also tracked as candidate assets for the main explorer.",
   "checkedDate": "2026-12-19",
   "sourceHub": "https://science.nasa.gov/3d-resources/",
   "generalUsageNote": "NASA 3D Resources states listed assets are free to download and use subject to NASA Images and Media Usage Guidelines. Verify the exact asset page, creator, third-party notices and usage conditions before bundling. Do not use NASA insignia, logotype or identifiers as project branding or imply endorsement.",
@@ -188,6 +188,39 @@
       "offeredFile": "Hubble Space Telescope (B).glb",
       "format": "GLB",
       "reportedSize": "4.90 MB",
+      "status": "candidate_not_downloaded"
+    },
+    {
+      "id": "moon-lro-web-model-small",
+      "title": "Moon 3D Model for Web, AR and Animation (small)",
+      "category": "natural_satellite",
+      "missionContext": "Earth's Moon as a first-class selectable body in the main Solar System explorer; model uses NASA Lunar Reconnaissance Orbiter imagery and topographic data.",
+      "destinationTypes": [
+        "Earth–Moon system",
+        "Moon close-up"
+      ],
+      "sourcePage": "https://svs.gsfc.nasa.gov/14959/",
+      "displayedCredit": "NASA's Goddard Space Flight Center; Producer: Dan Gallagher (eMITS); Data provider: Ernie Wright (USRA); Data analysts: Tuomas Kankola and Josh Klint (Leadwerks Game Engine); Technical support: Aaron E. Lepsch (ADNET Systems, Inc.).",
+      "offeredFile": "moon_small.glb",
+      "format": "GLB",
+      "reportedSize": "13.2 MB",
+      "notes": "Prefer evaluating this smaller web model before considering moon.glb (listed at 51.4 MB). Lazy-load it and inspect mobile performance. Verify the exact source page and usage notes before bundling.",
+      "status": "candidate_not_downloaded"
+    },
+    {
+      "id": "moon-cgi-kit-colour-map",
+      "title": "NASA CGI Moon Kit 2025 colour map",
+      "category": "lunar_texture_map",
+      "missionContext": "Optional Moon surface colour map for the Moon's 3D sphere; compare against the existing Solar System Scope 2k_moon.jpg before use.",
+      "destinationTypes": [
+        "Moon close-up"
+      ],
+      "sourcePage": "https://science.nasa.gov/svs/cgi-moon-kit/",
+      "displayedCredit": "NASA Goddard Space Flight Center; visualizer Ernie Wright (USRA); scientist Noah Petro (NASA/GSFC).",
+      "offeredFile": "lroc_color_2k.jpg",
+      "format": "JPG",
+      "reportedSize": "2048 × 1024",
+      "notes": "NASA page says this map is a visualisation product optimised for aesthetics, not scientific measurement. Separate LOLA displacement maps are elevation data, not colour maps. Verify usage/credit at download time.",
       "status": "candidate_not_downloaded"
     }
   ],
