@@ -543,3 +543,44 @@ The MVP is done when a first-time visitor can open the deployed site, understand
 **Project:** NIZAAM-E-SHAMSI  
 **Tagline:** Explore Beyond Your World.  
 **Status:** Documentation foundation; application implementation begins only after the team starts Phase 1.
+
+
+## 21. Visual quality is a product requirement
+
+The quality standard is defined in [VISUAL-QUALITY-GUIDE.md](VISUAL-QUALITY-GUIDE.md). NIZAAM-E-SHAMSI should feel like a cinematic interactive planetarium, with planet-specific visual identities, high-quality maps, believable sunlight, subtle atmosphere, an excellent Saturn ring system, premium editorial typography, and deliberately composed responsive controls.
+
+The owner also supplied this visual inspiration link: https://www.youtube.com/watch?v=wXepiOtrD28&list=WL&index=1. Inspect it directly where playback is available. Do not claim to have seen it if unavailable. Translate broad ideas into an original product; do not copy its protected design or assets.
+
+## 22. Free asset acquisition is an implementation task
+
+The project has a strict zero-cost asset budget. See:
+- [3D Asset Pipeline](3D-ASSET-PIPELINE.md)
+- [Asset Manifest](ASSET-MANIFEST.json)
+- [Asset Credits](ASSET-CREDITS.md)
+- [Visual Quality Guide](VISUAL-QUALITY-GUIDE.md)
+- [Detailed AI Coding Prompts](AI-CODING-PROMPTS.md)
+
+The repository includes a downloader for the approved Solar System Scope CC BY 4.0 2K texture maps. Once the Vite foundation is created, run:
+
+```bash
+node scripts/download-assets.mjs --dry-run
+node scripts/download-assets.mjs
+```
+
+The coding assistant must verify the downloaded files are real images, inspect them, commit the binary files and confirm they are visible on GitHub. A script, URL list or empty folder is not a downloaded asset pack.
+
+Never add paid asset dependencies. Use free/openly reusable files and keep their attributions. Avoid third-party assets when reuse rights are unclear.
+
+## 23. First execution order
+
+1. Read the design and asset guides.
+2. Audit the repository and keep the existing documentation.
+3. Set up the app and live Vite preview.
+4. Run the free texture downloader and commit the real texture maps.
+5. Build the polished interface shell.
+6. Build the textured 3D overview.
+7. Refine every planet's material and lighting.
+8. Add navigation, educational activities and narration.
+9. Test desktop and mobile and deploy.
+
+Use one prompt at a time from [AI-CODING-PROMPTS.md](AI-CODING-PROMPTS.md). Do not start hand tracking until the MVP and visual sign-off checklist pass.
