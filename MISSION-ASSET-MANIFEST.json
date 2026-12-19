@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "project": "NIZAAM-E-SHAMSI",
+  "purpose": "NASA 3D model candidates for the post-MVP Mission Hangar. These are acquisition leads, not proof that files have been downloaded or approved for bundling.",
+  "checkedDate": "2026-12-19",
+  "sourceHub": "https://science.nasa.gov/3d-resources/",
+  "generalUsageNote": "NASA 3D Resources states listed assets are free to download and use subject to NASA Images and Media Usage Guidelines. Verify the exact asset page, creator, third-party notices and usage conditions before bundling. Do not use NASA insignia, logotype or identifiers as project branding or imply endorsement.",
+  "acquisitionStatusMeaning": {
+    "candidate_not_downloaded": "Source page checked; binary is not yet in this repository.",
+    "downloaded_unverified": "Binary downloaded locally but not yet inspected in the app.",
+    "verified_local": "Binary opens and renders correctly; provenance and credits recorded.",
+    "committed": "Verified binary and credit record are committed to GitHub."
+  },
+  "assets": [
+    {
+      "id": "apollo-lunar-module",
+      "title": "Apollo Lunar Module",
+      "category": "crewed_lander",
+      "missionContext": "Apollo lunar landing missions; for Apollo 11 use Eagle only in the historically accurate mission reconstruction.",
+      "destinationTypes": [
+        "Moon",
+        "lunar orbit"
+      ],
+      "sourcePage": "https://science.nasa.gov/3d-resources/apollo-lunar-module/",
+      "displayedCredit": "NASA/Michael D. Carbajal",
+      "offeredFile": "Apollo Lunar Module.glb",
+      "format": "GLB",
+      "reportedSize": "700.04 KB",
+      "status": "candidate_not_downloaded"
+    },
+    {
+      "id": "saturn-v",
+      "title": "Saturn V",
+      "category": "launch_vehicle",
+      "missionContext": "Apollo launch vehicle; not an in-space shuttle.",
+      "destinationTypes": [
+        "Earth launch",
+        "Moon mission history"
+      ],
+      "sourcePage": "https://science.nasa.gov/3d-resources/saturn-v/",
+      "displayedCredit": "NASA/Michael D. Carbajal",
+      "offeredFile": "Saturn V.glb",
+      "format": "GLB",
+      "reportedSize": "905.48 KB",
+      "status": "candidate_not_downloaded"
+    },
+    {
+      "id": "space-shuttle-d",
+      "title": "Space Shuttle (D)",
+      "category": "crewed_orbiter",
+      "missionContext": "Historical Earth-orbit missions, satellite work and ISS construction. Not an interplanetary vehicle.",
+      "destinationTypes": [
+        "Earth orbit",
+        "ISS context"
+      ],
+      "sourcePage": "https://science.nasa.gov/3d-resources/space-shuttle-d/",
+      "displayedCredit": "NASA/Johnson Space Center",
+      "offeredFile": "Space Shuttle (D).glb",
+      "format": "GLB",
+      "reportedSize": "2.36 MB",
+      "status": "candidate_not_downloaded"
+    },
+    {
+      "id": "iss-b",
+      "title": "International Space Station (ISS) (B)",
+      "category": "space_station",
+      "missionContext": "Earth-orbiting microgravity research station.",
+      "destinationTypes": [
+        "Earth orbit",
+        "ISS"
+      ],
+      "sourcePage": "https://science.nasa.gov/3d-resources/international-space-station-iss-b/",
+      "displayedCredit": "NASA/Michael D. Carbajal",
+      "offeredFile": "International Space Station (ISS) (B).glb",
+      "format": "GLB",
+      "reportedSize": "465.81 KB",
+      "status": "candidate_not_downloaded"
+    },
+    {
+      "id": "perseverance-rover",
+      "title": "Mars 2020 Perseverance Rover",
+      "category": "rover",
+      "missionContext": "Robotic surface exploration on Mars.",
+      "destinationTypes": [
+        "Mars surface",
+        "Jezero Crater mission context"
+      ],
+      "sourcePage": "https://science.nasa.gov/3d-resources/mars-2020-perseverance-rover/",
+      "displayedCredit": "NASA/Jet Propulsion Laboratory",
+      "offeredFile": "Mars 2020 Perseverance Rover.glb",
+      "format": "GLB",
+      "reportedSize": "4.76 MB",
+      "status": "candidate_not_downloaded"
+    },
+    {
+      "id": "ingenuity",
+      "title": "Ingenuity Mars Helicopter",
+      "category": "robotic_rotorcraft",
+      "missionContext": "Mars technology demonstrator carried to Mars by Perseverance; represent its historic flight activity accurately.",
+      "destinationTypes": [
+        "Mars",
+        "Perseverance exploration area"
+      ],
+      "sourcePage": "https://science.nasa.gov/3d-resources/ingenuity-mars-helicopter/",
+      "displayedCredit": "NASA/Brian E. Kumanchik",
+      "offeredFile": "Ingenuity Mars Helicopter.glb",
+      "format": "GLB",
+      "reportedSize": "1.93 MB",
+      "status": "candidate_not_downloaded"
+    },
+    {
+      "id": "osiris-rex",
+      "title": "OSIRIS-REx",
+      "category": "sample_return_probe",
+      "missionContext": "NASA asteroid sample-return mission to Bennu; source page also describes the renamed OSIRIS-APEX follow-on context.",
+      "destinationTypes": [
+        "Bennu",
+        "Earth sample-return context",
+        "Apophis future mission context"
+      ],
+      "sourcePage": "https://science.nasa.gov/3d-resources/origins-spectral-interpretation-resource-identification-and-security-regolith-explorer-osiris-rex/",
+      "displayedCredit": "NASA/Christopher R. Meaney",
+      "offeredFile": "OSIRIS-REx.glb",
+      "format": "GLB",
+      "status": "candidate_not_downloaded"
+    },
+    {
+      "id": "james-webb-b",
+      "title": "James Webb Space Telescope (B)",
+      "category": "space_observatory",
+      "missionContext": "Infrared observatory. Show deep-space targets as observations, not landing sites.",
+      "destinationTypes": [
+        "deep-space observation targets",
+        "exoplanet observations"
+      ],
+      "sourcePage": "https://science.nasa.gov/3d-resources/james-webb-space-telescope-b/",
+      "displayedCredit": "NASA/Christopher R. Meaney",
+      "offeredFile": "James Webb Space Telescope (B).glb",
+      "format": "GLB",
+      "reportedSize": "980.71 KB",
+      "status": "candidate_not_downloaded"
+    },
+    {
+      "id": "voyager-model",
+      "title": "Voyager 3D Model",
+      "category": "deep_space_probe",
+      "missionContext": "Twin Voyager missions; select route narratives based on the individual spacecraft's actual mission history.",
+      "destinationTypes": [
+        "Jupiter flyby",
+        "Saturn flyby",
+        "Uranus/Neptune Voyager 2 flybys",
+        "heliosphere/interstellar context"
+      ],
+      "sourcePage": "https://science.nasa.gov/resource/voyager-3d-model/",
+      "displayedCredit": "NASA Visualization Technology Applications and Development (VTAD)",
+      "offeredFile": "glTF File (3D Model)",
+      "format": "glTF package",
+      "reportedSize": "2.98 MB",
+      "notes": "Check external BIN and texture dependencies; convert a working copy to GLB if useful.",
+      "status": "candidate_not_downloaded"
+    },
+    {
+      "id": "bennu-shape-model",
+      "title": "Bennu 3D Model",
+      "category": "asteroid_model",
+      "missionContext": "Asteroid Bennu shape model based on OSIRIS-REx mission data.",
+      "destinationTypes": [
+        "asteroid Bennu"
+      ],
+      "sourcePage": "https://science.nasa.gov/resource/bennu-3d-model/",
+      "displayedCredit": "NASA Visualization Technology Applications and Development (VTAD)",
+      "offeredFile": "glTF File (3D Model)",
+      "format": "glTF package",
+      "reportedSize": "839.82 KB",
+      "notes": "Check dependencies and model orientation before rendering.",
+      "status": "candidate_not_downloaded"
+    },
+    {
+      "id": "hubble-b",
+      "title": "Hubble Space Telescope (B)",
+      "category": "space_observatory",
+      "missionContext": "Space telescope for observations of distant astronomical targets.",
+      "destinationTypes": [
+        "deep-space observation targets"
+      ],
+      "sourcePage": "https://science.nasa.gov/3d-resources/hubble-space-telescope-b/",
+      "displayedCredit": "Verify the exact displayed source/creator at acquisition time.",
+      "offeredFile": "Hubble Space Telescope (B).glb",
+      "format": "GLB",
+      "reportedSize": "4.90 MB",
+      "status": "candidate_not_downloaded"
+    }
+  ],
+  "notes": [
+    "Candidate entries must not be shown as downloaded assets until the binary exists in the repository.",
+    "For each acquired model, add localPath, fileSizeBytes, actualFormat, inspectedInViewer, inspectedInApp, modifications and commit reference.",
+    "NASA asset pages may contain third-party credits and special restrictions; check the exact page before download.",
+    "Use optimised and lazy-loaded models; do not load all mission assets in the first Solar System scene.",
+    "The Shuttle model is for Earth-orbit history only. Use fictional NIZAAM Explorer for simulated journeys outside actual vehicle capability."
+  ]
+}
