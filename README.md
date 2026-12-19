@@ -5,11 +5,9 @@ A browser-based, voice-first, touch-friendly 3D Solar System explorer with astro
 
 ## Documentation
 
-- [Complete Project Handbook](MASTER-HANDBOOK.md) — product vision, architecture, education design, 3D scene, voice and gestures, performance, testing, collaboration, deployment and risks.
+- [Complete Project Handbook](MASTER-HANDBOOK.md) — product vision, plain-language technical concepts, requirements, education design, architecture, 3D scene, voice and gestures, accessibility, privacy, performance, testing, roadmap, collaboration, deployment and risks.
+- [AI Coding Prompts](AI-CODING-PROMPTS.md) — sequential implementation prompts, master coding rules, phase checklists and demo script.
 - [Research References](RESEARCH-REFERENCES.md) — official technical and astronomy references.
-- [Complete Documentation Pack (ZIP)](NIZAAM-E-SHAMSI-documentation-pack.zip) — structured `docs/`, sequential `prompts/`, and GitHub pull-request template.
-- [Documentation Start Here](docs/00-START-HERE.md) — phase rules, plain-language concepts and team workflow.
-- [AI Coding Prompt Sequence](prompts/00-MASTER-PROMPT.md) — give coding assistants one prompt at a time.
 
 ## Product principles
 
@@ -26,10 +24,10 @@ React + TypeScript + Vite, Three.js via React Three Fiber, Drei, Lucide React, b
 
 ## Build rule
 
-Read the documentation first. Use `prompts/` sequentially. After every phase inspect the live browser preview, run lint/typecheck/build, complete the phase checklist, and commit the working result before moving on.
+Read the handbook first. Give the AI coding assistant one prompt at a time from [AI-CODING-PROMPTS.md](AI-CODING-PROMPTS.md). After every phase inspect the live browser preview, run lint/typecheck/build, complete the phase checklist, and commit the working result before moving on.
 
 ## Status
 
-This repository begins with the project documentation. It is not a claim that the application has already been implemented.
+This repository currently contains the project documentation foundation. It is not a claim that the application has already been implemented.
 
-See [the complete handbook](MASTER-HANDBOOK.md) to begin.
+Start with [the complete handbook](MASTER-HANDBOOK.md), then use prompt 01.
