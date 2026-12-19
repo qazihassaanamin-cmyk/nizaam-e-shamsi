@@ -1,0 +1,6 @@
+# Release log • 2026-12-19
+Baseline main 0e03012 clean with two backup stashes. PR #1 c99e879 based on 851bc48, applied as a patch excluding stale README. No branch replacement.
+React 19/Vite 7 shell in src/app coordinates lazy R3F scenes, speech, quality and learning state. Planet profiles and activities in src/education. Mission Hangar has eight local GLBs and a concept simulator. Vite middleware and Vercel functions share server modules.
+Phases 1–12 have source implementations. Phase 13 audit verification and 14 Hangar regression in progress. Next 15 lunar documentary, 16 grounded Q&A, 17 selectable Moon and responsive overview. Then production checks per README. Keep physical camera/mic/touch, real Groq, deployment and CI unverified until exercised.
+
+Phases 13/14 checkpoint on release/planetarium. Audit code, CI, simulator motion, pause, filter selection, small Moon maps and tablet breakpoint integrated. npm audit 0, lint/typecheck/build pass, 12 tests pass. Chromium 1366x768 and 390x844 checked overview, Saturn, Help Escape, seven learning tabs and simulator launch/pause/resume/skip/return with no reported HTTP or console errors. Three vendor 719 kB warning. Detailed tier and individual GLB checks remain.

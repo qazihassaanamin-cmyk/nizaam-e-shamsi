@@ -6,7 +6,7 @@ A cinematic, browser-based 3D Solar System explorer and interactive space museum
 
 ## Phase 2 setup
 
-Requirements: Node.js 18 or newer.
+Requirements: Node.js 24 recommended.
 
 ```bash
 npm install
@@ -121,7 +121,7 @@ The real image files should appear in `public/assets/textures/`. Inspect them, t
 - Keep the local preview working throughout development.
 - Use one prompt at a time; do not ask AI to build the entire product in one shot.
 - Inspect every phase in a real browser, not just by reading code.
-- Run lint, typecheck and production build after every phase.
+- Run lint, typecheck, npm test and production build after every phase.
 - Test on desktop and a real phone.
 - Keep mouse, touch and visible controls working without mic/camera permission.
 - Label compressed scale and illustrative texture maps honestly.

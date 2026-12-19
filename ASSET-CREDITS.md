@@ -108,3 +108,6 @@ The repository's Solar System Scope texture list already includes 2k_moon.jpg. T
 | NASA Moon colour map | NASA Goddard Space Flight Center; visualizer Ernie Wright (USRA); scientist Noah Petro (NASA/GSFC) | lroc_color_2k.jpg, 2048 × 1024 | https://science.nasa.gov/svs/cgi-moon-kit/ | Candidate — not downloaded |
 
 The CGI Moon Kit page describes the colour map as a visualisation product optimised for appearance, not scientific measurement. Its separate LOLA elevation data has different technical units/formats; do not apply it as a colour texture. Check the exact page and usage guidance when downloading.
+
+### Lunar texture levels (2026-12-19)
+Solar System Scope, CC BY 4.0, same source and terms as 2k_moon.jpg (1,053,869 bytes) above. Local System.Drawing JPEG reductions in public/assets/textures for simulator and mobile use: 1k_moon.jpg (196,147 bytes), 512_moon.jpg (47,707 bytes). Illustrative, no elevation data.

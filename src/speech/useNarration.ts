@@ -329,7 +329,10 @@ export function useNarration(): NarrationController {
     if (status !== "paused") return;
 
     if (voice === "groq" && audioRef.current) {
+      const runId = runIdRef.current;
       void audioRef.current.play().catch(() => {
+        if (runIdRef.current !== runId) return;
+        stop();
         setNotice("Audio could not resume. Press Play to start the narration again.");
       });
     } else if (
@@ -339,7 +342,7 @@ export function useNarration(): NarrationController {
       window.speechSynthesis.resume();
     }
     setStatus("speaking");
-  }, [status, voice]);
+  }, [status, stop, voice]);
 
   const reset = useCallback(() => {
     stop();
