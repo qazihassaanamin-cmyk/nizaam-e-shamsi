@@ -1533,3 +1533,572 @@ button:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+.hangar-screen-loading {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: var(--text-secondary);
+  background: var(--space-950);
+}
+
+.mission-hangar {
+  position: fixed;
+  z-index: 35;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 16px;
+  overflow: hidden;
+  padding: max(20px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  color: var(--text-primary);
+  background:
+    radial-gradient(ellipse at 58% 42%, rgba(32, 54, 72, 0.3), transparent 50%),
+    var(--space-950);
+}
+
+.hangar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-width: 0;
+}
+
+.hangar-header h1 {
+  margin: 3px 0 0;
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  font-weight: 560;
+  letter-spacing: -0.035em;
+}
+
+.hangar-kicker,
+.hangar-section-label {
+  margin: 0;
+  color: var(--accent-cyan);
+  font-size: 0.67rem;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.hangar-close {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 9px;
+  flex: 0 0 auto;
+  border: 1px solid var(--line-subtle);
+  border-radius: 8px;
+  padding: 0 12px;
+  color: var(--text-primary);
+  background: rgba(13, 23, 39, 0.78);
+  font: inherit;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.hangar-close span:first-child {
+  color: var(--accent-cyan);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.hangar-filters {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 2px 7px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-subtle) transparent;
+}
+
+.hangar-filters button {
+  min-height: 36px;
+  flex: 0 0 auto;
+  border: 1px solid var(--line-subtle);
+  border-radius: 7px;
+  padding: 0 11px;
+  color: var(--text-secondary);
+  background: rgba(13, 23, 39, 0.55);
+  font: inherit;
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+.hangar-filters button[aria-pressed="true"] {
+  border-color: rgba(126, 220, 232, 0.5);
+  color: var(--text-primary);
+  background: rgba(29, 57, 70, 0.68);
+}
+
+.hangar-layout {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(170px, 0.76fr) minmax(320px, 1.8fr) minmax(280px, 1fr);
+  gap: 14px;
+}
+
+.hangar-catalog,
+.hangar-details {
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line-subtle);
+  border-radius: 10px;
+  padding: 16px;
+  background: rgba(8, 15, 28, 0.78);
+  scrollbar-width: thin;
+}
+
+.hangar-craft-list {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.hangar-craft-list button {
+  display: grid;
+  gap: 5px;
+  min-height: 52px;
+  border: 0;
+  border-left: 2px solid transparent;
+  padding: 8px 9px;
+  color: var(--text-secondary);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hangar-craft-list button:hover,
+.hangar-craft-list button.is-selected {
+  border-left-color: var(--accent-cyan);
+  color: var(--text-primary);
+  background: rgba(126, 220, 232, 0.07);
+}
+
+.hangar-craft-list small {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.63rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hangar-catalog-note {
+  margin: 16px 0 0;
+  color: var(--text-muted);
+  font-size: 0.67rem;
+  line-height: 1.55;
+}
+
+.hangar-view {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  border: 1px solid var(--line-subtle);
+  border-radius: 10px;
+  background: rgba(5, 8, 17, 0.7);
+}
+
+.hangar-view-heading {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--line-subtle);
+  padding: 0 14px;
+  color: var(--text-primary);
+  font-size: 0.72rem;
+}
+
+.hangar-view-heading span:last-child {
+  color: var(--text-muted);
+  font-size: 0.63rem;
+}
+
+.hangar-canvas {
+  position: relative;
+  min-height: 260px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 53%, rgba(35, 57, 73, 0.25), transparent 62%),
+    #050811;
+}
+
+.hangar-canvas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none;
+}
+
+.hangar-webgl-fallback {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  padding: 24px;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.hangar-scene-message {
+  display: block;
+  width: max-content;
+  max-width: 260px;
+  border: 1px solid var(--line-subtle);
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: var(--text-secondary);
+  background: rgba(5, 8, 17, 0.9);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.hangar-scene-message.is-error {
+  color: #f0c983;
+}
+
+.hangar-destination-label {
+  display: block;
+  width: max-content;
+  max-width: 180px;
+  border: 1px solid var(--line-subtle);
+  border-radius: 6px;
+  padding: 6px 8px;
+  color: var(--text-primary);
+  background: rgba(5, 8, 17, 0.86);
+  font-size: 0.62rem;
+  text-align: center;
+}
+
+.hangar-scene-disclaimer {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  left: 13px;
+  max-width: calc(100% - 26px);
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.61rem;
+  pointer-events: none;
+}
+
+.hangar-stage-caption {
+  position: absolute;
+  z-index: 1;
+  right: 12px;
+  bottom: 34px;
+  left: 12px;
+  max-width: 440px;
+  padding: 10px 12px;
+  border-left: 2px solid var(--accent-cyan);
+  background: rgba(5, 8, 17, 0.84);
+  pointer-events: none;
+}
+
+.hangar-stage-caption span {
+  color: var(--text-primary);
+  font-size: 0.7rem;
+  font-weight: 650;
+}
+
+.hangar-stage-caption p {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.67rem;
+  line-height: 1.5;
+}
+
+.hangar-model-warning {
+  position: absolute;
+  z-index: 3;
+  top: 42px;
+  right: 12px;
+  left: 12px;
+  padding: 8px 10px;
+  border: 1px solid rgba(233, 183, 106, 0.4);
+  border-radius: 6px;
+  color: #f0c983;
+  background: rgba(5, 8, 17, 0.92);
+  font-size: 0.69rem;
+  line-height: 1.5;
+}
+
+.hangar-timeline {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  border-top: 1px solid var(--line-subtle);
+  padding: 10px 8px;
+}
+
+.hangar-timeline span {
+  min-width: 70px;
+  flex: 1;
+  border-top: 2px solid var(--line-subtle);
+  padding: 6px 3px 0;
+  color: var(--text-muted);
+  font-size: 0.55rem;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.hangar-timeline span.is-complete {
+  border-color: var(--accent-cyan);
+  color: var(--text-primary);
+}
+
+.hangar-details {
+  padding: 18px;
+}
+
+.hangar-status {
+  margin: 0;
+  color: var(--accent-cyan);
+  font-size: 0.61rem;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.hangar-status.is-concept {
+  color: var(--accent-amber);
+}
+
+.hangar-details h2 {
+  margin: 8px 0 4px;
+  font-size: clamp(1.28rem, 1.7vw, 1.72rem);
+  font-weight: 570;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.hangar-classification {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
+.hangar-facts {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+  border-top: 1px solid var(--line-subtle);
+  padding-top: 12px;
+}
+
+.hangar-facts dt {
+  color: var(--text-muted);
+  font-size: 0.59rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.hangar-facts dd {
+  margin: 3px 0 0;
+  color: var(--text-primary);
+  font-size: 0.73rem;
+  line-height: 1.5;
+}
+
+.hangar-context,
+.hangar-caveat {
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  line-height: 1.55;
+}
+
+.hangar-context {
+  border-left: 2px solid rgba(233, 183, 106, 0.55);
+  padding-left: 10px;
+}
+
+.hangar-caveat {
+  color: var(--text-muted);
+  font-size: 0.64rem;
+}
+
+.hangar-destination-control {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+}
+
+.hangar-destination-control select {
+  min-height: 40px;
+  border: 1px solid var(--line-subtle);
+  border-radius: 7px;
+  padding: 0 9px;
+  color: var(--text-primary);
+  background: var(--space-850);
+  font: inherit;
+}
+
+.hangar-destination-control select:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+.hangar-actions {
+  display: grid;
+  gap: 7px;
+  margin: 14px 0;
+}
+
+.hangar-actions button {
+  min-height: 38px;
+  border: 1px solid var(--line-subtle);
+  border-radius: 7px;
+  padding: 0 10px;
+  color: var(--text-secondary);
+  background: rgba(13, 23, 39, 0.72);
+  font: inherit;
+  font-size: 0.69rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hangar-actions button:hover:not(:disabled) {
+  border-color: rgba(126, 220, 232, 0.42);
+  color: var(--text-primary);
+}
+
+.hangar-actions button.hangar-primary-action {
+  border-color: rgba(126, 220, 232, 0.42);
+  color: var(--text-primary);
+  background: rgba(24, 49, 64, 0.82);
+}
+
+.hangar-credit {
+  display: grid;
+  gap: 4px;
+  margin: 15px 0 0;
+  color: var(--text-muted);
+  font-size: 0.62rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.hangar-credit a {
+  color: var(--accent-cyan);
+}
+
+.hangar-credit span {
+  color: var(--text-muted);
+}
+
+@media (max-width: 600px) {
+  .bottom-controls {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    right: max(4px, env(safe-area-inset-right));
+    left: max(4px, env(safe-area-inset-left));
+    gap: 0;
+    padding: 4px 0;
+  }
+
+  .mission-hangar {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+      max(18px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+
+  .hangar-header {
+    align-items: flex-start;
+    gap: 8px;
+    padding-bottom: 12px;
+  }
+
+  .hangar-header h1 {
+    max-width: 230px;
+    font-size: 1.22rem;
+    line-height: 1.2;
+  }
+
+  .hangar-close {
+    min-height: 44px;
+    gap: 4px;
+    padding: 0 8px;
+    font-size: 0.62rem;
+  }
+
+  .hangar-close span:first-child {
+    font-size: 1.1rem;
+  }
+
+  .hangar-filters {
+    margin: 0 -2px 12px;
+  }
+
+  .hangar-filters button,
+  .hangar-destination-control select,
+  .hangar-actions button,
+  .hangar-details .narration-buttons button {
+    min-height: 44px;
+  }
+
+  .hangar-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .hangar-catalog,
+  .hangar-details {
+    overflow: visible;
+    border-radius: 8px;
+    padding: 12px;
+  }
+
+  .hangar-craft-list {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    margin-top: 8px;
+    touch-action: pan-x;
+  }
+
+  .hangar-craft-list button {
+    min-width: 142px;
+    min-height: 52px;
+    flex: 0 0 auto;
+  }
+
+  .hangar-catalog-note {
+    margin-top: 8px;
+  }
+
+  .hangar-view {
+    height: min(42dvh, 360px);
+    min-height: 270px;
+    flex: 0 0 auto;
+  }
+
+  .hangar-canvas {
+    min-height: 0;
+  }
+
+  .hangar-timeline span {
+    min-width: 72px;
+    font-size: 0.53rem;
+  }
+
+  .hangar-details {
+    padding: 14px;
+  }
+}

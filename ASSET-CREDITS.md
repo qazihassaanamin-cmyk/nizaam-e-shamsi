@@ -64,36 +64,38 @@ Add every future asset below after its exact source and licence have been checke
 nizaam-e-shamsi is an independent educational project. NASA, Solar System Scope and other data/asset providers do not endorse it.
 
 
-## NASA 3D model shortlist — reviewed candidates, not yet downloaded
+## NASA 3D model shortlist and downloaded models
 
-The following exact NASA Science pages expose downloadable models and list displayed
-sources/credits. These are acquisition candidates only. Do not describe them as
-included in the app or repository until the binary is downloaded, inspected and
-committed. Re-check each page and usage notes at acquisition time.
+The selected models below were downloaded from their exact NASA Science asset
+pages on 2026-12-19. Each page displayed the listed source credit and a GLB
+download. NASA's Images and Media Usage Guidelines allow factual educational or
+informational use on webpages, subject to attribution, no implied endorsement,
+and rights-holder permission for any separately identified third-party material.
+No separate third-party rights-holder notice appeared on these selected model
+pages when checked. NASA names and insignia are not project branding.
 
-| Asset | Displayed source/credit | Offered model | NASA source page | State |
-|---|---|---|---|---|
-| Apollo Lunar Module | NASA/Michael D. Carbajal | Apollo Lunar Module.glb | https://science.nasa.gov/3d-resources/apollo-lunar-module/ | Candidate — not downloaded |
-| Saturn V | NASA/Michael D. Carbajal | Saturn V.glb | https://science.nasa.gov/3d-resources/saturn-v/ | Candidate — not downloaded |
-| Space Shuttle (D) | NASA/Johnson Space Center | Space Shuttle (D).glb | https://science.nasa.gov/3d-resources/space-shuttle-d/ | Candidate — not downloaded |
-| International Space Station (B) | NASA/Michael D. Carbajal | International Space Station (ISS) (B).glb | https://science.nasa.gov/3d-resources/international-space-station-iss-b/ | Candidate — not downloaded |
-| Mars 2020 Perseverance Rover | NASA/Jet Propulsion Laboratory | Mars 2020 Perseverance Rover.glb | https://science.nasa.gov/3d-resources/mars-2020-perseverance-rover/ | Candidate — not downloaded |
-| Ingenuity Mars Helicopter | NASA/Brian E. Kumanchik | Ingenuity Mars Helicopter.glb | https://science.nasa.gov/3d-resources/ingenuity-mars-helicopter/ | Candidate — not downloaded |
-| OSIRIS-REx | NASA/Christopher R. Meaney | OSIRIS-REx.glb | https://science.nasa.gov/3d-resources/origins-spectral-interpretation-resource-identification-and-security-regolith-explorer-osiris-rex/ | Candidate — not downloaded |
-| James Webb Space Telescope (B) | NASA/Christopher R. Meaney | James Webb Space Telescope (B).glb | https://science.nasa.gov/3d-resources/james-webb-space-telescope-b/ | Candidate — not downloaded |
-| Voyager | NASA Visualization Technology Applications and Development (VTAD) | glTF 3D model package | https://science.nasa.gov/resource/voyager-3d-model/ | Candidate — check dependencies |
-| Bennu | NASA Visualization Technology Applications and Development (VTAD) | glTF 3D model package | https://science.nasa.gov/resource/bennu-3d-model/ | Candidate — check dependencies |
-| Hubble Space Telescope (B) | Verify exact displayed source/creator on page | Hubble Space Telescope (B).glb | https://science.nasa.gov/3d-resources/hubble-space-telescope-b/ | Candidate — not downloaded |
+| Local path | Asset title | Creator / required attribution | Source page | File size / format | Modifications |
+|---|---|---|---|---|---|
+| `public/assets/spacecraft/apollo-lunar-module.glb` | Apollo Lunar Module | NASA/Michael D. Carbajal | [NASA model page](https://science.nasa.gov/3d-resources/apollo-lunar-module/) | 716,840 bytes · GLB 2.0 | Original file; no conversion |
+| `public/assets/rockets/saturn-v.glb` | Saturn V | NASA/Michael D. Carbajal | [NASA model page](https://science.nasa.gov/3d-resources/saturn-v/) | 927,212 bytes · GLB 2.0 | Original file; no conversion |
+| `public/assets/spacecraft/space-shuttle-d.glb` | Space Shuttle (D) | NASA/Johnson Space Center | [NASA model page](https://science.nasa.gov/3d-resources/space-shuttle-d/) | 2,471,932 bytes · GLB 2.0 | Original file; no conversion |
+| `public/assets/stations/international-space-station-b.glb` | International Space Station (ISS) (B) | NASA/Michael D. Carbajal | [NASA model page](https://science.nasa.gov/3d-resources/international-space-station-iss-b/) | 476,992 bytes · GLB 2.0 | Original file; no conversion |
+| `public/assets/rovers/perseverance-rover.glb` | Mars 2020 Perseverance Rover | NASA/Jet Propulsion Laboratory | [NASA model page](https://science.nasa.gov/3d-resources/mars-2020-perseverance-rover/) | 4,987,176 bytes · GLB 2.0 | Original file; no conversion |
+| `public/assets/rovers/ingenuity-mars-helicopter.glb` | Ingenuity Mars Helicopter | NASA/Brian E. Kumanchik | [NASA model page](https://science.nasa.gov/3d-resources/ingenuity-mars-helicopter/) | 2,019,408 bytes · GLB 2.0 | Original file; no conversion |
+| `public/assets/spacecraft/osiris-rex.glb` | OSIRIS-REx | NASA/Christopher R. Meaney | [NASA model page](https://science.nasa.gov/3d-resources/origins-spectral-interpretation-resource-identification-and-security-regolith-explorer-osiris-rex/) | 1,281,308 bytes · GLB 2.0 | Original file; no conversion |
+| `public/assets/observatories/james-webb-space-telescope-b.glb` | James Webb Space Telescope (B) | NASA/Christopher R. Meaney | [NASA model page](https://science.nasa.gov/3d-resources/james-webb-space-telescope-b/) | 1,004,248 bytes · GLB 2.0 | Original file; no conversion |
 
-NASA 3D Resources states its listed assets are free to download and use subject to
-NASA Images and Media Usage Guidelines. This shortlist does not replace reviewing
-the exact page at acquisition time. NASA-hosted pages may contain third-party
-material with separate rights. NASA insignia, logotype and identifiers are protected
-and are not project branding.
+The eight downloaded files have valid GLB 2.0 headers, parseable JSON scenes,
+non-empty mesh primitives and embedded resources with no external file
+dependencies. They have not yet passed visual review in a neutral viewer or this
+app: the available integrated browser reports that WebGL is unavailable. Their
+manifest state remains `downloaded_unverified` until visual inspection succeeds.
+Binary parsing is not a successful visual or mobile test.
 
-After acquisition, add the exact local path, file size, conversion/optimisation
-changes, date checked and required attribution to the Additional assets table above.
-Keep candidate and acquired states distinct.
+The manifest records the local path, exact size, format, acquisition date,
+structural inspection and pending visual checks for each selected model. Keep
+candidate and acquired states distinct; only change a model to `verified_local`
+after it opens and renders correctly in the actual app.
 
 
 ## Moon asset candidates — not downloaded or approved yet

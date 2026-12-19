@@ -26,7 +26,15 @@
       "offeredFile": "Apollo Lunar Module.glb",
       "format": "GLB",
       "reportedSize": "700.04 KB",
-      "status": "candidate_not_downloaded"
+      "status": "downloaded_unverified",
+      "acquiredDate": "2026-12-19",
+      "localPath": "public/assets/spacecraft/apollo-lunar-module.glb",
+      "fileSizeBytes": 716840,
+      "actualFormat": "GLB 2.0",
+      "modifications": "None; original NASA download.",
+      "localInspection": "GLB header and JSON parsed; 134 meshes, embedded buffers and textures, no external dependencies. Visual review is pending because this environment reports WebGL unavailable.",
+      "inspectedInViewer": false,
+      "inspectedInApp": false
     },
     {
       "id": "saturn-v",
@@ -42,7 +50,15 @@
       "offeredFile": "Saturn V.glb",
       "format": "GLB",
       "reportedSize": "905.48 KB",
-      "status": "candidate_not_downloaded"
+      "status": "downloaded_unverified",
+      "acquiredDate": "2026-12-19",
+      "localPath": "public/assets/rockets/saturn-v.glb",
+      "fileSizeBytes": 927212,
+      "actualFormat": "GLB 2.0",
+      "modifications": "None; original NASA download.",
+      "localInspection": "GLB header and JSON parsed; 22 meshes, embedded buffers and textures, no external dependencies. Visual review is pending because this environment reports WebGL unavailable.",
+      "inspectedInViewer": false,
+      "inspectedInApp": false
     },
     {
       "id": "space-shuttle-d",
@@ -58,7 +74,15 @@
       "offeredFile": "Space Shuttle (D).glb",
       "format": "GLB",
       "reportedSize": "2.36 MB",
-      "status": "candidate_not_downloaded"
+      "status": "downloaded_unverified",
+      "acquiredDate": "2026-12-19",
+      "localPath": "public/assets/spacecraft/space-shuttle-d.glb",
+      "fileSizeBytes": 2471932,
+      "actualFormat": "GLB 2.0",
+      "modifications": "None; original NASA download.",
+      "localInspection": "GLB header and JSON parsed; 1 mesh with 42 primitives, 12 embedded textures, no external dependencies. Visual review is pending because this environment reports WebGL unavailable.",
+      "inspectedInViewer": false,
+      "inspectedInApp": false
     },
     {
       "id": "iss-b",
@@ -74,7 +98,15 @@
       "offeredFile": "International Space Station (ISS) (B).glb",
       "format": "GLB",
       "reportedSize": "465.81 KB",
-      "status": "candidate_not_downloaded"
+      "status": "downloaded_unverified",
+      "acquiredDate": "2026-12-19",
+      "localPath": "public/assets/stations/international-space-station-b.glb",
+      "fileSizeBytes": 476992,
+      "actualFormat": "GLB 2.0",
+      "modifications": "None; original NASA download.",
+      "localInspection": "GLB header and JSON parsed; 10 meshes, embedded buffers, no external dependencies. Visual review is pending because this environment reports WebGL unavailable.",
+      "inspectedInViewer": false,
+      "inspectedInApp": false
     },
     {
       "id": "perseverance-rover",
@@ -90,7 +122,15 @@
       "offeredFile": "Mars 2020 Perseverance Rover.glb",
       "format": "GLB",
       "reportedSize": "4.76 MB",
-      "status": "candidate_not_downloaded"
+      "status": "downloaded_unverified",
+      "acquiredDate": "2026-12-19",
+      "localPath": "public/assets/rovers/perseverance-rover.glb",
+      "fileSizeBytes": 4987176,
+      "actualFormat": "GLB 2.0",
+      "modifications": "None; original NASA download.",
+      "localInspection": "GLB header and JSON parsed; 68 meshes, 40 embedded textures, no external dependencies. Visual review is pending because this environment reports WebGL unavailable.",
+      "inspectedInViewer": false,
+      "inspectedInApp": false
     },
     {
       "id": "ingenuity",
@@ -106,7 +146,15 @@
       "offeredFile": "Ingenuity Mars Helicopter.glb",
       "format": "GLB",
       "reportedSize": "1.93 MB",
-      "status": "candidate_not_downloaded"
+      "status": "downloaded_unverified",
+      "acquiredDate": "2026-12-19",
+      "localPath": "public/assets/rovers/ingenuity-mars-helicopter.glb",
+      "fileSizeBytes": 2019408,
+      "actualFormat": "GLB 2.0",
+      "modifications": "None; original NASA download.",
+      "localInspection": "GLB header and JSON parsed; 11 meshes, 9 embedded textures, no external dependencies. Visual review is pending because this environment reports WebGL unavailable.",
+      "inspectedInViewer": false,
+      "inspectedInApp": false
     },
     {
       "id": "osiris-rex",
@@ -122,7 +170,15 @@
       "displayedCredit": "NASA/Christopher R. Meaney",
       "offeredFile": "OSIRIS-REx.glb",
       "format": "GLB",
-      "status": "candidate_not_downloaded"
+      "status": "downloaded_unverified",
+      "acquiredDate": "2026-12-19",
+      "localPath": "public/assets/spacecraft/osiris-rex.glb",
+      "fileSizeBytes": 1281308,
+      "actualFormat": "GLB 2.0",
+      "modifications": "None; original NASA download.",
+      "localInspection": "GLB header and JSON parsed; 1 mesh with 41 primitives, embedded buffers, no external dependencies. Visual review is pending because this environment reports WebGL unavailable.",
+      "inspectedInViewer": false,
+      "inspectedInApp": false
     },
     {
       "id": "james-webb-b",
@@ -138,7 +194,15 @@
       "offeredFile": "James Webb Space Telescope (B).glb",
       "format": "GLB",
       "reportedSize": "980.71 KB",
-      "status": "candidate_not_downloaded"
+      "status": "downloaded_unverified",
+      "acquiredDate": "2026-12-19",
+      "localPath": "public/assets/observatories/james-webb-space-telescope-b.glb",
+      "fileSizeBytes": 1004248,
+      "actualFormat": "GLB 2.0",
+      "modifications": "None; original NASA download.",
+      "localInspection": "GLB header and JSON parsed; 1 mesh with 36 primitives, embedded buffers, no external dependencies. Visual review is pending because this environment reports WebGL unavailable.",
+      "inspectedInViewer": false,
+      "inspectedInApp": false
     },
     {
       "id": "voyager-model",

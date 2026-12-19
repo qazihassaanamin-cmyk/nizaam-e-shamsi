@@ -37,6 +37,12 @@ const SolarSystemScene = lazy(() =>
   })),
 );
 
+const MissionHangar = lazy(() =>
+  import("../missions/MissionHangar").then((module) => ({
+    default: module.MissionHangar,
+  })),
+);
+
 const MOBILE_LAYOUT_QUERY = "(max-width: 600px)";
 
 function matchesMobileLayout() {
@@ -46,7 +52,7 @@ function matchesMobileLayout() {
   );
 }
 
-function Icon({ name }: { name: "home" | "help" | "zoom" | "zoomOut" | "sound" | "learn" | "close" | "mic" }) {
+function Icon({ name }: { name: "home" | "help" | "zoom" | "zoomOut" | "sound" | "learn" | "close" | "mic" | "hangar" }) {
   const paths = {
     home: <><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10.5V20h13v-9.5M9 20v-6h6v6" /></>,
     help: <><circle cx="12" cy="12" r="9" /><path d="M9.8 9a2.3 2.3 0 1 1 3.2 2.1c-.8.4-1 1.1-1 2" /><path d="M12 16.8h.01" /></>,
@@ -56,6 +62,7 @@ function Icon({ name }: { name: "home" | "help" | "zoom" | "zoomOut" | "sound" |
     learn: <><path d="M3 5.5h6a3 3 0 0 1 3 3v10a3 3 0 0 0-3-3H3z" /><path d="M21 5.5h-6a3 3 0 0 0-3 3v10a3 3 0 0 1 3-3h6z" /></>,
     close: <><path d="m6 6 12 12M18 6 6 18" /></>,
     mic: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8" /></>,
+    hangar: <><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10M9 20v-6h6v6" /><path d="M9 10h6" /></>,
   };
 
   return (
@@ -74,6 +81,8 @@ export default function App() {
   const [focusedId, setFocusedId] = useState<PlanetId | null>(null);
   const [educationOpen, setEducationOpen] = useState(false);
   const [educationTab, setEducationTab] = useState<EducationTab>("profile");
+  const [hangarOpen, setHangarOpen] = useState(false);
+  const [solarSceneMounted, setSolarSceneMounted] = useState(true);
   const [qualityPreference, setQualityPreference] = useState(readQualityPreference);
   const [performanceSample, setPerformanceSample] = useState<{
     fps: number;
@@ -97,6 +106,7 @@ export default function App() {
   } | null>(null);
   const zoomRequestSequence = useRef(0);
   const orbitRequestSequence = useRef(0);
+  const sceneSwapFrame = useRef<number | null>(null);
   const selected = planets.find((planet) => planet.id === selectedId) ?? planets[3];
 
   useEffect(() => {
@@ -108,6 +118,24 @@ export default function App() {
     updateLayout();
     mediaQuery.addEventListener("change", updateLayout);
     return () => mediaQuery.removeEventListener("change", updateLayout);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (sceneSwapFrame.current !== null) {
+        window.cancelAnimationFrame(sceneSwapFrame.current);
+      }
+    },
+    [],
+  );
+  const scheduleSolarScene = useCallback((mounted: boolean) => {
+    if (sceneSwapFrame.current !== null) {
+      window.cancelAnimationFrame(sceneSwapFrame.current);
+    }
+    sceneSwapFrame.current = window.requestAnimationFrame(() => {
+      setSolarSceneMounted(mounted);
+      sceneSwapFrame.current = null;
+    });
   }, []);
 
   const handleSelect = useCallback((id: PlanetId) => {
@@ -155,6 +183,18 @@ export default function App() {
     setSelectedId("sun");
     setFocusedId(null);
   }, [resetNarration]);
+  const handleHangarOpen = useCallback(() => {
+    resetNarration();
+    setEducationOpen(false);
+    setHelpOpen(false);
+    setHangarOpen(true);
+    scheduleSolarScene(false);
+  }, [resetNarration, scheduleSolarScene]);
+  const handleHangarClose = useCallback(() => {
+    resetNarration();
+    setHangarOpen(false);
+    scheduleSolarScene(true);
+  }, [resetNarration, scheduleSolarScene]);
   const handleVoiceCommand = useCallback((command: VoiceNavigationCommand) => {
     setEducationOpen(false);
     if (command.type === "overview") {
@@ -178,6 +218,12 @@ export default function App() {
       narration.groqVoice,
     );
   }, [educationOpen, educationTab, narration.groqVoice, playNarration, selectedId]);
+  const handleMissionNarrationPlay = useCallback(
+    (text: string) => {
+      void playNarration(text, narration.groqVoice);
+    },
+    [narration.groqVoice, playNarration],
+  );
   const handleNarrationToggle = useCallback(() => {
     if (narrationStatus === "speaking") {
       pauseNarration();
@@ -225,18 +271,20 @@ export default function App() {
           <span>Solar System</span>
           <span>Illustrative view — not to scale</span>
         </div>
-        <Suspense fallback={<div className="scene-fallback" role="status">Preparing the planetarium…</div>}>
-          <SolarSystemScene
-            selectedId={selectedId}
-            focusedId={focusedId}
-            qualityPreference={qualityPreference}
-            zoomRequest={zoomRequest}
-            orbitRequest={orbitRequest}
-            onSelect={handleSelect}
-            onReady={handleSceneReady}
-            onPerformanceSample={handlePerformanceSample}
-          />
-        </Suspense>
+        {solarSceneMounted && (
+          <Suspense fallback={<div className="scene-fallback" role="status">Preparing the planetarium…</div>}>
+            <SolarSystemScene
+              selectedId={selectedId}
+              focusedId={focusedId}
+              qualityPreference={qualityPreference}
+              zoomRequest={zoomRequest}
+              orbitRequest={orbitRequest}
+              onSelect={handleSelect}
+              onReady={handleSceneReady}
+              onPerformanceSample={handlePerformanceSample}
+            />
+          </Suspense>
+        )}
         <p className="engine-state">
           <span className="engine-dot" />
           {sceneReady ? "Drag to orbit · scroll to zoom" : "Loading planetary textures"}
@@ -293,6 +341,15 @@ export default function App() {
             <span>Zoom out</span>
           </button>
         </div>
+        <button
+          type="button"
+          onClick={handleHangarOpen}
+          aria-label="Open Mission Hangar"
+          title="Mission Hangar"
+        >
+          <Icon name="hangar" />
+          <span>Hangar</span>
+        </button>
         <button
           type="button"
           onClick={voiceCommands.listening ? voiceCommands.stop : voiceCommands.start}
@@ -441,6 +498,21 @@ export default function App() {
         onClose={handleEducationClose}
         onSelect={handleSelect}
       />
+      {hangarOpen && (
+        <Suspense
+          fallback={
+            <div className="hangar-screen-loading" role="status">
+              Opening Mission Hangar…
+            </div>
+          }
+        >
+          <MissionHangar
+            narration={narration}
+            onClose={handleHangarClose}
+            onNarrationPlay={handleMissionNarrationPlay}
+          />
+        </Suspense>
+      )}
     </main>
   );
 }
