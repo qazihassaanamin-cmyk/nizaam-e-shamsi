@@ -11,7 +11,7 @@
   --space-900: #080f1c;
   --text-primary: #f4f7fb;
   --text-secondary: #aab7c8;
-  --text-muted: #718198;
+  --text-muted: #95a7bd;
   --accent-cyan: #7edce8;
   --accent-amber: #e9b76a;
   --line-subtle: rgba(190, 210, 235, 0.13);
@@ -224,14 +224,16 @@ body {
 .viewport-status {
   position: absolute;
   top: 30px;
-  right: 32px;
+  left: 50%;
   display: flex;
   gap: 18px;
+  transform: translateX(-50%);
+  white-space: nowrap;
 }
 
 .engine-state {
   position: absolute;
-  right: 32px;
+  left: 50%;
   bottom: 32px;
   display: flex;
   align-items: center;
@@ -240,6 +242,8 @@ body {
   color: var(--text-muted);
   font-size: 0.68rem;
   letter-spacing: 0.04em;
+  transform: translateX(-50%);
+  white-space: nowrap;
 }
 
 .engine-dot {
@@ -600,12 +604,23 @@ button:focus-visible {
 
 .hand-tracking-video {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
+  z-index: 23;
+  top: calc(max(16px, env(safe-area-inset-top)) + 56px);
+  right: max(16px, env(safe-area-inset-right));
+  width: clamp(84px, 16vw, 128px);
+  aspect-ratio: 3 / 4;
+  height: auto;
+  border: 1px solid rgba(126, 220, 232, 0.48);
+  border-radius: 10px;
+  object-fit: cover;
+  background: #080f1c;
+  transform: scaleX(-1);
   pointer-events: none;
+}
+
+.hand-tracking-video:not(.is-active),
+.hand-tracking-video.is-help-open {
+  display: none;
 }
 
 .hand-controls-section {
@@ -684,10 +699,6 @@ button:focus-visible {
   color: var(--text-primary) !important;
 }
 
-.hand-camera-indicator.is-help-open {
-  display: none;
-}
-
 .hand-controls-credit,
 .hand-controls-credit a {
   color: var(--text-muted) !important;
@@ -700,8 +711,8 @@ button:focus-visible {
 }
 
 .hand-camera-indicator {
-  position: absolute;
-  z-index: 24;
+  position: fixed;
+  z-index: 40;
   top: max(16px, env(safe-area-inset-top));
   right: max(16px, env(safe-area-inset-right));
   display: flex;
@@ -1320,7 +1331,7 @@ button:focus-visible {
   margin: 12px 0;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 900px) {
   .brand {
     top: max(16px, env(safe-area-inset-top));
     left: max(16px, env(safe-area-inset-left));
@@ -1374,10 +1385,17 @@ button:focus-visible {
 
   .viewport-status {
     top: 126px;
+    left: 16px;
     right: 16px;
+    justify-content: center;
+    transform: none;
+    white-space: normal;
+    text-align: center;
+    font-size: 0.61rem;
+    letter-spacing: 0.11em;
   }
 
-  .viewport-status.is-focused {
+  .viewport-status > span:first-child {
     display: none;
   }
 
@@ -1451,8 +1469,9 @@ button:focus-visible {
   }
 
   .voice-command-status {
+    top: 152px;
     right: 16px;
-    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 64px);
+    bottom: auto;
     left: 16px;
     max-width: none;
     transform: none;
@@ -2001,7 +2020,7 @@ button:focus-visible {
   color: var(--text-muted);
 }
 
-@media (max-width: 600px) {
+@media (max-width: 900px) {
   .bottom-controls {
     grid-template-columns: repeat(8, minmax(0, 1fr));
     right: max(4px, env(safe-area-inset-right));
@@ -2010,6 +2029,8 @@ button:focus-visible {
     padding: 4px 0;
   }
 
+}
+@media (max-width: 900px), (max-height: 560px) {
   .mission-hangar {
     display: block;
     overflow-y: auto;

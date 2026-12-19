@@ -1,3 +1,4 @@
+import { handleAsk } from "./server/ask.mjs";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import {
@@ -36,7 +37,7 @@ function narrationApi(environment: Record<string, string>): Plugin {
       }
 
       if (request.method !== "POST") {
-        response.setHeader("Allow", "POST");
+        response.setHeader("Allow", "GET, POST");
         sendJson(response, 405, "Method not allowed.");
         return;
       }
@@ -97,6 +98,9 @@ function narrationApi(environment: Record<string, string>): Plugin {
   };
 
   const middleware = (server: ViteDevServer | PreviewServer) => {
+    server.middlewares.use("/api/ask", (req, res) => {
+      void handleAsk(req, res, environment);
+    });
     server.middlewares.use("/api/narration", handler);
   };
 

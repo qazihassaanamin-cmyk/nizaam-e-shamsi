@@ -129,9 +129,12 @@ individual asset's creator and third-party notices before adding it to the proje
 - NASA Lunar Ranger and Surveyor programmes: https://science.nasa.gov/mission/lunar-rangers-and-surveyors/
 - NASA Apollo 11 mission overview: https://www.nasa.gov/missions/apollo/apollo-11-mission-overview/
 - NASA Apollo 11 mission page: https://www.nasa.gov/mission/apollo-11/
+- NASA Apollo 8 mission: https://www.nasa.gov/mission/apollo-8/
+- NASA Apollo 10 mission: https://www.nasa.gov/mission/apollo-10/
 - NASA Apollo missions archive: https://www.nasa.gov/specials/apollo50th/missions.html
 - NASA/NSSDC Apollo 11 facts and landing-site data: https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo11info.html
 - NASA/NSSDC Soviet lunar mission chronology: https://nssdc.gsfc.nasa.gov/planetary/lunar/lunarussr.html
+- NASA Apollo 11 EVA image AS11-40-5903: https://images.nasa.gov/details/as11-40-5903
 - NASA Apollo programme overview: https://www.nasa.gov/learning-resources/for-kids-and-students/what-was-the-apollo-program/
 
 ### NASA media usage
@@ -155,6 +158,9 @@ project branding or imply NASA sponsorship.
 
 Check exact event times, time zones and coordinates against mission records if shown
 in the app. These are the high-level story dates; do not invent telemetry or dialogue.
+NASA sources differ on the exact Luna 2 impact date; the story therefore identifies
+the month and year only. The Apollo 11 surface photograph is kept unaltered and is
+captioned as an archival image, not a reconstruction.
 
 
 ## AI question-answering and live astronomy data (checked 19 December 2026)

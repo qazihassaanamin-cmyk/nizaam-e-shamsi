@@ -1,0 +1,184 @@
+.expeditions {
+  position:absolute;
+  z-index:6;
+  top:max(20px,env(safe-area-inset-top));
+  right:24px;
+  display:flex;
+  gap:8px;
+}
+.expeditions button,.documentary button,.guide button,.lunar button,.map-tools button {
+  font:inherit;font-size:.76rem;font-weight:600;
+  background:#101e30;
+  border:1px solid #30485e;
+  color:#def5fc;
+  border-radius:10px;
+  min-height:42px;
+  padding:6px 14px;
+  cursor:pointer;
+}
+:is(.expeditions,.documentary,.guide,.lunar,.map-tools) button:is(:hover,[aria-current],[aria-pressed=true]),
+.documentary footer button:last-child {
+  color:#081321;
+  background:#98e6ee;
+}
+.documentary,.guide {
+  border:1px solid #30445a;
+  border-radius:20px;
+  background:radial-gradient(ellipse at 25% 35%,#12243a,#070e1a 62%);
+  color:#eef6ff;
+  width:min(1120px,96vw);
+  max-width:100%;
+  height:min(800px,94dvh);
+  max-height:100dvh;
+  padding:20px;
+}
+dialog::backdrop {background:#02050be8;backdrop-filter:blur(12px)}
+.documentary[open] {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(330px,38%);
+  grid-template-rows:auto auto minmax(0,1fr) auto;
+  gap:14px;
+}
+.documentary :is(header,footer,nav),.guide header {
+  grid-column:1/-1;
+  display:flex;
+  gap:8px;
+  align-items:center;
+  justify-content:space-between;
+}
+.documentary nav {overflow-x:auto;justify-content:start;padding-bottom:6px}
+.documentary button {flex-shrink:0}
+.documentary h2,.guide h2 {margin:0;letter-spacing:-.035em}
+.documentary h2 small {display:block;color:#b7c5d9;font-size:.75rem;letter-spacing:.04em}
+.tableau {position:relative;min-height:0;overflow:hidden;border:1px solid #263d51;border-radius:14px;background:radial-gradient(ellipse at 50% 46%,#101f32,#050a12 72%)}
+.tableau .story-canvas {position:absolute!important;inset:0;width:100%!important;height:100%!important}
+.story-canvas-fallback {position:absolute;inset:0;display:grid;place-items:center;padding:24px;color:#c4d4e4;text-align:center}
+.tableau-toolbar {position:absolute;z-index:2;top:8px;left:8px;right:8px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
+.tableau-toolbar>span {border:1px solid #35485a;border-radius:8px;padding:7px 9px;color:#e3edf6;background:#07101bd9;font-size:.7rem;letter-spacing:.04em}
+.tableau .visual-mode-toggle {display:flex;gap:4px;pointer-events:auto}
+.documentary .visual-mode-toggle button {min-height:36px;padding:5px 8px;font-size:.68rem}
+.tableau-caption {position:absolute;z-index:3;bottom:6px;left:8px;right:8px;margin:0;padding:5px 8px;border-radius:6px;color:#d4e1ed!important;background:#050811d9;font-size:.68rem;line-height:1.35;pointer-events:none}
+.story-archival {position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:40px 10px 38px;background:#050811}
+.story-archival img {display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.story-archival figcaption {position:absolute;left:10px;right:10px;bottom:34px;display:grid;gap:2px;max-width:calc(100% - 20px);padding:7px 9px;border-radius:7px;color:#eef6ff;background:#050811e8;font-size:.68rem;line-height:1.35}
+.story-archival figcaption span {color:#b7c5d9}
+.story-archival figcaption a {margin:0;color:#9ee8f5}
+.documentary .story-kicker {margin:0 0 3px;color:#91dce7;font-size:.63rem;letter-spacing:.14em;text-transform:uppercase}
+.documentary header h2 {font-size:clamp(1.05rem,2.1vw,1.45rem)}
+.documentary header h2 small {margin-top:3px}
+.documentary article,.guide section {overflow:auto;line-height:1.65;padding:18px;background:#091220cc;border:1px solid #20344a;border-radius:14px}
+.documentary p,.guide p {color:#c4d4e4}
+.documentary fieldset {border:1px solid #456279;border-radius:10px}
+.documentary article button {margin:3px}
+.documentary a,.guide a,.lunar a {color:#9ee8f5;display:inline-block;margin:6px 12px 6px 0}
+.documentary small,.guide small {color:#a5b7cb}
+.documentary .story-transcript {font-size:.92rem;line-height:1.65}
+.story-check {margin:14px 0;padding:10px}
+.story-check legend {padding:0 5px;color:#dbeaf3;font-size:.85rem}
+.story-check>div {display:flex;flex-wrap:wrap;gap:5px}
+.documentary article .story-check button {margin:0}
+.story-check [aria-pressed=true] {border-color:#98e6ee}
+.story-check p {margin:9px 0 0;font-size:.8rem}
+.story-narration-options {display:flex;flex-wrap:wrap;gap:6px;margin:5px 0}
+.documentary article .story-narration-options button {margin:0;min-height:38px;padding:5px 10px}
+.documentary article .story-narration-options button:disabled {opacity:.55;cursor:not-allowed}
+.story-sources {display:grid;gap:3px;margin-top:12px;padding-top:10px;border-top:1px solid #20344a}
+.story-sources h3 {margin:0 0 3px;font-size:.82rem}
+.documentary article .story-sources a {display:grid;gap:0;margin:0;padding:4px 0;font-size:.75rem}
+.story-sources a small {font-size:.64rem}
+.story-provenance {margin:12px 0 0;padding-top:9px;border-top:1px solid #20344a;font-size:.69rem;line-height:1.45}
+.documentary nav {scrollbar-width:thin;scroll-snap-type:x proximity}
+.documentary nav button {scroll-snap-align:center}
+@media(max-width:760px) {
+  .expeditions {top:max(10px,env(safe-area-inset-top));right:10px;gap:4px}
+  .expeditions button,.documentary button {padding:5px 9px;font-size:.72rem}
+  .documentary[open] {
+    grid-template-columns:100%;
+    grid-template-rows:auto auto minmax(140px,32dvh) minmax(175px,1fr) auto;
+    gap:6px;
+  }
+  .documentary,.guide {width:100%;height:100dvh;border-radius:0;padding:12px 8px max(12px,env(safe-area-inset-bottom))}
+  .documentary h2 {font-size:1.15rem}
+  .documentary footer {gap:2px;flex-wrap:wrap}
+  .documentary header {align-items:flex-start}
+  .documentary header>div {min-width:0}
+  .documentary header>button {padding:5px 8px}
+  .documentary nav {max-width:calc(100vw - 16px)}
+  .tableau-toolbar {top:5px;left:5px;right:5px}
+  .tableau-toolbar>span {max-width:42%;padding:5px;font-size:.62rem}
+  .documentary .visual-mode-toggle button {min-height:34px;padding:4px 6px;font-size:.61rem}
+  .story-archival {padding:36px 5px 38px}
+  .story-archival figcaption {left:5px;right:5px;bottom:33px;padding:5px;font-size:.61rem}
+  .tableau-caption {left:5px;right:5px;bottom:4px;padding:4px 6px;font-size:.61rem}
+  .documentary article {padding:12px}
+  .documentary footer button {flex:1 1 auto}
+}
+
+.guide[open] {
+  width:min(640px,100vw);
+  display:grid;
+  gap:14px;
+  grid-template-rows:auto minmax(0,1fr) auto auto;
+}
+.guide header h2 {margin-right:auto;font-size:clamp(1rem,4vw,1.5rem)}
+.guide section button {display:block;text-align:left;margin:8px 0}
+.guide article {border-bottom:1px solid #243549;overflow-wrap:anywhere}
+.guide form {display:flex;gap:8px}
+.guide input {min-width:0;flex:1;font:inherit;background:#08111e;border:1px solid #567189;color:white;border-radius:10px;padding:12px}
+@media(max-width:600px) {
+  .expeditions span {display:none}
+  .guide button {padding:6px 9px}
+}
+@media(max-width:366px) {
+  .brand-mark {display:none}
+  .brand-name {font-size:.62rem}
+}
+
+.map-tools {
+  position:absolute;z-index:4;top:24px;left:46%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:6px;white-space:nowrap;
+}
+.map-tools small {font-size:.66rem;color:#b1c5d7;position:absolute;top:46px;left:50%;transform:translateX(-50%)}
+.map-tools button {min-height:38px;padding:4px 12px}
+.lunar {font-size:.84rem;line-height:1.6;color:#c2d1e2}
+.lunar button {margin-right:6px}
+.orbit-label {position:absolute;transform:translateX(-50%);font-size:.7rem;color:#daeaf7;white-space:nowrap;text-shadow:0 1px 5px black}
+.system-return {color:var(--accent-cyan)}
+@media(min-width:901px){
+  .viewport {position:absolute;left:158px;right:332px;top:88px;bottom:88px;width:auto;height:auto;margin:0;place-self:stretch}
+  .planet-panel,.planet-nav {max-height:calc(100dvh - 206px);overflow:auto;scrollbar-width:thin}
+  .planet-nav {width:134px}
+  .planet-option {min-height:36px}
+  .viewport-status {top:8px}
+  .engine-state {bottom:2px}
+}
+@media(max-width:900px) {
+  .map-tools {top:150px;left:50%}
+  .orbit-label {font-size:.57rem}
+  .planet-nav {top:64px}
+  .viewport-status {top:116px}
+  .voice-command-status {top:220px}
+  .sheet-toggle {position:sticky;top:0;background:#09121f;z-index:1}
+}
+@media(max-height:590px) and (max-width:900px) {
+  .map-tools {top:113px;left:22%;gap:2px}
+  .map-tools small,.viewport-status {display:none}
+  .scale-note {display:block;top:118px;right:12px;left:auto;bottom:auto}
+  .planet-nav {top:51px}
+  .planet-panel:not(.is-open) {right:auto;width:150px;bottom:74px}
+  .planet-panel.is-open {max-height:calc(100dvh - 85px);bottom:72px}
+}
+
+@media(min-width:901px) {
+  .viewport-status {font-size:.59rem}
+  .viewport {overflow:hidden}
+}
+@media(max-width:375px) {
+  .orbit-label {font-size:.49rem}
+}
+
+.education-panel:has(.inspection) {top:auto;height:auto;max-height:42dvh;overflow:auto}
+.education-panel:has(.inspection) > :is(.education-tabs,.narration-controls,.education-header) {display:none}
+.inspection {display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.inspection p {width:100%;margin:0;font-size:.85rem;line-height:1.5}
+.inspection .education-action {width:auto;min-height:40px;margin:0;padding:5px 9px;font-size:.74rem}

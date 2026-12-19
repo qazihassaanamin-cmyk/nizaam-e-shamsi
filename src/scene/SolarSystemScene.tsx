@@ -1,9 +1,10 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { OrbitControls, Stars } from "@react-three/drei";
+import { Html, OrbitControls, Stars } from "@react-three/drei";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-import type { PlanetId } from "../data/planets";
+import type { BodyId } from "../data/moon";
+import { Satellite } from "./Satellite";
 import { bodies } from "./bodyConfig";
 import { Planet, PlanetFallback } from "./Planet";
 import type { SwipeDirection } from "../handTracking/handGestures";
@@ -16,12 +17,17 @@ import {
 import { SceneAssetBoundary } from "./SceneAssetBoundary";
 
 interface SolarSystemSceneProps {
-  selectedId: PlanetId;
-  focusedId: PlanetId | null;
+  selectedId: BodyId;
+  frame:number;
+  paused:boolean;
+  guides:boolean;
+  labels:boolean;
+  far:boolean;
+  focusedId: BodyId | null;
   qualityPreference: QualityPreference;
   zoomRequest: { direction: "in" | "out"; request: number } | null;
   orbitRequest: { direction: SwipeDirection; request: number } | null;
-  onSelect: (id: PlanetId) => void;
+  onSelect: (id: BodyId) => void;
   onReady: () => void;
   onPerformanceSample: (sample: { fps: number; tier: QualityTier }) => void;
 }
@@ -79,7 +85,7 @@ function OrbitGuide({ radius }: { radius: number }) {
 }
 
 function SceneContents({
-  selectedId,
+  selectedId, frame, paused, guides, labels, far,
   focusedId,
   qualityPreference,
   zoomRequest,
@@ -96,7 +102,6 @@ function SceneContents({
   const lastOrbitRequest = useRef(0);
   const performanceAccumulator = useRef({ elapsed: 0, frames: 0 });
   const isMobile = size.width < 600;
-  const compactMobile = isMobile && size.height <= 800;
   const prefersReducedMotion = usePrefersReducedMotion();
   const [qualityTier, setQualityTier] = useState<QualityTier>(
     qualityPreference === "auto" ? "low" : qualityPreference,
@@ -110,17 +115,19 @@ function SceneContents({
       ),
     [isMobile, quality],
   );
-  const targetX = isMobile ? 7 : 10.1;
+  const targetX = 6.9;
+  const aspect = size.width / Math.max(size.height,1);
+  const overviewDistance = Math.max(7, 8.65 / (aspect * Math.tan(Math.PI / 9)));
   const focusedBody = focusedId
     ? bodies.find((body) => body.id === focusedId)
     : undefined;
-  const minDistance = focusedBody
+  const minDistance = focusedId === "moon" ? .34 : focusedBody
     ? Math.max(
         focusedBody.radius * (focusedBody.id === "saturn" ? 5.7 : 2.3),
         0.45,
       )
     : 1.4;
-  const maxDistance = isMobile ? 78 : 38;
+  const maxDistance = Math.max(45,overviewDistance * 1.2);
 
   useEffect(() => {
     setQualityTier(qualityPreference === "auto" ? "low" : qualityPreference);
@@ -140,44 +147,32 @@ function SceneContents({
   }, [isMobile, quality, setDpr]);
 
   useEffect(() => {
-    camera.position.set(targetX, isMobile ? 15.5 : 8.5, isMobile ? 48 : 23);
-    camera.lookAt(targetX, 0, 0);
-    camera.updateProjectionMatrix();
-  }, [camera, isMobile, targetX]);
-
-  useEffect(() => {
     onReady();
   }, [onReady]);
 
   useEffect(() => {
+    if (focusedId === "moon") {
+      const target = new THREE.Vector3(far ? 4.52 : 4.31, 0, 0);
+      const z = (far ? .66 : 1.25) / Math.min(aspect,1);
+      cameraGoal.current = {target, position:target.clone().add(new THREE.Vector3(0,.04,z))};
+      return;
+    }
     const body = bodies.find((item) => item.id === focusedId);
     if (!body) {
       cameraGoal.current = {
-        position: new THREE.Vector3(targetX, isMobile ? 15.5 : 8.5, isMobile ? 48 : 23),
+        position: new THREE.Vector3(targetX, overviewDistance * .36, overviewDistance * .933),
         target: new THREE.Vector3(targetX, 0, 0),
       };
       return;
     }
 
-    const zoomFactor = isMobile
-      ? body.id === "saturn"
-        ? compactMobile ? 20.5 : 18.7
-        : compactMobile ? 9.5 : 8.25
-      : 6.4;
-    const target = new THREE.Vector3(
-      body.distance + (isMobile ? 0 : body.radius * 0.8),
-      isMobile
-        ? body.id === "saturn"
-        ? -body.radius * (compactMobile ? 2.8 : 2.25)
-          : -body.radius * 1.1 - (compactMobile ? 0.1 : 0)
-        : 0,
-      0,
-    );
+    const zoomFactor = (body.id === "saturn" ? 8.4 : 5.25) / Math.min(1, aspect);
+    const target = new THREE.Vector3(body.distance, 0, 0);
     cameraGoal.current = {
       position: target.clone().add(new THREE.Vector3(0, body.radius * 2, body.radius * zoomFactor)),
       target,
     };
-  }, [camera, compactMobile, focusedId, isMobile, targetX]);
+  }, [aspect, far, focusedId, frame, overviewDistance, targetX]);
 
   useEffect(() => {
     if (
@@ -189,8 +184,9 @@ function SceneContents({
     }
     lastOrbitRequest.current = orbitRequest.request;
 
-    const target = controls.current.target.clone();
-    const offset = camera.position.clone().sub(target);
+    const goal = cameraGoal.current;
+    const target = goal?.target.clone() ?? controls.current.target.clone();
+    const offset = (goal?.position.clone() ?? camera.position.clone()).sub(target);
     const angle = orbitRequest.direction === "right" ? 0.32 : -0.32;
     offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), angle);
     cameraGoal.current = {
@@ -276,14 +272,16 @@ function SceneContents({
 
   return (
     <>
-      <fog attach="fog" args={["#050811", 23, 54]} />
-      <ambientLight intensity={0.22} />
-      <pointLight position={[0, 0, 0]} intensity={70} distance={45} decay={1.7} color="#fff0d6" />
+      {/* Mobile uses a more distant camera to frame every planet. Keep the
+          overview bodies in front of the fog instead of fading them to black. */}
+      <fog attach="fog" args={["#050811", overviewDistance + 8, overviewDistance + 55]} />
+      <ambientLight intensity={0.42} />
+      <pointLight position={[0, 0, 0]} intensity={11} distance={52} decay={0.61} color="#fff0d6" />
       <Stars
-        radius={70}
+        radius={55}
         depth={35}
         count={quality.stars[isMobile ? "mobile" : "desktop"]}
-        factor={isMobile ? 0.9 : 1.2}
+        factor={isMobile ? 2.3 : 2.9}
         saturation={0}
         fade
         speed={
@@ -295,13 +293,22 @@ function SceneContents({
         }
       />
 
-      {!focusedId && bodies.slice(1).map((body) => (
+      <group visible={!focusedId || focusedId === "moon" || focusedId === "earth"}>
+      <Satellite focused={focusedId === "moon"} paused={paused || prefersReducedMotion}
+        far={far} guides={!focusedId && guides} tier={qualityTier} select={() => onSelect("moon")} />
+      </group>
+      {labels && !focusedId && bodies.map((body,i) => (
+        <Html key={body.id} center position={[body.distance,0,0]} zIndexRange={[3,2]} style={{pointerEvents:"none"}}>
+          <span className="orbit-label" style={{top:i%2 ? -52 : 36}}>{body.id === "earth" ? "Earth + Moon" : body.name}</span>
+        </Html>
+      ))}
+      {!focusedId && guides && bodies.slice(1).map((body) => (
         <OrbitGuide key={`orbit-${body.id}`} radius={body.distance} />
       ))}
 
       {bodies.map((body) => (
+        <group key={body.id} visible={!focusedId || body.id === focusedId || (focusedId === "moon" && body.id === "earth" && !far)}>
         <SceneAssetBoundary
-          key={body.id}
           bodyName={body.name}
           fallback={
             <PlanetFallback
@@ -329,10 +336,11 @@ function SceneContents({
               qualityTier={qualityTier}
               sphereGeometry={sphereGeometry}
               onSelect={onSelect}
-              reducedMotion={prefersReducedMotion}
+              reducedMotion={prefersReducedMotion || paused}
             />
           </Suspense>
         </SceneAssetBoundary>
+        </group>
       ))}
 
       <OrbitControls
@@ -341,6 +349,7 @@ function SceneContents({
         target={[targetX, 0, 0]}
         enablePan={false}
         enableDamping
+        onStart={() => { cameraGoal.current = null; }}
         dampingFactor={0.08}
         minDistance={minDistance}
         maxDistance={maxDistance}
@@ -366,7 +375,7 @@ export function SolarSystemScene(props: SolarSystemSceneProps) {
   return (
     <Canvas
       className="solar-canvas"
-      camera={{ position: [6.9, 10.5, 30], fov: 40, near: 0.1, far: 120 }}
+      camera={{ position: [6.9, 10.5, 30], fov: 40, near: 0.1, far: 240 }}
       dpr={[0.75, 1.5]}
       frameloop={pageVisible ? "always" : "never"}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}

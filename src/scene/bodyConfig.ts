@@ -88,7 +88,7 @@ export const bodies: BodyConfig[] = [
     radius: 0.43,
     distance: 9.35,
     rotationSpeed: 0.2,
-    axialTilt: 0.11,
+    axialTilt: 0.45,
     roughness: 0.9,
     atmosphereColor: "#ddc99d",
     atmosphereStrength: 0.09,

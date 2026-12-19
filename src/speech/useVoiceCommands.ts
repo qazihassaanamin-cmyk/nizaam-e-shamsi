@@ -72,7 +72,7 @@ export function useVoiceCommands(
       recognition.onerror = null;
       recognition.onend = null;
       try {
-        recognition.stop();
+        recognition.abort();
       } catch {
         // The browser may already have ended the one-shot recognition session.
       }
@@ -99,6 +99,9 @@ export function useVoiceCommands(
     recognition.maxAlternatives = 1;
 
     recognition.onresult = (event) => {
+      if (recognitionRef.current !== recognition) return;
+      // One recognition session handles at most one final command.
+      recognition.onresult = null;
       const transcript = event.results[0]?.[0]?.transcript?.trim() ?? "";
       if (!transcript) {
         setMessage('I did not catch that. Tap Voice and try saying "show Mars".');
@@ -119,7 +122,8 @@ export function useVoiceCommands(
     };
 
     recognition.onerror = (event) => {
-      if (recognitionRef.current === recognition) recognitionRef.current = null;
+      if (recognitionRef.current !== recognition) return;
+      recognitionRef.current = null;
       setListening(false);
 
       if (event.error === "not-allowed" || event.error === "service-not-allowed") {
@@ -136,7 +140,8 @@ export function useVoiceCommands(
     };
 
     recognition.onend = () => {
-      if (recognitionRef.current === recognition) recognitionRef.current = null;
+      if (recognitionRef.current !== recognition) return;
+      recognitionRef.current = null;
       setListening(false);
     };
 
@@ -169,6 +174,20 @@ export function useVoiceCommands(
     },
     [],
   );
+
+  useEffect(() => {
+    const stopWhenHidden = () => {
+      if (document.visibilityState !== "visible" && recognitionRef.current) stop();
+    };
+    document.addEventListener("visibilitychange", stopWhenHidden);
+    return () => document.removeEventListener("visibilitychange", stopWhenHidden);
+  }, [stop]);
+
+  useEffect(() => {
+    if (listening || !message) return;
+    const timer = window.setTimeout(() => setMessage(""), 6000);
+    return () => window.clearTimeout(timer);
+  }, [listening, message]);
 
   return { supported, listening, message, start, stop };
 }

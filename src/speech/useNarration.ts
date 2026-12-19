@@ -35,8 +35,10 @@ function readGroqVoice(): GroqVoiceId {
 export interface NarrationController {
   status: NarrationStatus;
   voice: NarrationVoice;
+  muted: boolean;
   groqVoice: GroqVoiceId;
   setGroqVoice: (voice: GroqVoiceId) => void;
+  setMuted: (muted: boolean) => void;
   caption: string;
   transcript: string;
   notice: string;
@@ -126,6 +128,7 @@ function playAudio(
 export function useNarration(): NarrationController {
   const [status, setStatus] = useState<NarrationStatus>("idle");
   const [voice, setVoice] = useState<NarrationVoice>(null);
+  const [muted, setMutedState] = useState(false);
   const [groqVoice, setGroqVoiceState] = useState(readGroqVoice);
   const [caption, setCaption] = useState("");
   const [transcript, setTranscript] = useState("");
@@ -133,6 +136,8 @@ export function useNarration(): NarrationController {
   const [canPause, setCanPause] = useState(false);
   const runIdRef = useRef(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const currentUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const mutedRef = useRef(false);
   const cancelAudioRef = useRef<(() => void) | null>(null);
   const requestControllersRef = useRef(new Set<AbortController>());
 
@@ -145,6 +150,7 @@ export function useNarration(): NarrationController {
     audioRef.current = null;
 
     window.speechSynthesis?.cancel?.();
+    currentUtteranceRef.current = null;
     setStatus("idle");
     setVoice(null);
     setCaption("Narration stopped.");
@@ -157,6 +163,15 @@ export function useNarration(): NarrationController {
       window.localStorage.setItem(GROQ_VOICE_STORAGE_KEY, selectedVoice);
     } catch (error) {
       console.warn("Could not save the selected Groq narration voice.", error);
+    }
+  }, []);
+
+  const setMuted = useCallback((nextMuted: boolean) => {
+    mutedRef.current = nextMuted;
+    setMutedState(nextMuted);
+    if (audioRef.current) audioRef.current.muted = nextMuted;
+    if (currentUtteranceRef.current) {
+      currentUtteranceRef.current.volume = nextMuted ? 0 : 1;
     }
   }, []);
 
@@ -177,11 +192,17 @@ export function useNarration(): NarrationController {
         if (runIdRef.current !== runId) return;
         const utterance = new window.SpeechSynthesisUtterance(chunks[index]);
         utterance.lang = document.documentElement.lang || "en-US";
+        utterance.volume = mutedRef.current ? 0 : 1;
+        currentUtteranceRef.current = utterance;
         setCaption(chunks[index]);
 
         await new Promise<void>((resolve, reject) => {
-          utterance.onend = () => resolve();
+          utterance.onend = () => {
+            currentUtteranceRef.current = null;
+            resolve();
+          };
           utterance.onerror = (event) => {
+            currentUtteranceRef.current = null;
             if (event.error === "canceled" || event.error === "interrupted") {
               resolve();
             } else {
@@ -271,6 +292,7 @@ export function useNarration(): NarrationController {
             runId,
             (id) => runIdRef.current === id,
             (audio, cancel) => {
+              audio.muted = mutedRef.current;
               audioRef.current = audio;
               cancelAudioRef.current = cancel;
             },
@@ -329,7 +351,10 @@ export function useNarration(): NarrationController {
     if (status !== "paused") return;
 
     if (voice === "groq" && audioRef.current) {
+      const runId = runIdRef.current;
       void audioRef.current.play().catch(() => {
+        if (runIdRef.current !== runId) return;
+        stop();
         setNotice("Audio could not resume. Press Play to start the narration again.");
       });
     } else if (
@@ -339,7 +364,7 @@ export function useNarration(): NarrationController {
       window.speechSynthesis.resume();
     }
     setStatus("speaking");
-  }, [status, voice]);
+  }, [status, stop, voice]);
 
   const reset = useCallback(() => {
     stop();
@@ -363,8 +388,10 @@ export function useNarration(): NarrationController {
   return {
     status,
     voice,
+    muted,
     groqVoice,
     setGroqVoice,
+    setMuted,
     caption,
     transcript,
     notice,

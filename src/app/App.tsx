@@ -8,7 +8,9 @@ import {
   type ChangeEvent,
   type CSSProperties,
 } from "react";
-import { planets, type PlanetId, type PlanetSummary } from "../data/planets";
+import { moon, type BodyId } from "../data/moon";
+import { LunarProfile } from "../education/LunarProfile";
+import { planets } from "../data/planets";
 import {
   EducationPanel,
   type EducationTab,
@@ -31,6 +33,10 @@ import {
   type QualityTier,
 } from "../scene/quality";
 
+
+const Guide = lazy(() => import("../components/Guide"));
+const destinations = [...planets.slice(0,4), moon, ...planets.slice(4)];
+const MoonStory = lazy(() => import("../missions/MoonStory"));
 const SolarSystemScene = lazy(() =>
   import("../scene/SolarSystemScene").then((module) => ({
     default: module.SolarSystemScene,
@@ -43,7 +49,7 @@ const MissionHangar = lazy(() =>
   })),
 );
 
-const MOBILE_LAYOUT_QUERY = "(max-width: 600px)";
+const MOBILE_LAYOUT_QUERY = "(max-width: 900px)";
 
 function matchesMobileLayout() {
   return (
@@ -73,14 +79,17 @@ function Icon({ name }: { name: "home" | "help" | "zoom" | "zoomOut" | "sound" |
 }
 
 export default function App() {
-  const [selectedId, setSelectedId] = useState<PlanetId>("earth");
+  const [selectedId, setSelectedId] = useState<BodyId>("earth");
   const [helpOpen, setHelpOpen] = useState(false);
+  const helpDialogRef = useRef<HTMLElement>(null);
   const [isMobile, setIsMobile] = useState(matchesMobileLayout);
   const [sheetOpen, setSheetOpen] = useState(() => !matchesMobileLayout());
   const [sceneReady, setSceneReady] = useState(false);
-  const [focusedId, setFocusedId] = useState<PlanetId | null>(null);
+  const [focusedId, setFocusedId] = useState<BodyId | null>(null);
   const [educationOpen, setEducationOpen] = useState(false);
   const [educationTab, setEducationTab] = useState<EducationTab>("profile");
+  const [guide, setGuide] = useState(false);
+  const [story, setStory] = useState(false);
   const [hangarOpen, setHangarOpen] = useState(false);
   const [solarSceneMounted, setSolarSceneMounted] = useState(true);
   const [qualityPreference, setQualityPreference] = useState(readQualityPreference);
@@ -107,7 +116,12 @@ export default function App() {
   const zoomRequestSequence = useRef(0);
   const orbitRequestSequence = useRef(0);
   const sceneSwapFrame = useRef<number | null>(null);
-  const selected = planets.find((planet) => planet.id === selectedId) ?? planets[3];
+  const [labels,setLabels] = useState(false);
+  const [guides,setGuides] = useState(true);
+  const [paused,setPaused] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [far,setFar] = useState(false);
+  const [frame,setFrame] = useState(0);
+  const selected = destinations.find((planet) => planet.id === selectedId) ?? planets[3];
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(MOBILE_LAYOUT_QUERY);
@@ -138,10 +152,48 @@ export default function App() {
     });
   }, []);
 
-  const handleSelect = useCallback((id: PlanetId) => {
+  useEffect(() => {
+    if (!helpOpen) return;
+    const dialog = helpDialogRef.current;
+    if (!dialog) return;
+    const previousFocus = document.activeElement;
+    const focusableElements = () =>
+      Array.from(dialog.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), a[href], select:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])',
+      )).filter((element) => element.getClientRects().length > 0);
+    focusableElements()[0]?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setHelpOpen(false);
+      } else if (event.key === "Tab") {
+        const elements = focusableElements();
+        const first = elements[0];
+        const last = elements[elements.length - 1];
+        if (!first || !last) return;
+        const active = document.activeElement;
+        if (!dialog.contains(active) || (event.shiftKey && active === first) || (!event.shiftKey && active === last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+    };
+  }, [helpOpen]);
+
+  const handleSelect = useCallback((id: BodyId) => {
     if (id !== selectedId) resetNarration();
     setSelectedId(id);
     setFocusedId(id);
+    setFar(false);
+    setFrame(n => n+1);
+    if (isMobile) setSheetOpen(false);
     if (!isMobile) setSheetOpen(true);
   }, [isMobile, resetNarration, selectedId]);
   const handleSceneReady = useCallback(() => setSceneReady(true), []);
@@ -175,14 +227,18 @@ export default function App() {
   }, []);
   const openEducation = useCallback((tab: EducationTab) => {
     resetNarration();
+    if (selectedId === "moon") {
+      setSheetOpen(true);
+      return;
+    }
     setEducationTab(tab);
     setEducationOpen(true);
-  }, [resetNarration]);
+  }, [resetNarration, selectedId]);
   const handleOverview = useCallback(() => {
-    resetNarration();
-    setSelectedId("sun");
+    setFrame(n => n+1);
     setFocusedId(null);
-  }, [resetNarration]);
+    if (isMobile) setSheetOpen(false);
+  }, [isMobile]);
   const handleHangarOpen = useCallback(() => {
     resetNarration();
     setEducationOpen(false);
@@ -192,9 +248,10 @@ export default function App() {
   }, [resetNarration, scheduleSolarScene]);
   const handleHangarClose = useCallback(() => {
     resetNarration();
+    handleOverview();
     setHangarOpen(false);
     scheduleSolarScene(true);
-  }, [resetNarration, scheduleSolarScene]);
+  }, [handleOverview, resetNarration, scheduleSolarScene]);
   const handleVoiceCommand = useCallback((command: VoiceNavigationCommand) => {
     setEducationOpen(false);
     if (command.type === "overview") {
@@ -204,6 +261,16 @@ export default function App() {
     handleSelect(command.id);
   }, [handleOverview, handleSelect]);
   const voiceCommands = useVoiceCommands(handleVoiceCommand);
+  const { listening: voiceListening, stop: stopVoiceCommands } = voiceCommands;
+  const handleVoiceToggle = () => {
+    if (voiceCommands.listening) {
+      voiceCommands.stop();
+      return;
+    }
+    // Prevent the app's own narration being picked up as a microphone command.
+    if (voiceCommands.supported) resetNarration();
+    voiceCommands.start();
+  };
   const handleEducationTabChange = useCallback((tab: EducationTab) => {
     if (tab !== educationTab) resetNarration();
     setEducationTab(tab);
@@ -213,11 +280,12 @@ export default function App() {
     setEducationOpen(false);
   }, [resetNarration]);
   const handleNarrationPlay = useCallback(() => {
+    if (voiceListening) stopVoiceCommands();
     void playNarration(
-      getNarrationText(selectedId, educationOpen, educationTab),
+      selectedId === "moon" ? moon.narration : getNarrationText(selectedId, educationOpen, educationTab),
       narration.groqVoice,
     );
-  }, [educationOpen, educationTab, narration.groqVoice, playNarration, selectedId]);
+  }, [educationOpen, educationTab, narration.groqVoice, playNarration, selectedId, voiceListening, stopVoiceCommands]);
   const handleMissionNarrationPlay = useCallback(
     (text: string) => {
       void playNarration(text, narration.groqVoice);
@@ -234,8 +302,10 @@ export default function App() {
     }
   }, [handleNarrationPlay, narrationStatus, pauseNarration, resumeNarration]);
 
-  const selectPlanet = (planet: PlanetSummary) => {
-    handleSelect(planet.id);
+  const openStory = () => {
+    if (voiceListening) stopVoiceCommands();
+    resetNarration();
+    setStory(true);
   };
 
   return (
@@ -248,16 +318,33 @@ export default function App() {
         </div>
       </header>
 
+      <nav className="expeditions" aria-label="Experiences">
+        <button onClick={openStory}>Moon story</button>
+        <button aria-label="Ask the Universe" onClick={() => {
+          if (voiceListening) stopVoiceCommands();
+          resetNarration();
+          setGuide(true);
+        }}>Ask<span> the Universe</span></button>
+      </nav>
+      {guide && <Suspense fallback={null}><Guide close={() => setGuide(false)} /></Suspense>}
+      {story && <Suspense fallback={<p role="status">Opening Moon story...</p>}>
+        <MoonStory narration={narration} close={explore => {
+          if (explore) handleSelect("moon");
+          resetNarration();
+          setStory(false);
+        }} />
+      </Suspense>}
       <nav className="planet-nav" aria-label="Celestial bodies">
-        <span className="nav-index">01 / 09</span>
+        <span className="nav-index">{String(destinations.findIndex((planet) => planet.id === selectedId) + 1).padStart(2, "0")} / {String(destinations.length).padStart(2, "0")}</span>
         <div className="planet-list">
-          {planets.map((planet) => (
+          <button type="button" aria-label="Whole Solar System" onClick={handleOverview} className="planet-option system-return">Overview</button>
+          {destinations.map((planet) => (
             <button
               key={planet.id}
               className={`planet-option ${planet.id === selectedId ? "is-selected" : ""}`}
               type="button"
               aria-current={planet.id === selectedId ? "true" : undefined}
-              onClick={() => selectPlanet(planet)}
+              onClick={() => handleSelect(planet.id)}
             >
               <span className="planet-dot" style={{ "--planet-accent": planet.accent } as CSSProperties} />
               <span>{planet.name}</span>
@@ -271,11 +358,16 @@ export default function App() {
           <span>Solar System</span>
           <span>Illustrative view — not to scale</span>
         </div>
-        {solarSceneMounted && (
+        {solarSceneMounted && !story && (
           <Suspense fallback={<div className="scene-fallback" role="status">Preparing the planetarium…</div>}>
             <SolarSystemScene
               selectedId={selectedId}
               focusedId={focusedId}
+              frame={frame}
+              guides={guides}
+              labels={labels}
+              paused={paused}
+              far={far}
               qualityPreference={qualityPreference}
               zoomRequest={zoomRequest}
               orbitRequest={orbitRequest}
@@ -291,7 +383,18 @@ export default function App() {
         </p>
       </section>
 
-      <aside className={`planet-panel ${sheetOpen ? "is-open" : ""}`} aria-label={`${selected.name} details`}>
+      <div className="map-tools">
+        {focusedId === "moon" ? <>
+          <button aria-pressed={!far} onClick={() => { setFar(false); setFrame(n => n+1); }}>Near side</button>
+          <button aria-pressed={far} onClick={() => { setFar(true); setFrame(n => n+1); }}>Far side</button>
+        </> : !focusedId && <>
+          <button aria-pressed={guides} onClick={() => setGuides(!guides)}>Orbits</button>
+          <button aria-pressed={labels} onClick={() => setLabels(!labels)}>Labels</button>
+          <button aria-pressed={paused} onClick={() => setPaused(!paused)}>{paused ? "Resume" : "Pause"}</button>
+        </>}
+        {!focusedId && <small>Moon orbit and speed illustrative</small>}
+      </div>
+      <aside key={selectedId} className={`planet-panel ${sheetOpen ? "is-open" : ""}`} aria-label={`${selected.name} details`}>
         <button className="sheet-toggle" type="button" onClick={() => setSheetOpen((open) => !open)} aria-expanded={sheetOpen}>
           <span>{selected.name}</span>
           <span className="sheet-line" aria-hidden="true" />
@@ -300,6 +403,7 @@ export default function App() {
           <p className="panel-index">{selected.kind}</p>
           <h1>{selected.name}</h1>
           <p className="panel-description">{selected.description}</p>
+          {selectedId === "moon" ? <LunarProfile story={openStory} /> : <>
           <dl className="fact-grid">
             <div>
               <dt>View</dt>
@@ -318,6 +422,7 @@ export default function App() {
             Planet profile
             <span aria-hidden="true">Open</span>
           </button>
+          </>}
           <NarrationControls
             narration={narration}
             onPlay={handleNarrationPlay}
@@ -343,7 +448,7 @@ export default function App() {
         </div>
         <button
           type="button"
-          onClick={handleHangarOpen}
+          onClick={() => { if (voiceListening) stopVoiceCommands(); handleHangarOpen(); }}
           aria-label="Open Mission Hangar"
           title="Mission Hangar"
         >
@@ -352,7 +457,7 @@ export default function App() {
         </button>
         <button
           type="button"
-          onClick={voiceCommands.listening ? voiceCommands.stop : voiceCommands.start}
+          onClick={handleVoiceToggle}
           aria-pressed={voiceCommands.listening}
           aria-label={voiceCommands.listening ? "Stop voice command listening" : "Start voice commands"}
           title={voiceCommands.supported ? "Say: show Mars, go to Jupiter, or overview" : "Voice commands are not supported in this browser"}
@@ -411,7 +516,7 @@ export default function App() {
         hidden={!helpOpen}
         onMouseDown={() => setHelpOpen(false)}
       >
-          <section className="help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title" onMouseDown={(event) => event.stopPropagation()}>
+          <section ref={helpDialogRef} className="help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title" onMouseDown={(event) => event.stopPropagation()}>
             <button className="dialog-close" type="button" onClick={() => setHelpOpen(false)} aria-label="Close help">
               <Icon name="close" />
             </button>
@@ -488,7 +593,8 @@ export default function App() {
           </section>
       </div>
 
-      <EducationPanel
+      {selectedId !== "moon" && <EducationPanel
+        onOrbit={handleHandSwipe}
         open={educationOpen}
         selectedId={selectedId}
         tab={educationTab}
@@ -497,7 +603,7 @@ export default function App() {
         onTabChange={handleEducationTabChange}
         onClose={handleEducationClose}
         onSelect={handleSelect}
-      />
+      />}
       {hangarOpen && (
         <Suspense
           fallback={

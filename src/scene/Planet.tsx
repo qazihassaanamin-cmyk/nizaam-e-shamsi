@@ -193,7 +193,7 @@ function SaturnRings({
     return new THREE.MeshStandardMaterial({
       color: "#e1cfaa",
       emissive: "#6c5630",
-      emissiveIntensity: 0.3,
+      emissiveIntensity: 0.7,
       alphaMap: texture,
       transparent: true,
       opacity: 0.92,
@@ -207,7 +207,7 @@ function SaturnRings({
     <mesh
       geometry={geometry}
       material={material}
-      rotation={[0, 0, 0.12]}
+      rotation={[-Math.PI / 2 + .16, 0, 0]}
       scale={radius}
       raycast={() => null}
     />

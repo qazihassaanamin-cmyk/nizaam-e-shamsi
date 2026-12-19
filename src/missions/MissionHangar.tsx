@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Html, OrbitControls, Stars, useGLTF, useTexture } from "@react-three/drei";
+import { OrbitControls, Stars, useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import type { NarrationController } from "../speech/useNarration";
 import { NarrationControls } from "../speech/NarrationControls";
@@ -119,26 +119,13 @@ const filterCraft = (
 ) => filter === "all" || craft.filters.includes(filter);
 
 function ModelLoading() {
-  return (
-    <Html center>
-      <span className="hangar-scene-message" role="status">
-        Loading selected local model…
-      </span>
-    </Html>
-  );
+  return <mesh>
+    <icosahedronGeometry args={[.72,1]} />
+    <meshBasicMaterial wireframe color="#81bcc8" />
+  </mesh>;
 }
 
-function ModelUnavailable({ assetName }: { assetName: string }) {
-  return (
-    <Html center>
-      <span className="hangar-scene-message is-error" role="status">
-        {assetName} model unavailable
-      </span>
-    </Html>
-  );
-}
-
-function DownloadedCraft({
+export function DownloadedCraft({
   assetPath,
   name,
   journeyMode,
@@ -197,22 +184,37 @@ function ConceptExplorer({
 }) {
   const group = useRef<THREE.Group>(null);
 
+  const progressRef = useRef(.5);
   useFrame((state, delta) => {
     const vessel = group.current;
     if (!vessel) return;
-    if (!journeyMode) vessel.rotation.y += delta * 0.16;
-    if (journeyMode === "simulator" && !paused && step > 0 && step < 5) {
-      const progress = Math.min(step / 4, 1);
-      vessel.position.x = THREE.MathUtils.lerp(-2.2, 1.9, progress);
-      vessel.position.y = Math.sin(state.clock.elapsedTime * 1.7) * 0.035;
+    if (paused) return;
+    const flying = journeyMode === "simulator" && step < 5;
+    const smooth = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 1 - Math.exp(-delta * 1.6);
+    const progress = flying ? [0, .48, .76, .88, 0][step] : .5;
+    const t = THREE.MathUtils.lerp(progressRef.current, progress, smooth);
+    progressRef.current = t;
+    if (flying) {
+      route.getPoint(t, vessel.position);
+      vessel.rotation.y = step === 4 ? -1.3 : 1.3;
     } else {
       vessel.position.set(0, 0, 0);
+      if (smooth !== 1) vessel.rotation.y += delta * 0.16;
+    }
+    vessel.scale.setScalar(THREE.MathUtils.lerp(vessel.scale.x, flying ? .34 : .9, smooth));
+    if (journeyMode) {
+      const camera = state.camera;
+      const aspect = state.size.width / state.size.height;
+      const arrive = step === 3;
+      camera.position.lerp(new THREE.Vector3(arrive ? 2.7 : 0, 1.2,
+        arrive ? 5 : Math.max(7.5, 11.7 / aspect)), smooth);
+      camera.lookAt(camera.position.x, 0, 0);
     }
   });
 
   return (
     <group ref={group} scale={0.9}>
-      <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
+      <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
         <cylinderGeometry args={[0.22, 0.3, 1.75, 12]} />
         <meshStandardMaterial color="#c6d3db" metalness={0.72} roughness={0.32} />
       </mesh>
@@ -230,7 +232,7 @@ function ConceptExplorer({
         />
       </mesh>
       {[-1, 1].map((side) => (
-        <group key={side} position={[side * 1.12, 0, -0.12]}>
+        <group key={side} position={[side * .94, 0, -0.12]}>
           <mesh castShadow>
             <boxGeometry args={[1.45, 0.055, 0.62]} />
             <meshStandardMaterial color="#385b74" metalness={0.58} roughness={0.44} />
@@ -266,7 +268,7 @@ const destinationTexture: Partial<Record<string, string>> = {
   saturn: "/assets/textures/1k_saturn.jpg",
   uranus: "/assets/textures/1k_uranus.jpg",
   neptune: "/assets/textures/1k_neptune.jpg",
-  sun: "/assets/textures/1k_sun.jpg",
+  "solar-corona": "/assets/textures/1k_sun.jpg",
 };
 
 function TexturedDestination({
@@ -313,16 +315,17 @@ function ObservationMarker() {
   );
 }
 
-function RouteGuide({ visible }: { visible: boolean }) {
-  const geometry = useMemo(() => {
-      const curve = new THREE.CatmullRomCurve3([
+const route = new THREE.CatmullRomCurve3([
       new THREE.Vector3(-3.2, -0.2, 0),
       new THREE.Vector3(-1.6, 0.9, -0.2),
       new THREE.Vector3(0, -0.45, -0.4),
       new THREE.Vector3(1.7, 0.8, -0.2),
       new THREE.Vector3(3.2, 0, 0),
       ]);
-      const points = curve.getPoints(96);
+
+function RouteGuide({ visible }: { visible: boolean }) {
+  const geometry = useMemo(() => {
+      const points = route.getPoints(96);
       const segments: THREE.Vector3[] = [];
       for (let index = 0; index < points.length - 1; index += 1) {
         segments.push(points[index], points[index + 1]);
@@ -385,7 +388,11 @@ function HangarScene({
             ) : targetIsObservation ? (
               <ObservationMarker />
             ) : texturePath ? (
-              <TexturedDestination texturePath={texturePath} />
+              <MissionAssetBoundary key={texturePath} assetName={destination.name} onError={onModelError} fallback={<SchematicWorldMarker />}>
+                <Suspense fallback={<SchematicWorldMarker />}>
+                  <TexturedDestination texturePath={texturePath} />
+                </Suspense>
+              </MissionAssetBoundary>
             ) : (
               <SchematicWorldMarker />
             ))}
@@ -395,7 +402,7 @@ function HangarScene({
         key={craft.id}
         assetName={craft.shortName}
         onError={onModelError}
-        fallback={<ModelUnavailable assetName={craft.shortName} />}
+        fallback={null}
       >
         <Suspense fallback={<ModelLoading />}>
           {craft.assetPath ? (
@@ -421,19 +428,11 @@ function HangarScene({
         enableZoom={!journeyMode}
         enableRotate={!journeyMode}
         minDistance={4.5}
-        maxDistance={11}
+        maxDistance={24}
+        enabled={!journeyMode}
         target={[0, 0, 0]}
         rotateSpeed={0.55}
       />
-      {journeyMode === "mission" && step >= 0 && (
-        <Html position={[3.2, -1.5, 0]} center>
-          <span className="hangar-destination-label">
-            {craft.filters.includes("observatory")
-              ? `Observation · ${destination.name}`
-              : `Mission context · ${destination.name}`}
-          </span>
-        </Html>
-      )}
     </>
   );
 }
@@ -469,7 +468,7 @@ export function MissionHangar({
     compatibleDestinations[0] ??
     missionDestinations[0];
   const stages =
-    journeyMode === "simulator" ? simulatorStages : missionStages;
+    !selectedCraft.real ? simulatorStages : missionStages;
   const currentStage = journeyMode ? stages[Math.min(step, stages.length - 1)] : null;
   const filteredCraft = missionCraft.filter((craft) => filterCraft(craft, filter));
 
@@ -524,10 +523,12 @@ export function MissionHangar({
 
   const handleModelError = () => setModelError(true);
 
-  const narrationText = useMemo(() => {
-    if (!currentStage) return selectedCraft.narration;
-    return `${selectedCraft.narration} ${currentStage.caption} ${selectedDestination.caveat}`;
-  }, [currentStage, selectedCraft, selectedDestination]);
+  const stageCaption = journeyMode === "mission"
+    ? [selectedCraft.role, selectedCraft.context, selectedDestination.name + " - " + selectedDestination.caveat][step]
+    : currentStage?.caption;
+  const narrationText = stageCaption
+    ? [selectedCraft.name, stageCaption, journeyMode === "simulator" ? selectedDestination.caveat : ""].join(" ").trim()
+    : selectedCraft.narration;
 
   return (
     <section
@@ -559,7 +560,11 @@ export function MissionHangar({
             key={item.id}
             type="button"
             aria-pressed={filter === item.id}
-            onClick={() => setFilter(item.id)}
+            onClick={() => {
+              setFilter(item.id);
+              const first = missionCraft.find(craft => filterCraft(craft, item.id));
+              if (first && !filterCraft(selectedCraft, item.id)) setSelectedCraftId(first.id);
+            }}
           >
             {item.label}
           </button>
@@ -620,7 +625,7 @@ export function MissionHangar({
             {journeyMode && currentStage && (
               <div className="hangar-stage-caption" role="status" aria-live="polite">
                 <span>{currentStage.label}</span>
-                <p>{currentStage.caption}</p>
+                <p>{stageCaption}</p>
               </div>
             )}
             {modelError && (
@@ -630,8 +635,7 @@ export function MissionHangar({
             )}
           </div>
           <div className="hangar-timeline" aria-label="Mission journey progress">
-            {(journeyMode === "simulator" ? simulatorStages : missionStages)
-              .slice(0, journeyMode === "simulator" ? 6 : 3)
+            {(!selectedCraft.real ? simulatorStages : missionStages)
               .map((stage, index) => (
                 <span
                   key={stage.label}
@@ -768,7 +772,10 @@ export function MissionHangar({
                 <button
                   className="hangar-primary-action"
                   type="button"
-                  onClick={() => startJourney("simulator")}
+                  onClick={() => {
+                    startJourney("simulator");
+                    document.querySelector(".hangar-view")?.scrollIntoView({ block: "center" });
+                  }}
                 >
                   Launch simulator
                 </button>

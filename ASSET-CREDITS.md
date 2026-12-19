@@ -85,6 +85,18 @@ pages when checked. NASA names and insignia are not project branding.
 | `public/assets/spacecraft/osiris-rex.glb` | OSIRIS-REx | NASA/Christopher R. Meaney | [NASA model page](https://science.nasa.gov/3d-resources/origins-spectral-interpretation-resource-identification-and-security-regolith-explorer-osiris-rex/) | 1,281,308 bytes · GLB 2.0 | Original file; no conversion |
 | `public/assets/observatories/james-webb-space-telescope-b.glb` | James Webb Space Telescope (B) | NASA/Christopher R. Meaney | [NASA model page](https://science.nasa.gov/3d-resources/james-webb-space-telescope-b/) | 1,004,248 bytes · GLB 2.0 | Original file; no conversion |
 
+### Apollo 11 story media
+
+| Local path | Asset title | Creator / required attribution | Source page | File size / format | Modifications |
+|---|---|---|---|---|---|
+| `public/assets/moon-story/apollo11-as11-40-5903.jpg` | Buzz Aldrin near Eagle during Apollo 11 EVA (AS11-40-5903) | NASA / Johnson Space Center | [NASA image record](https://images.nasa.gov/details/as11-40-5903) | 262,221 bytes · JPEG, 1280 × 1249 | Original file; no crop or edits |
+
+Downloaded and visually inspected on 2026-12-19. The image is used only as an
+optional archival view in the surface-work chapter. It depicts Aldrin near Eagle,
+not Armstrong's first step. NASA's media usage guidance was checked; no separate
+third-party notice appeared on the NASA image record. The app does not imply NASA
+endorsement.
+
 The eight downloaded files have valid GLB 2.0 headers, parseable JSON scenes,
 non-empty mesh primitives and embedded resources with no external file
 dependencies. They have not yet passed visual review in a neutral viewer or this
@@ -108,3 +120,6 @@ The repository's Solar System Scope texture list already includes 2k_moon.jpg. T
 | NASA Moon colour map | NASA Goddard Space Flight Center; visualizer Ernie Wright (USRA); scientist Noah Petro (NASA/GSFC) | lroc_color_2k.jpg, 2048 × 1024 | https://science.nasa.gov/svs/cgi-moon-kit/ | Candidate — not downloaded |
 
 The CGI Moon Kit page describes the colour map as a visualisation product optimised for appearance, not scientific measurement. Its separate LOLA elevation data has different technical units/formats; do not apply it as a colour texture. Check the exact page and usage guidance when downloading.
+
+### Lunar texture levels (2026-12-19)
+Solar System Scope, CC BY 4.0, same source and terms as 2k_moon.jpg (1,053,869 bytes) above. Local System.Drawing JPEG reductions in public/assets/textures for simulator and mobile use: 1k_moon.jpg (196,147 bytes), 512_moon.jpg (47,707 bytes). Illustrative, no elevation data.
