@@ -526,9 +526,16 @@ button:focus-visible {
   background: rgba(3, 6, 12, 0.66);
 }
 
+.dialog-backdrop[hidden] {
+  display: none;
+}
+
 .help-dialog {
   position: relative;
   width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--line-subtle);
   border-radius: var(--radius-panel);
   padding: 28px;
@@ -589,6 +596,152 @@ button:focus-visible {
 
 .quality-status {
   color: var(--accent-cyan) !important;
+}
+
+.hand-tracking-video {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hand-controls-section {
+  border-top: 1px solid var(--line-subtle);
+  margin-top: 24px;
+  padding-top: 16px;
+}
+
+.hand-controls-section h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 0.96rem;
+}
+
+.hand-controls-section p {
+  margin: 8px 0 0;
+}
+
+.hand-controls-toggle,
+.hand-controls-settings button {
+  min-height: 44px;
+  border: 1px solid var(--line-subtle);
+  border-radius: 7px;
+  padding: 0 12px;
+  color: var(--text-primary);
+  background: rgba(15, 27, 43, 0.9);
+  font: inherit;
+  cursor: pointer;
+}
+
+.hand-controls-toggle {
+  margin-top: 14px;
+}
+
+.hand-controls-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.hand-controls-settings label {
+  display: grid;
+  flex: 1;
+  gap: 5px;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.hand-controls-settings select {
+  min-height: 40px;
+  border: 1px solid var(--line-subtle);
+  border-radius: 7px;
+  padding: 0 8px;
+  color: var(--text-primary);
+  background: var(--space-900);
+  font: inherit;
+}
+
+.hand-controls-status.is-error {
+  color: #ffb7a9;
+}
+
+.hand-controls-hint {
+  color: var(--accent-cyan) !important;
+}
+
+.hand-camera-inline-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(224, 95, 89, 0.3);
+  border-radius: 6px;
+  padding: 8px 10px;
+  color: var(--text-primary) !important;
+}
+
+.hand-camera-indicator.is-help-open {
+  display: none;
+}
+
+.hand-controls-credit,
+.hand-controls-credit a {
+  color: var(--text-muted) !important;
+  font-size: 0.72rem !important;
+}
+
+.hand-controls-credit a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.hand-camera-indicator {
+  position: absolute;
+  z-index: 24;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(126, 220, 232, 0.38);
+  border-radius: 8px;
+  padding: 4px 6px 4px 10px;
+  color: var(--text-primary);
+  background: rgba(8, 15, 28, 0.96);
+  font-size: 0.76rem;
+}
+
+.hand-camera-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #e05f59;
+  box-shadow: 0 0 0 3px rgba(224, 95, 89, 0.16);
+}
+
+.hand-camera-indicator button {
+  min-width: 48px;
+  min-height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.07);
+  font: inherit;
+  cursor: pointer;
+}
+
+.hand-controls-toggle:focus-visible,
+.hand-controls-settings button:focus-visible,
+.hand-controls-settings select:focus-visible,
+.hand-camera-indicator button:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 3px;
 }
 
 .credit-line {
@@ -1365,6 +1518,11 @@ button:focus-visible {
     max-height: calc(100dvh - 32px);
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+
+  .hand-camera-indicator {
+    top: max(14px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
   }
 }
 

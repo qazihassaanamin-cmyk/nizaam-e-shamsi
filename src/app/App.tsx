@@ -2,6 +2,7 @@ import {
   lazy,
   Suspense,
   useCallback,
+  useEffect,
   useRef,
   useState,
   type ChangeEvent,
@@ -12,9 +13,15 @@ import {
   EducationPanel,
   type EducationTab,
 } from "../education/EducationPanel";
+import { HandTrackingControls } from "../handTracking/HandTrackingControls";
+import type { SwipeDirection } from "../handTracking/handGestures";
 import { NarrationControls } from "../speech/NarrationControls";
 import { getNarrationText } from "../speech/narrationText";
-import { useNarration } from "../speech/useNarration";
+import {
+  groqVoiceOptions,
+  parseGroqVoice,
+  useNarration,
+} from "../speech/useNarration";
 import { useVoiceCommands } from "../speech/useVoiceCommands";
 import type { VoiceNavigationCommand } from "../speech/voiceCommands";
 import {
@@ -29,6 +36,15 @@ const SolarSystemScene = lazy(() =>
     default: module.SolarSystemScene,
   })),
 );
+
+const MOBILE_LAYOUT_QUERY = "(max-width: 600px)";
+
+function matchesMobileLayout() {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia(MOBILE_LAYOUT_QUERY).matches
+  );
+}
 
 function Icon({ name }: { name: "home" | "help" | "zoom" | "zoomOut" | "sound" | "learn" | "close" | "mic" }) {
   const paths = {
@@ -52,7 +68,8 @@ function Icon({ name }: { name: "home" | "help" | "zoom" | "zoomOut" | "sound" |
 export default function App() {
   const [selectedId, setSelectedId] = useState<PlanetId>("earth");
   const [helpOpen, setHelpOpen] = useState(false);
-  const [sheetOpen, setSheetOpen] = useState(true);
+  const [isMobile, setIsMobile] = useState(matchesMobileLayout);
+  const [sheetOpen, setSheetOpen] = useState(() => !matchesMobileLayout());
   const [sceneReady, setSceneReady] = useState(false);
   const [focusedId, setFocusedId] = useState<PlanetId | null>(null);
   const [educationOpen, setEducationOpen] = useState(false);
@@ -74,15 +91,31 @@ export default function App() {
     direction: "in" | "out";
     request: number;
   } | null>(null);
+  const [orbitRequest, setOrbitRequest] = useState<{
+    direction: SwipeDirection;
+    request: number;
+  } | null>(null);
   const zoomRequestSequence = useRef(0);
+  const orbitRequestSequence = useRef(0);
   const selected = planets.find((planet) => planet.id === selectedId) ?? planets[3];
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(MOBILE_LAYOUT_QUERY);
+    const updateLayout = () => {
+      setIsMobile(mediaQuery.matches);
+      if (mediaQuery.matches) setSheetOpen(false);
+    };
+    updateLayout();
+    mediaQuery.addEventListener("change", updateLayout);
+    return () => mediaQuery.removeEventListener("change", updateLayout);
+  }, []);
 
   const handleSelect = useCallback((id: PlanetId) => {
     if (id !== selectedId) resetNarration();
     setSelectedId(id);
     setFocusedId(id);
-    setSheetOpen(true);
-  }, [resetNarration, selectedId]);
+    if (!isMobile) setSheetOpen(true);
+  }, [isMobile, resetNarration, selectedId]);
   const handleSceneReady = useCallback(() => setSceneReady(true), []);
   const handlePerformanceSample = useCallback(
     (sample: { fps: number; tier: QualityTier }) => {
@@ -105,6 +138,12 @@ export default function App() {
   );
   const handleZoom = useCallback((direction: "in" | "out") => {
     setZoomRequest({ direction, request: ++zoomRequestSequence.current });
+  }, []);
+  const handleHandSwipe = useCallback((direction: SwipeDirection) => {
+    setOrbitRequest({
+      direction,
+      request: ++orbitRequestSequence.current,
+    });
   }, []);
   const openEducation = useCallback((tab: EducationTab) => {
     resetNarration();
@@ -134,8 +173,11 @@ export default function App() {
     setEducationOpen(false);
   }, [resetNarration]);
   const handleNarrationPlay = useCallback(() => {
-    void playNarration(getNarrationText(selectedId, educationOpen, educationTab));
-  }, [educationOpen, educationTab, playNarration, selectedId]);
+    void playNarration(
+      getNarrationText(selectedId, educationOpen, educationTab),
+      narration.groqVoice,
+    );
+  }, [educationOpen, educationTab, narration.groqVoice, playNarration, selectedId]);
   const handleNarrationToggle = useCallback(() => {
     if (narrationStatus === "speaking") {
       pauseNarration();
@@ -189,6 +231,7 @@ export default function App() {
             focusedId={focusedId}
             qualityPreference={qualityPreference}
             zoomRequest={zoomRequest}
+            orbitRequest={orbitRequest}
             onSelect={handleSelect}
             onReady={handleSceneReady}
             onPerformanceSample={handlePerformanceSample}
@@ -305,8 +348,12 @@ export default function App() {
 
       <p className="scale-note">Illustrative view — not to scale</p>
 
-      {helpOpen && (
-        <div className="dialog-backdrop" role="presentation" onMouseDown={() => setHelpOpen(false)}>
+      <div
+        className="dialog-backdrop"
+        role="presentation"
+        hidden={!helpOpen}
+        onMouseDown={() => setHelpOpen(false)}
+      >
           <section className="help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title" onMouseDown={(event) => event.stopPropagation()}>
             <button className="dialog-close" type="button" onClick={() => setHelpOpen(false)} aria-label="Close help">
               <Icon name="close" />
@@ -320,6 +367,11 @@ export default function App() {
               <li>Planet sizes and distances are compressed for readability.</li>
               <li>Texture maps are visualisation assets, not scientific measurements.</li>
             </ul>
+            <HandTrackingControls
+              helpOpen={helpOpen}
+              onZoom={handleZoom}
+              onSwipe={handleHandSwipe}
+            />
             <label className="quality-control" htmlFor="quality-level">
               <span>Rendering quality</span>
               <select
@@ -335,19 +387,40 @@ export default function App() {
               </select>
             </label>
             <p id="quality-details" className="quality-details">
-              Automatic begins in Balanced and adjusts after active-view frame
+              Automatic begins in Low and adjusts after active-view frame
               samples. High detail uses 2K maps only for the focused body.
             </p>
             <p id="quality-status" className="quality-status" aria-live="polite">
-              {`Active: ${qualityPreference === "auto" ? performanceSample?.tier ?? "Balanced" : qualityPreference}${qualityPreference === "auto" ? " (automatic)" : ""} · ${
+              {`Active: ${qualityPreference === "auto" ? performanceSample?.tier ?? "Low" : qualityPreference}${qualityPreference === "auto" ? " (automatic)" : ""} · ${
                 performanceSample
                   ? `recent canvas sample ${performanceSample.fps} fps`
                   : "waiting for an active-view sample"
               }.`}
             </p>
             <p className="quality-details">
-              Automatic steps down below 28 fps and enables High only above
-              55 fps on capable desktop profiles.
+              Automatic promotes from Low at 42 fps, steps down below 28 fps,
+              and enables High above 55 fps on capable desktop profiles.
+            </p>
+            <label className="quality-control" htmlFor="groq-voice">
+              <span>Groq narration voice</span>
+              <select
+                id="groq-voice"
+                value={narration.groqVoice}
+                onChange={(event) => {
+                  const selectedVoice = parseGroqVoice(event.currentTarget.value);
+                  if (selectedVoice) narration.setGroqVoice(selectedVoice);
+                }}
+              >
+                {groqVoiceOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="quality-details">
+              The selected voice is used when Groq is configured; browser speech
+              remains the fallback.
             </p>
             <p>When configured, Groq receives narration text; otherwise your browser voice is used.</p>
             <p>Voice navigation is separate from narration. Press Voice, allow microphone access, and say “show Mars”, “go to Jupiter” or “overview”. One command is recognised per activation; press Stop to cancel listening.</p>
@@ -356,8 +429,7 @@ export default function App() {
               Planetary textures: Solar System Scope, CC BY 4.0.
             </p>
           </section>
-        </div>
-      )}
+      </div>
 
       <EducationPanel
         open={educationOpen}

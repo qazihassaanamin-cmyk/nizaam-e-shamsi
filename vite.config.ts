@@ -71,7 +71,13 @@ function narrationApi(environment: Record<string, string>): Plugin {
         const audio = await requestGroqSpeech(text, {
           apiKey: environment.GROQ_API_KEY,
           model: environment.GROQ_TTS_MODEL || "canopylabs/orpheus-v1-english",
-          voice: environment.GROQ_TTS_VOICE || "troy",
+          voice:
+            body &&
+            typeof body === "object" &&
+            "voice" in body &&
+            typeof body.voice === "string"
+              ? body.voice
+              : environment.GROQ_TTS_VOICE || "troy",
         });
 
         response.statusCode = 200;

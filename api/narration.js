@@ -53,7 +53,9 @@ export default async function handler(request, response) {
     const audio = await requestGroqSpeech(text, {
       apiKey: process.env.GROQ_API_KEY,
       model: process.env.GROQ_TTS_MODEL || "canopylabs/orpheus-v1-english",
-      voice: process.env.GROQ_TTS_VOICE || "troy",
+      voice: body && typeof body === "object" && typeof body.voice === "string"
+        ? body.voice
+        : process.env.GROQ_TTS_VOICE || "troy",
     });
 
     response.status(200);

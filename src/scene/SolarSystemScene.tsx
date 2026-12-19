@@ -6,6 +6,7 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import type { PlanetId } from "../data/planets";
 import { bodies } from "./bodyConfig";
 import { Planet, PlanetFallback } from "./Planet";
+import type { SwipeDirection } from "../handTracking/handGestures";
 import {
   getAutomaticQuality,
   qualityProfiles,
@@ -19,6 +20,7 @@ interface SolarSystemSceneProps {
   focusedId: PlanetId | null;
   qualityPreference: QualityPreference;
   zoomRequest: { direction: "in" | "out"; request: number } | null;
+  orbitRequest: { direction: SwipeDirection; request: number } | null;
   onSelect: (id: PlanetId) => void;
   onReady: () => void;
   onPerformanceSample: (sample: { fps: number; tier: QualityTier }) => void;
@@ -81,6 +83,7 @@ function SceneContents({
   focusedId,
   qualityPreference,
   zoomRequest,
+  orbitRequest,
   onSelect,
   onReady,
   onPerformanceSample,
@@ -90,12 +93,13 @@ function SceneContents({
   const controls = useRef<OrbitControlsImpl>(null);
   const cameraGoal = useRef<{ position: THREE.Vector3; target: THREE.Vector3 } | null>(null);
   const lastZoomRequest = useRef(0);
+  const lastOrbitRequest = useRef(0);
   const performanceAccumulator = useRef({ elapsed: 0, frames: 0 });
   const isMobile = size.width < 600;
   const compactMobile = isMobile && size.height <= 800;
   const prefersReducedMotion = usePrefersReducedMotion();
   const [qualityTier, setQualityTier] = useState<QualityTier>(
-    qualityPreference === "auto" ? "balanced" : qualityPreference,
+    qualityPreference === "auto" ? "low" : qualityPreference,
   );
   const quality = qualityProfiles[qualityTier];
   const sphereGeometry = useMemo(
@@ -119,7 +123,7 @@ function SceneContents({
   const maxDistance = isMobile ? 78 : 38;
 
   useEffect(() => {
-    setQualityTier(qualityPreference === "auto" ? "balanced" : qualityPreference);
+    setQualityTier(qualityPreference === "auto" ? "low" : qualityPreference);
   }, [qualityPreference]);
 
   useEffect(() => {
@@ -174,6 +178,26 @@ function SceneContents({
       target,
     };
   }, [camera, compactMobile, focusedId, isMobile, targetX]);
+
+  useEffect(() => {
+    if (
+      !orbitRequest ||
+      orbitRequest.request === lastOrbitRequest.current ||
+      !controls.current
+    ) {
+      return;
+    }
+    lastOrbitRequest.current = orbitRequest.request;
+
+    const target = controls.current.target.clone();
+    const offset = camera.position.clone().sub(target);
+    const angle = orbitRequest.direction === "right" ? 0.32 : -0.32;
+    offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), angle);
+    cameraGoal.current = {
+      position: target.clone().add(offset),
+      target,
+    };
+  }, [camera, orbitRequest]);
 
   useEffect(() => {
     if (

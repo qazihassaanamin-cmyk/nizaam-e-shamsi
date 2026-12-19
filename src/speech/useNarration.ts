@@ -3,14 +3,45 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export type NarrationStatus = "idle" | "loading" | "speaking" | "paused";
 export type NarrationVoice = "groq" | "browser" | null;
 
+export const groqVoiceOptions = [
+  { id: "autumn", name: "Autumn" },
+  { id: "diana", name: "Diana" },
+  { id: "hannah", name: "Hannah" },
+  { id: "austin", name: "Austin" },
+  { id: "daniel", name: "Daniel" },
+  { id: "troy", name: "Troy" },
+] as const;
+
+export type GroqVoiceId = (typeof groqVoiceOptions)[number]["id"];
+
+const GROQ_VOICE_STORAGE_KEY = "nizaam-groq-voice";
+
+export function parseGroqVoice(value: string): GroqVoiceId | null {
+  return groqVoiceOptions.find((voice) => voice.id === value)?.id ?? null;
+}
+
+function readGroqVoice(): GroqVoiceId {
+  if (typeof window === "undefined") return "troy";
+  try {
+    return parseGroqVoice(
+      window.localStorage.getItem(GROQ_VOICE_STORAGE_KEY) ?? "",
+    ) ?? "troy";
+  } catch (error) {
+    console.warn("Could not read the saved Groq narration voice.", error);
+    return "troy";
+  }
+}
+
 export interface NarrationController {
   status: NarrationStatus;
   voice: NarrationVoice;
+  groqVoice: GroqVoiceId;
+  setGroqVoice: (voice: GroqVoiceId) => void;
   caption: string;
   transcript: string;
   notice: string;
   canPause: boolean;
-  play: (text: string) => Promise<void>;
+  play: (text: string, voice?: GroqVoiceId) => Promise<void>;
   pause: () => void;
   resume: () => void;
   stop: () => void;
@@ -95,6 +126,7 @@ function playAudio(
 export function useNarration(): NarrationController {
   const [status, setStatus] = useState<NarrationStatus>("idle");
   const [voice, setVoice] = useState<NarrationVoice>(null);
+  const [groqVoice, setGroqVoiceState] = useState(readGroqVoice);
   const [caption, setCaption] = useState("");
   const [transcript, setTranscript] = useState("");
   const [notice, setNotice] = useState("");
@@ -102,12 +134,12 @@ export function useNarration(): NarrationController {
   const runIdRef = useRef(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const cancelAudioRef = useRef<(() => void) | null>(null);
-  const requestRef = useRef<AbortController | null>(null);
+  const requestControllersRef = useRef(new Set<AbortController>());
 
   const stop = useCallback(() => {
     runIdRef.current += 1;
-    requestRef.current?.abort();
-    requestRef.current = null;
+    requestControllersRef.current.forEach((controller) => controller.abort());
+    requestControllersRef.current.clear();
     cancelAudioRef.current?.();
     cancelAudioRef.current = null;
     audioRef.current = null;
@@ -117,6 +149,15 @@ export function useNarration(): NarrationController {
     setVoice(null);
     setCaption("Narration stopped.");
     setCanPause(false);
+  }, []);
+
+  const setGroqVoice = useCallback((selectedVoice: GroqVoiceId) => {
+    setGroqVoiceState(selectedVoice);
+    try {
+      window.localStorage.setItem(GROQ_VOICE_STORAGE_KEY, selectedVoice);
+    } catch (error) {
+      console.warn("Could not save the selected Groq narration voice.", error);
+    }
   }, []);
 
   const speakWithBrowser = useCallback(
@@ -159,8 +200,30 @@ export function useNarration(): NarrationController {
     [],
   );
 
+  const requestGroqAudio = useCallback(
+    (chunk: string, selectedVoice: GroqVoiceId) => {
+      const controller = new AbortController();
+      requestControllersRef.current.add(controller);
+      return fetch("/api/narration", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: chunk, voice: selectedVoice }),
+        signal: controller.signal,
+      })
+        .then(async (response) => {
+          const contentType = response.headers.get("content-type") ?? "";
+          if (!response.ok || !contentType.startsWith("audio/")) {
+            throw new Error("Groq narration is unavailable.");
+          }
+          return response.blob();
+        })
+        .finally(() => requestControllersRef.current.delete(controller));
+    },
+    [],
+  );
+
   const play = useCallback(
-    async (text: string) => {
+    async (text: string, selectedVoice = groqVoice) => {
       stop();
       const runId = runIdRef.current;
       const chunks = splitText(text);
@@ -175,54 +238,48 @@ export function useNarration(): NarrationController {
       setStatus("loading");
 
       let nextChunk = 0;
+      const captureAudio = (promise: Promise<Blob>) =>
+        promise.then(
+          (blob) => ({ blob }) as const,
+          (error: unknown) => ({ error }) as const,
+        );
+      let pendingAudio = captureAudio(
+        requestGroqAudio(chunks[nextChunk], selectedVoice),
+      );
       try {
-        const statusController = new AbortController();
-        requestRef.current = statusController;
-        const statusResponse = await fetch("/api/narration", {
-          signal: statusController.signal,
-        });
-        if (requestRef.current === statusController) requestRef.current = null;
-        if (runIdRef.current !== runId) return;
-        const providerStatus = (await statusResponse.json()) as {
-          available?: boolean;
-        };
-        if (!statusResponse.ok || !providerStatus.available) {
-          throw new Error("Groq narration is unavailable.");
-        }
-
-        for (; nextChunk < chunks.length; nextChunk += 1) {
+        while (nextChunk < chunks.length) {
           if (runIdRef.current !== runId) return;
 
-          const controller = new AbortController();
-          requestRef.current = controller;
           setStatus("loading");
           setCanPause(false);
-          const response = await fetch("/api/narration", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: chunks[nextChunk] }),
-            signal: controller.signal,
-          });
-          if (requestRef.current === controller) requestRef.current = null;
+          const result = await pendingAudio;
+          if ("error" in result) throw result.error;
           if (runIdRef.current !== runId) return;
-          const contentType = response.headers.get("content-type") ?? "";
-          if (!response.ok || !contentType.startsWith("audio/")) {
-            throw new Error("Groq narration is unavailable.");
-          }
 
-          const audioBlob = await response.blob();
-          if (runIdRef.current !== runId) return;
+          const currentChunk = nextChunk;
+          const nextIndex = currentChunk + 1;
           setVoice("groq");
           setStatus("speaking");
           setCanPause(true);
-          setCaption(chunks[nextChunk]);
-          await playAudio(audioBlob, runId, (id) => runIdRef.current === id, (audio, cancel) => {
-            audioRef.current = audio;
-            cancelAudioRef.current = cancel;
-          });
+          setCaption(chunks[currentChunk]);
+          const nextAudio =
+            nextIndex < chunks.length
+              ? captureAudio(requestGroqAudio(chunks[nextIndex], selectedVoice))
+              : null;
+          await playAudio(
+            result.blob,
+            runId,
+            (id) => runIdRef.current === id,
+            (audio, cancel) => {
+              audioRef.current = audio;
+              cancelAudioRef.current = cancel;
+            },
+          );
           if (runIdRef.current !== runId) return;
           audioRef.current = null;
           cancelAudioRef.current = null;
+          nextChunk = nextIndex;
+          if (nextAudio) pendingAudio = nextAudio;
         }
 
         if (runIdRef.current === runId) {
@@ -231,7 +288,8 @@ export function useNarration(): NarrationController {
         }
       } catch {
         if (runIdRef.current !== runId) return;
-        requestRef.current = null;
+        requestControllersRef.current.forEach((controller) => controller.abort());
+        requestControllersRef.current.clear();
         cancelAudioRef.current = null;
         audioRef.current = null;
         setNotice("Groq voice is unavailable; continuing with your browser's voice.");
@@ -250,7 +308,7 @@ export function useNarration(): NarrationController {
         }
       }
     },
-    [speakWithBrowser, stop],
+    [groqVoice, requestGroqAudio, speakWithBrowser, stop],
   );
 
   const pause = useCallback(() => {
@@ -292,9 +350,11 @@ export function useNarration(): NarrationController {
   }, [stop]);
 
   useEffect(() => {
+    const requestControllers = requestControllersRef.current;
     return () => {
       runIdRef.current += 1;
-      requestRef.current?.abort();
+      requestControllers.forEach((controller) => controller.abort());
+      requestControllers.clear();
       cancelAudioRef.current?.();
       window.speechSynthesis?.cancel?.();
     };
@@ -303,6 +363,8 @@ export function useNarration(): NarrationController {
   return {
     status,
     voice,
+    groqVoice,
+    setGroqVoice,
     caption,
     transcript,
     notice,

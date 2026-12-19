@@ -216,9 +216,10 @@ Define named quality tiers rather than loading the largest maps everywhere:
 - **High:** up to 2K maps for the focused planet on capable desktop devices.
 - **Balanced:** 1K maps for typical laptops and phones.
 - **Low:** 512px or simplified materials on constrained devices.
-The app's Automatic preference starts at Balanced, samples frame rate only while the
-tab is visible, steps down below 28 FPS, and enables High above 55 FPS only on a
-capable desktop profile. Manual preferences override that adaptation. High keeps
+The app's Automatic preference starts at Low to limit first-load texture and GPU
+work, samples frame rate only while the tab is visible, promotes to Balanced at
+42 FPS, steps down below 28 FPS, and enables High above 55 FPS only on a capable
+desktop profile. Manual preferences override that adaptation. High keeps
 unfocused bodies at 1K and loads a focused body's 2K maps on demand. Do not preload
 all high-resolution maps before the user selects a planet.
 

@@ -2,6 +2,14 @@ const GROQ_SPEECH_ENDPOINT = "https://api.groq.com/openai/v1/audio/speech";
 const MAX_INPUT_CHARACTERS = 200;
 const DELIVERY_DIRECTION = "[warm] ";
 const MAX_REQUESTS_PER_MINUTE = 30;
+const GROQ_ENGLISH_VOICES = new Set([
+  "autumn",
+  "diana",
+  "hannah",
+  "austin",
+  "daniel",
+  "troy",
+]);
 const requestWindows = new Map();
 
 export class GroqTtsError extends Error {
@@ -67,6 +75,9 @@ export async function requestGroqSpeech(text, { apiKey, model, voice }) {
   }
   if (typeof text !== "string" || !text.trim()) {
     throw new GroqTtsError(400, "Narration text is required.");
+  }
+  if (!GROQ_ENGLISH_VOICES.has(voice)) {
+    throw new GroqTtsError(400, "The selected Groq narration voice is not supported.");
   }
   const input = `${DELIVERY_DIRECTION}${text.trim()}`;
   if (Array.from(input).length > MAX_INPUT_CHARACTERS) {
