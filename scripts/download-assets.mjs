@@ -4,7 +4,7 @@
  * Requires Node.js 18+ (built-in fetch). Run: npm run assets:download
  * Use --force to replace existing files and --dry-run to preview downloads.
  */
-import { mkdir, readFile, writeFile, stat } from "node:fs/promises";
+import { mkdir, readFile, writeFile, stat, unlink } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -45,8 +45,15 @@ async function download(file) {
   try {
     const existing = await stat(destination);
     if (existing.size > 0 && !force) {
-      console.log("SKIP (already exists):", file);
-      return { file, status: "skipped", bytes: existing.size };
+      const existingBytes = await readFile(destination);
+      const extension = path.extname(file).slice(1).toLowerCase();
+      const validator = signatures[extension];
+      if (validator && validator(existingBytes)) {
+        console.log("SKIP (verified existing file):", file);
+        return { file, status: "skipped", bytes: existing.size };
+      }
+      console.warn("Existing file is invalid; downloading again:", file);
+      await unlink(destination);
     }
   } catch {}
   if (dryRun) {
