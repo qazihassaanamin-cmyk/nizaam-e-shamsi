@@ -89,6 +89,22 @@ usage limits before making a paid key available on a public deployment.
 Official references: [Groq Text to Speech](https://console.groq.com/docs/text-to-speech)
 and [Orpheus TTS limits and pricing](https://console.groq.com/docs/text-to-speech/orpheus).
 
+### Optional voice navigation
+
+Press **Voice**, allow microphone access, and say a short command such as
+“show Mars”, “show me Jupiter”, “go to Saturn” or “show the whole Solar System”.
+Voice navigation supports the Sun and all eight planet names. It selects the same
+planet and camera-focus state as the visual selector. One phrase is recognised per
+activation; press **Stop** to cancel while listening, then press **Voice** again
+for another command.
+
+This is separate from narration and does not use Groq. It uses the browser's
+optional SpeechRecognition implementation, which is not supported in every browser
+and may rely on browser-managed speech services. The current command language is
+English. Microphone access is requested only after the visitor presses Voice.
+When recognition is unsupported, denied or unavailable, the planet selector and
+all mouse/touch controls remain usable.
+
 ### Download the planet texture set
 
 The repo includes a Node.js 18+ downloader and manifest. After Phase 2 has created the app, run:
