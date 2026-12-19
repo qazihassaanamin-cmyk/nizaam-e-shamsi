@@ -52,3 +52,35 @@ Add every future asset below after its exact source and licence have been checke
 ## Branding note
 
 NIZAAM-E-SHAMSI is an independent educational project. NASA, Solar System Scope and other data/asset providers do not endorse it.
+
+
+## NASA 3D model shortlist — reviewed candidates, not yet downloaded
+
+The following exact NASA Science pages expose downloadable models and list displayed
+sources/credits. These are acquisition candidates only. Do not describe them as
+included in the app or repository until the binary is downloaded, inspected and
+committed. Re-check each page and usage notes at acquisition time.
+
+| Asset | Displayed source/credit | Offered model | NASA source page | State |
+|---|---|---|---|---|
+| Apollo Lunar Module | NASA/Michael D. Carbajal | Apollo Lunar Module.glb | https://science.nasa.gov/3d-resources/apollo-lunar-module/ | Candidate — not downloaded |
+| Saturn V | NASA/Michael D. Carbajal | Saturn V.glb | https://science.nasa.gov/3d-resources/saturn-v/ | Candidate — not downloaded |
+| Space Shuttle (D) | NASA/Johnson Space Center | Space Shuttle (D).glb | https://science.nasa.gov/3d-resources/space-shuttle-d/ | Candidate — not downloaded |
+| International Space Station (B) | NASA/Michael D. Carbajal | International Space Station (ISS) (B).glb | https://science.nasa.gov/3d-resources/international-space-station-iss-b/ | Candidate — not downloaded |
+| Mars 2020 Perseverance Rover | NASA/Jet Propulsion Laboratory | Mars 2020 Perseverance Rover.glb | https://science.nasa.gov/3d-resources/mars-2020-perseverance-rover/ | Candidate — not downloaded |
+| Ingenuity Mars Helicopter | NASA/Brian E. Kumanchik | Ingenuity Mars Helicopter.glb | https://science.nasa.gov/3d-resources/ingenuity-mars-helicopter/ | Candidate — not downloaded |
+| OSIRIS-REx | NASA/Christopher R. Meaney | OSIRIS-REx.glb | https://science.nasa.gov/3d-resources/origins-spectral-interpretation-resource-identification-and-security-regolith-explorer-osiris-rex/ | Candidate — not downloaded |
+| James Webb Space Telescope (B) | NASA/Christopher R. Meaney | James Webb Space Telescope (B).glb | https://science.nasa.gov/3d-resources/james-webb-space-telescope-b/ | Candidate — not downloaded |
+| Voyager | NASA Visualization Technology Applications and Development (VTAD) | glTF 3D model package | https://science.nasa.gov/resource/voyager-3d-model/ | Candidate — check dependencies |
+| Bennu | NASA Visualization Technology Applications and Development (VTAD) | glTF 3D model package | https://science.nasa.gov/resource/bennu-3d-model/ | Candidate — check dependencies |
+| Hubble Space Telescope (B) | Verify exact displayed source/creator on page | Hubble Space Telescope (B).glb | https://science.nasa.gov/3d-resources/hubble-space-telescope-b/ | Candidate — not downloaded |
+
+NASA 3D Resources states its listed assets are free to download and use subject to
+NASA Images and Media Usage Guidelines. This shortlist does not replace reviewing
+the exact page at acquisition time. NASA-hosted pages may contain third-party
+material with separate rights. NASA insignia, logotype and identifiers are protected
+and are not project branding.
+
+After acquisition, add the exact local path, file size, conversion/optimisation
+changes, date checked and required attribution to the Additional assets table above.
+Keep candidate and acquired states distinct.
