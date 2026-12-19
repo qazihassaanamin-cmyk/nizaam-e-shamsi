@@ -33,6 +33,7 @@ npm run assets:download
 6. [Research References](RESEARCH-REFERENCES.md) — technical and astronomy sources.
 7. [Mission Asset Manifest](MISSION-ASSET-MANIFEST.json) — NASA model candidates and acquisition status.
 8. [AI Assistant Architecture](AI-ASSISTANT-ARCHITECTURE.md) — free AI Q&A design, source grounding, privacy and API setup.
+9. [Local Development and GitHub Sync Guide](LOCAL-DEVELOPMENT-AND-SYNC.md) — safe VS Code, GitHub, rebase and Vercel workflow.
 
 ## Visual direction
 
@@ -79,7 +80,7 @@ The real image files should appear in `public/assets/textures/`. Inspect them, t
 
 ## Current repository status
 
-This repository currently contains the documentation foundation, detailed prompt sequence, visual guide, asset manifest, asset credits and automated texture downloader. The app implementation has not yet begun. The texture downloader still needs to be run in the local development environment to add the actual binary image files to GitHub.
+Implementation is underway. The repository includes the documentation foundation and initial 3D scene source modules; do not treat the presence of source files as proof that every feature is finished. Run the local app, inspect the browser preview, and verify lint, typecheck and build before calling a phase complete. The texture downloader still needs to be run locally if the actual binary texture files are not already present.
 
 Start with [AI-CODING-PROMPTS.md](AI-CODING-PROMPTS.md), Phase 1.
 
@@ -111,3 +112,21 @@ request/token limit is reached. Never put API keys in frontend code or GitHub.
 
 See [AI Assistant Architecture](AI-ASSISTANT-ARCHITECTURE.md) and Phase 16 in
 [AI Coding Prompts](AI-CODING-PROMPTS.md).
+
+
+## Moon explorer and Whole Solar System preview
+
+The Moon is a first-class selectable body in the main explorer, not only a subject in the Apollo history story. Visitors can focus the Moon, inspect its facts and surface, and return to the complete overview.
+
+The **Whole Solar System** control must frame the Sun, all eight planets and Earth's Moon in one responsive view. Interplanetary spacing and the Earth–Moon orbit are compressed for legibility, so the overview must display a clear not-to-scale notice. See Phase 17 in AI-CODING-PROMPTS.md and the corresponding sections in MASTER-HANDBOOK.md and VISUAL-QUALITY-GUIDE.md.
+
+## Keep VS Code synchronized with GitHub
+
+Before working locally after direct GitHub edits, follow [LOCAL-DEVELOPMENT-AND-SYNC.md](LOCAL-DEVELOPMENT-AND-SYNC.md). In a clean working tree, the usual update is:
+
+~~~powershell
+git status
+git pull --ff-only origin main
+~~~
+
+After local changes are tested, commit and push them. Never force-push to fix a rejected push. The sync guide explains what to do if GitHub has newer commits or a rebase conflict.
