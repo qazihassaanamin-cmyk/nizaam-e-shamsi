@@ -92,6 +92,16 @@ export async function requestGroqSpeech(text, { apiKey, model, voice }) {
     });
 
     if (!response.ok) {
+      // Keep upstream diagnostics in server logs only; never expose provider details to visitors.
+      const providerError = (await response.text()).slice(0, 1_000);
+      console.error("[groq-tts] Groq API returned an error:", {
+        status: response.status,
+        statusText: response.statusText,
+        body: providerError,
+        model,
+        voice,
+      });
+
       throw new GroqTtsError(
         response.status === 429 ? 429 : 502,
         response.status === 429
