@@ -43,6 +43,18 @@ const MissionHangar = lazy(() =>
   })),
 );
 
+const MoonStoryMode = lazy(() =>
+  import("../missions/MoonStoryMode").then((module) => ({
+    default: module.MoonStoryMode,
+  })),
+);
+
+const AskTheUniverse = lazy(() =>
+  import("../assistant/AskTheUniverse").then((module) => ({
+    default: module.AskTheUniverse,
+  })),
+);
+
 const MOBILE_LAYOUT_QUERY = "(max-width: 600px)";
 
 function matchesMobileLayout() {
@@ -82,6 +94,9 @@ export default function App() {
   const [educationOpen, setEducationOpen] = useState(false);
   const [educationTab, setEducationTab] = useState<EducationTab>("profile");
   const [hangarOpen, setHangarOpen] = useState(false);
+  const [storyOpen, setStoryOpen] = useState(false);
+  const [askOpen, setAskOpen] = useState(false);
+  const [hangarEntryContext, setHangarEntryContext] = useState<"default" | "moon">("default");
   const [solarSceneMounted, setSolarSceneMounted] = useState(true);
   const [qualityPreference, setQualityPreference] = useState(readQualityPreference);
   const [performanceSample, setPerformanceSample] = useState<{
@@ -187,6 +202,9 @@ export default function App() {
     resetNarration();
     setEducationOpen(false);
     setHelpOpen(false);
+    setStoryOpen(false);
+    setAskOpen(false);
+    setHangarEntryContext("default");
     setHangarOpen(true);
     scheduleSolarScene(false);
   }, [resetNarration, scheduleSolarScene]);
@@ -195,6 +213,32 @@ export default function App() {
     setHangarOpen(false);
     scheduleSolarScene(true);
   }, [resetNarration, scheduleSolarScene]);
+  const handleStoryOpen = useCallback(() => {
+    resetNarration();
+    setEducationOpen(false);
+    setHelpOpen(false);
+    setHangarOpen(false);
+    setAskOpen(false);
+    setStoryOpen(true);
+    scheduleSolarScene(false);
+  }, [resetNarration, scheduleSolarScene]);
+  const handleStoryClose = useCallback(() => {
+    resetNarration();
+    setStoryOpen(false);
+    scheduleSolarScene(true);
+  }, [resetNarration, scheduleSolarScene]);
+  const handleStoryReturnToMoon = useCallback(() => {
+    resetNarration();
+    setStoryOpen(false);
+    setHangarEntryContext("moon");
+    setHangarOpen(true);
+  }, [resetNarration]);
+  const handleAskOpen = useCallback(() => {
+    setHelpOpen(false);
+    setEducationOpen(false);
+    setAskOpen(true);
+  }, []);
+  const handleAskClose = useCallback(() => setAskOpen(false), []);
   const handleVoiceCommand = useCallback((command: VoiceNavigationCommand) => {
     setEducationOpen(false);
     if (command.type === "overview") {
@@ -247,6 +291,21 @@ export default function App() {
           <p className="brand-tagline">Explore Beyond Your World.</p>
         </div>
       </header>
+
+      <nav className="experience-nav" aria-label="Space experiences">
+        <button type="button" onClick={handleAskOpen} aria-haspopup="dialog">
+          <span className="experience-nav-mark" aria-hidden="true">03</span>
+          <span>Ask the Universe</span>
+        </button>
+        <button type="button" onClick={handleStoryOpen} aria-haspopup="dialog">
+          <span className="experience-nav-mark" aria-hidden="true">01</span>
+          <span>Moon story</span>
+        </button>
+        <button type="button" onClick={handleHangarOpen} aria-haspopup="dialog">
+          <span className="experience-nav-mark" aria-hidden="true">02</span>
+          <span>Mission Hangar</span>
+        </button>
+      </nav>
 
       <nav className="planet-nav" aria-label="Celestial bodies">
         <span className="nav-index">01 / 09</span>
@@ -497,6 +556,7 @@ export default function App() {
         onTabChange={handleEducationTabChange}
         onClose={handleEducationClose}
         onSelect={handleSelect}
+        onAsk={handleAskOpen}
       />
       {hangarOpen && (
         <Suspense
@@ -510,7 +570,24 @@ export default function App() {
             narration={narration}
             onClose={handleHangarClose}
             onNarrationPlay={handleMissionNarrationPlay}
+            initialCraftId={hangarEntryContext === "moon" ? "apollo-lunar-module" : "nizaam-explorer"}
+            initialDestinationId={hangarEntryContext === "moon" ? "moon-sea-of-tranquility" : "asteroid-bennu"}
           />
+        </Suspense>
+      )}
+      {storyOpen && (
+        <Suspense fallback={<div className="hangar-screen-loading" role="status">Opening Moon story…</div>}>
+          <MoonStoryMode
+            narration={narration}
+            onClose={handleStoryClose}
+            onReturnToMoonExploration={handleStoryReturnToMoon}
+            onNarrationPlay={handleMissionNarrationPlay}
+          />
+        </Suspense>
+      )}
+      {askOpen && (
+        <Suspense fallback={<div className="ask-loading" role="status">Opening Ask the Universe…</div>}>
+          <AskTheUniverse onClose={handleAskClose} />
         </Suspense>
       )}
     </main>

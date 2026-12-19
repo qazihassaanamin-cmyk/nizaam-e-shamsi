@@ -19,6 +19,7 @@ Available checks:
 npm run lint
 npm run typecheck
 npm run build
+npm run test:ask
 npm run preview
 npm run assets:download
 ```
@@ -160,9 +161,20 @@ each model is visually inspected in a neutral viewer and in the app. In the
 current audit environment, the integrated browser reports WebGL unavailable, so
 do not treat the files' structural validation as visual sign-off.
 
-The first mission story is "Journey to the Moon: From the First Probes to Apollo 11":
-a sourced timeline covering early robotic lunar missions, the first soft landings,
-Apollo 8, Apollo 10, and the Apollo 11 launch, landing and return.
+Story Mode is implemented as **"Journey to the Moon: From the First Probes to Apollo 11"**.
+It includes ten chapters, a chronological event timeline, source-linked original
+narration and captions, chapter knowledge checks, selectable reconstruction and
+archival-record views, and responsive playback controls. The archival-record view
+links to agency sources; no archival image, video, audio or telemetry is embedded.
+New 3D scenes and compressed route diagrams are labelled as reconstructions or
+illustrations. Saturn V and general Apollo Lunar Module GLBs are reused with their
+existing credits. Columbia is an original, explicitly labelled approximation.
+
+NASA/NSSDC coordinates, mission roles and historic dates are stored with their
+source metadata in `src/missions/moonStoryData.ts`. NASA's Artemis programme page
+was checked on December 19, 2026; its status can change, so visitors are directed
+to NASA for updates. Story Mode is a separate overlay and does not replace the
+Solar System or Mission Hangar.
 
 Read Phases 14–15 in AI-CODING-PROMPTS.md. nizaam-e-shamsi is independent and
 is not endorsed by NASA.
@@ -212,11 +224,43 @@ is not endorsed by NASA.
 
 ## Ask the Universe — AI astronomy Q&A
 
-Phase 16 adds an optional astronomy question-answering guide powered by Groq.
-It uses the Groq Free Plan through a server-side function and grounds answers in
-curated, cited NASA/agency sources. Groq's free allowance is limited, so the app
-must keep working with local educational content when the key is missing or a
-request/token limit is reached. Never put API keys in frontend code or GitHub.
+Phase 16 adds an optional, non-modal astronomy chat available from the top
+navigation and Learning Studio. With no server key it uses clearly labelled
+local curated answers and does not send an AI request. When configured, the
+browser calls `/api/ask`; a shared server-only handler retrieves local, cited
+astronomy facts before calling Groq. The server constructs answer citations only
+from its trusted source registry. Chat history exists in page memory only.
+
+For local development, create `.env.local` from `.env.example`, add a valid
+server-side `GROQ_API_KEY`, and leave `GROQ_MODEL=openai/gpt-oss-120b` unless the
+owner has verified a different available model in the Groq organisation. Then
+run `npm run dev`; Vite proxies `/api/ask` to the local Node server at
+`127.0.0.1:3001`. Without the key, GET reports that Groq is unconfigured and
+the browser generates curated demo answers locally without posting questions
+to the API or calling Groq. The key must never use a `VITE_` prefix, enter browser storage,
+or be committed. Vercel deployments use the existing `api/` function convention;
+set the same variables only in Vercel Project Settings → Environment Variables.
+
+`openai/gpt-oss-120b` is the documented default candidate, not an account-level
+availability guarantee. Project references report a Groq Free Plan table of
+10 RPM, 100 RPD, 8,000 TPM and 200,000 TPD, but Groq's live documentation and
+this organisation's limits could not be verified during implementation. Check
+the Groq Limits page and response headers before deployment; limits may change.
+This is demo capacity, not unlimited service. No paid plan is enabled. Provider
+retention details were not verified; confirm current policy and the organisation's
+Data Controls before public release. No Zero Data Retention claim is made.
+Questions are sent to Groq only when the server key is configured; do not enter
+personal or sensitive information. AI answers can be wrong—check linked sources
+for important facts. The in-memory IP limiter is per process and is not a
+distributed or per-user quota guarantee.
+
+Run the local retrieval and validation checks with `npm run test:ask`. NASA,
+NASA/JPL, ESA, IAU and NASA/NSSDC source pages used by the local knowledge base
+and the documented free-tier caveats are listed in
+[AI Assistant Architecture](AI-ASSISTANT-ARCHITECTURE.md) and
+[Research References](RESEARCH-REFERENCES.md). The model's availability to this
+specific Groq organisation must still be verified by the project owner before
+deployment; the account key is not available in this repository audit.
 
 See [AI Assistant Architecture](AI-ASSISTANT-ARCHITECTURE.md) and Phase 16 in
 [AI Coding Prompts](AI-CODING-PROMPTS.md).

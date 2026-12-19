@@ -41,6 +41,8 @@ export interface NarrationController {
   transcript: string;
   notice: string;
   canPause: boolean;
+  muted: boolean;
+  setMuted: (muted: boolean) => void;
   play: (text: string, voice?: GroqVoiceId) => Promise<void>;
   pause: () => void;
   resume: () => void;
@@ -131,8 +133,10 @@ export function useNarration(): NarrationController {
   const [transcript, setTranscript] = useState("");
   const [notice, setNotice] = useState("");
   const [canPause, setCanPause] = useState(false);
+  const [muted, setMutedState] = useState(false);
   const runIdRef = useRef(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const cancelAudioRef = useRef<(() => void) | null>(null);
   const requestControllersRef = useRef(new Set<AbortController>());
 
@@ -160,6 +164,12 @@ export function useNarration(): NarrationController {
     }
   }, []);
 
+  const setMuted = useCallback((nextMuted: boolean) => {
+    setMutedState(nextMuted);
+    if (audioRef.current) audioRef.current.volume = nextMuted ? 0 : 1;
+    if (utteranceRef.current) utteranceRef.current.volume = nextMuted ? 0 : 1;
+  }, []);
+
   const speakWithBrowser = useCallback(
     async (chunks: string[], startIndex: number, runId: number) => {
       if (
@@ -177,11 +187,17 @@ export function useNarration(): NarrationController {
         if (runIdRef.current !== runId) return;
         const utterance = new window.SpeechSynthesisUtterance(chunks[index]);
         utterance.lang = document.documentElement.lang || "en-US";
+        utterance.volume = muted ? 0 : 1;
+        utteranceRef.current = utterance;
         setCaption(chunks[index]);
 
         await new Promise<void>((resolve, reject) => {
-          utterance.onend = () => resolve();
+          utterance.onend = () => {
+            if (utteranceRef.current === utterance) utteranceRef.current = null;
+            resolve();
+          };
           utterance.onerror = (event) => {
+            if (utteranceRef.current === utterance) utteranceRef.current = null;
             if (event.error === "canceled" || event.error === "interrupted") {
               resolve();
             } else {
@@ -197,7 +213,7 @@ export function useNarration(): NarrationController {
         setCanPause(false);
       }
     },
-    [],
+    [muted],
   );
 
   const requestGroqAudio = useCallback(
@@ -271,6 +287,7 @@ export function useNarration(): NarrationController {
             runId,
             (id) => runIdRef.current === id,
             (audio, cancel) => {
+              audio.volume = muted ? 0 : 1;
               audioRef.current = audio;
               cancelAudioRef.current = cancel;
             },
@@ -308,7 +325,7 @@ export function useNarration(): NarrationController {
         }
       }
     },
-    [groqVoice, requestGroqAudio, speakWithBrowser, stop],
+    [groqVoice, muted, requestGroqAudio, speakWithBrowser, stop],
   );
 
   const pause = useCallback(() => {
@@ -369,6 +386,8 @@ export function useNarration(): NarrationController {
     transcript,
     notice,
     canPause,
+    muted,
+    setMuted,
     play,
     pause,
     resume,

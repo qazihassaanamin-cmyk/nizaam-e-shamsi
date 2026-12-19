@@ -156,8 +156,21 @@ project branding or imply NASA sponsorship.
 Check exact event times, time zones and coordinates against mission records if shown
 in the app. These are the high-level story dates; do not invent telemetry or dialogue.
 
+Story Mode source metadata is stored with each event and knowledge check in
+`src/missions/moonStoryData.ts`. The implementation also cites NASA's Apollo 8 and
+Apollo 10 mission pages, the Apollo Lunar Surface and Flight Journals, NASA's
+Apollo 12/14/15/16/17 mission records, and NASA's current Artemis programme page.
+That Artemis page was checked on 19 December 2026 and reported Artemis II's
+completed crewed lunar flyby in April 2026. This is a dated status note, not a
+future schedule guarantee; consult NASA's current page for updates.
 
-## AI question-answering and live astronomy data (checked 19 December 2026)
+Story Mode does not download or embed archival imagery, video or audio. Its
+archival-record view links to agency records only. Newly created 3D compositions
+and route diagrams are labelled as reconstructions or illustrations, never as
+archival media or mission telemetry.
+
+
+## AI question-answering and curated astronomy sources (reviewed 4 June 2026)
 
 ### Groq model API
 - Groq quickstart: https://console.groq.com/docs/quickstart
@@ -168,20 +181,52 @@ in the app. These are the high-level story dates; do not invent telemetry or dia
 - Billing FAQs: https://console.groq.com/docs/billing-faqs
 - API endpoint: https://api.groq.com/openai/v1/chat/completions
 
-Use GroqCloud Free Plan for the conversational model. The current KAROBAR IQ
-architecture uses `openai/gpt-oss-120b`; keep the value configurable through
-`GROQ_MODEL` and verify the exact model ID is available to this organisation.
-Groq's official Free Plan table currently lists this model at 10 requests/minute,
-100 requests/day, 8,000 tokens/minute and 200,000 tokens/day. These are
-organisation-level limits, the published table is a high-level summary, and the
-exact organisation Limits page and response headers take precedence. Re-check
-before implementation and deployment because models and limits can change.
+The implementation defaults to `openai/gpt-oss-120b` through `GROQ_MODEL`, but
+the model's availability to this Groq organisation has not been verified. Earlier
+project research reported a Free Plan table of 10 RPM, 100 RPD, 8,000 TPM and
+200,000 TPD. Live Groq documentation, account limits and response headers were
+not verified in this implementation; check them before deployment. Do not treat
+the reported figures as a guaranteed quota or enable paid usage without owner
+approval. Current Groq data-retention and ZDR settings also remain unverified;
+check the provider policy and organisation Data Controls before public release.
 
-Groq says inference customer data is not retained by default. Inputs and outputs
-may be temporarily logged for reliability or abuse monitoring for up to 30 days.
-Organisations can enable Zero Data Retention in Data Controls; verify the actual
-setting before making privacy claims. Usage metadata is always collected and
-does not contain customer inputs or outputs.
+### Ask the Universe curated source registry
+
+The server-side local registry is `shared/astronomy-knowledge.mjs`. Each fact is
+linked to a curated agency source and carries a checked date, with caveats for
+approximate measurements and time-sensitive mission status. Current source
+coverage includes:
+
+- NASA Solar System facts for the Sun, eight planets, Moon, asteroids, comets,
+  dwarf planets, and planetary measurement definitions:
+  https://science.nasa.gov/solar-system/ ;
+  https://science.nasa.gov/solar-system/asteroids/ ;
+  https://science.nasa.gov/solar-system/comets/ ;
+  https://science.nasa.gov/dwarf-planets/ ;
+  https://nssdc.gsfc.nasa.gov/planetary/factsheet/
+- NASA/NSSDC and NASA History sources for lunar exploration, Apollo, Surveyor,
+  Ranger and Soviet Luna missions:
+  https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo11info.html ;
+  https://nssdc.gsfc.nasa.gov/planetary/lunar/lunarussr.html ;
+  https://www.nasa.gov/history/alsj-and-afj/
+- NASA/JPL and ESA mission/body pages for Europa, Titan, Enceladus, Mars's moons,
+  Cassini, Voyager, Rosetta, Webb, Hubble, Dragonfly and Europa Clipper:
+  https://science.nasa.gov/jupiter/moons/europa/ ;
+  https://science.nasa.gov/saturn/moons/titan/ ;
+  https://science.nasa.gov/mission/cassini/science/enceladus/ ;
+  https://www.esa.int/Science_Exploration/Space_Science/Rosetta
+- NASA universe pages for stars, galaxies, exoplanets, black holes and cosmic
+  history:
+  https://science.nasa.gov/universe/stars/ ;
+  https://science.nasa.gov/universe/galaxies/ ;
+  https://science.nasa.gov/exoplanets/ ;
+  https://science.nasa.gov/universe/black-holes/ ;
+  https://science.nasa.gov/universe/the-big-bang/
+
+Retrieval results and input validation can be smoke-tested with `npm run test:ask`.
+This checks retrieval coverage and safe handling for a set of 31
+prompts; it does not assess generated-answer correctness, provider availability,
+or the validity of every citation. The provider was not called during this audit.
 
 ### NASA APIs
 - NASA Open APIs portal: https://api.nasa.gov/

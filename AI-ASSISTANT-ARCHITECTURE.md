@@ -6,9 +6,9 @@
 science, spacecraft, mission history, telescopes and space exploration. Visitors
 ask ordinary questions and receive a clear answer with links to the sources used.
 
-This feature is a later phase. The core 3D explorer, educational profiles, narration
-and mission stories must remain usable without AI, an API key, a login or network
-access to an AI provider.
+This feature is implemented as an optional non-modal panel. The core 3D explorer,
+educational profiles, narration and mission stories remain usable without AI, an
+API key, a login or network access to an AI provider.
 
 ## Important: AI model API versus science data API
 
@@ -44,14 +44,12 @@ Official references:
 - Data retention: https://console.groq.com/docs/your-data
 - Billing FAQs: https://console.groq.com/docs/billing-faqs
 
-As checked on 19 December 2026, Groq's official Free Plan table lists these
-limits for `openai/gpt-oss-120b`: 10 requests per minute (RPM), 100 requests
-per day (RPD), 8,000 tokens per minute (TPM) and 200,000 tokens per day (TPD).
-Limits apply at organisation level, and the table is a high-level summary.
-The exact organisation Limits page and live response headers take precedence.
-Limits and model availability may change. This is a limited prototype/demo
-allowance, not unlimited public capacity. Do not upgrade to a paid Developer
-plan or incur charges without explicit owner approval.
+The repository's earlier research notes report a public Free Plan table of
+10 RPM, 100 RPD, 8,000 TPM and 200,000 TPD for this candidate. This implementation
+could not verify current official documentation or this organisation's account
+limits. Check the live Groq model catalogue, organisation Limits page and
+response headers before deployment. Availability and quotas can change. Do not
+upgrade to a paid plan or incur charges without explicit owner approval.
 
 ## Request architecture
 
@@ -70,24 +68,16 @@ Recommended path:
 The model does not get to invent the source list. The server only renders URLs
 that exist in the trusted content records.
 
-## Suggested project structure
-
-Adapt this to the actual repository rather than creating unnecessary duplicate
-layers:
+## Implemented project structure
 
 ```text
-api/
-  ask.ts                    # server-side function; never shipped as client code
-src/
-  features/ask/
-    AskTheUniverse.tsx      # panel, question input, answer and sources
-    askApi.ts                # browser call to our own /api/ask endpoint
-    askTypes.ts              # request / response types
-  data/
-    astronomyKnowledge.ts   # curated facts or imports from existing data
-  services/
-    ai/
-      groq-handler.mjs       # shared server-only Groq request/validation logic
+api/ask.js                         # Vercel function wrapper
+server/groq-ask.mjs                # shared server-only handler
+shared/astronomy-knowledge.mjs     # curated facts and lexical retrieval
+scripts/ask-server.mjs             # local Node API
+scripts/dev.mjs                    # local API + Vite process runner
+src/assistant/AskTheUniverse.tsx   # optional non-modal chat panel
+src/assistant/askApi.ts            # same-origin client and curated fallback
 .env.example
 ```
 
@@ -115,11 +105,11 @@ Environment Variables for deployed functions. Never commit `.env` or
 `.env.local`. Check the final production bundle and browser network requests
 to confirm that the key is not exposed.
 
-Follow the KAROBAR IQ development/deployment pattern: a shared handler module,
-a thin Vercel function at `api/ask.js` (or the runtime-appropriate equivalent),
-and a local Node server at `127.0.0.1:3001` with Vite proxying `/api` to it.
-Inspect the actual package and Vercel setup before choosing file extensions.
-Document the local start command and test the same endpoint locally and on Vercel.
+This repository uses a shared handler in `server/groq-ask.mjs`, a thin Vercel
+function in `api/ask.js`, and a local Node server at `127.0.0.1:3001`. The
+`npm run dev` runner starts the local server and Vite; Vite proxies `/api/ask`.
+`npm run dev:ask-api` starts only the API server. Vercel deployment has not yet
+been exercised in this implementation.
 
 ## Curated knowledge and source records
 
@@ -141,9 +131,11 @@ reviewed scientific references. Record source URLs and check their actual conten
 A search-engine snippet is not a source. When the answer is time-sensitive, fetch
 a current official source rather than reusing a stale local fact.
 
-The knowledge base should cover the existing planet profiles, Moon history,
-Apollo 11, spacecraft, missions, asteroids/comets, telescopes and glossary.
-Keep facts and narrative content modular.
+The local records in `shared/astronomy-knowledge.mjs` cover those topics and
+additional bodies, missions and astronomy concepts. They complement rather than
+automatically synchronize with the existing education and mission modules.
+`npm run test:ask` checks retrieval/input coverage; it does not prove generated
+answer accuracy. Keep facts and narrative content modular.
 
 ## Response format
 
@@ -225,12 +217,12 @@ For the prototype:
 - check current provider and selected model data-retention/training terms before
   making the feature public.
 
-Groq says inference customer data is not retained by default. Inputs/outputs may
-be temporarily logged for system reliability or abuse monitoring for up to 30 days.
-Organisations can enable Zero Data Retention (ZDR) in Data Controls; verify the
-setting for this organisation rather than assuming it is enabled. Usage metadata
-is retained but does not contain customer inputs or outputs. Re-check the current
-Groq policy before public release.
+The current Groq retention, training and ZDR terms could not be verified during
+this implementation. Review the provider's current policy and the organisation's
+Data Controls before public release; do not claim ZDR. The UI explains that
+questions and recent context may be sent to Groq when configured. The app does
+not persist chat history in local storage or a database, and the handler avoids
+logging conversation content.
 
 ## NASA API notes
 
@@ -245,21 +237,20 @@ for archival on 1 December 2026 and that the Mars Rover API has been archived.
 Do not follow old tutorials using those legacy routes. Use the current APOD docs
 and currently supported NASA services only.
 
-## Security and testing checklist
+## Implementation and remaining verification
 
-- [ ] API key exists only in server environment variables.
-- [ ] No secret appears in built browser assets, source maps, git history or logs.
-- [ ] Request body and conversation history have strict size limits.
-- [ ] The server rejects malformed input and handles provider errors safely.
-- [ ] 429 and quota exhaustion show a helpful local-content fallback.
-- [ ] No-key mode works without making a fake API request.
-- [ ] Retrieved sources are the only source URLs displayed.
-- [ ] Test prompt injection in user text and retrieved content.
-- [ ] Test at least 30 questions and manually review the answers and citations.
-- [ ] Test offline, invalid key, timeout, 404, 429 and provider outage.
-- [ ] Test local development and deployed Vercel function.
-- [ ] Verify privacy notice and selected provider/model terms.
-- [ ] Core Solar System, mission, narration and mobile behaviour still work.
+- Server key is read from `GROQ_API_KEY`; `.env` and `.env.*` are ignored except
+  `.env.example`. The client bundle search found no key identifier or Groq
+  endpoint reference; no actual secret was available to scan.
+- The handler validates bounded question/history input, retrieves local records,
+  and emits citations only from its trusted registry.
+- No-key mode uses curated local answers; it does not call Groq.
+- A retrieval/input harness is available as `npm run test:ask`. It is not a
+  substitute for manually evaluating 30 generated answers and their citations.
+- Lint, typecheck, production build, retrieval/input checks, and mocked provider
+  success/auth/quota/malformed/timeout checks have passed. Still required before
+  release: browser/mobile/regression checks, owner-confirmed model and quota,
+  actual local endpoint POST verification, and a deployed Vercel endpoint test.
 
 ## Official references
 

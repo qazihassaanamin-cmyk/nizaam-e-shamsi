@@ -1534,6 +1534,538 @@ button:focus-visible {
   }
 }
 
+.experience-nav button:first-child {
+  border-color: rgba(126, 220, 232, 0.26);
+}
+
+.education-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.education-ask-button {
+  min-height: 38px;
+  border: 1px solid rgba(126, 220, 232, 0.34);
+  border-radius: 7px;
+  padding: 0 11px;
+  color: var(--accent-cyan);
+  background: rgba(18, 38, 51, 0.72);
+  font: inherit;
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+.education-ask-button:hover {
+  border-color: rgba(126, 220, 232, 0.65);
+  background: rgba(18, 45, 59, 0.9);
+}
+
+.ask-universe-panel {
+  position: fixed;
+  z-index: 16;
+  right: max(22px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: grid;
+  width: min(460px, calc(100vw - 32px));
+  height: min(760px, calc(100dvh - 40px));
+  min-height: 420px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  border: 1px solid rgba(150, 181, 207, 0.23);
+  border-radius: 15px;
+  color: var(--text-primary);
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(47, 82, 98, 0.26), transparent 40%),
+    rgba(7, 13, 23, 0.97);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5), 0 0 30px rgba(67, 117, 143, 0.08);
+  backdrop-filter: blur(18px);
+}
+
+.ask-loading {
+  position: fixed;
+  z-index: 16;
+  right: 24px;
+  bottom: 24px;
+  border: 1px solid var(--line-subtle);
+  border-radius: 10px;
+  padding: 14px 18px;
+  color: var(--text-secondary);
+  background: var(--space-900);
+}
+
+.ask-header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--line-subtle);
+  padding: 14px 15px 12px;
+}
+
+.ask-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.ask-header-mark,
+.ask-orbit-mark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(126, 220, 232, 0.34);
+  border-radius: 50%;
+  color: var(--accent-cyan);
+  background: rgba(126, 220, 232, 0.06);
+  font-size: 1.1rem;
+}
+
+.ask-heading h1 {
+  margin: 3px 0 0;
+  font-size: 1rem;
+  font-weight: 580;
+  letter-spacing: -0.02em;
+}
+
+.ask-kicker {
+  margin: 0;
+  color: var(--accent-cyan);
+  font-size: 0.57rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.ask-header-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+}
+
+.ask-mode-pill {
+  max-width: 120px;
+  border: 1px solid rgba(233, 183, 106, 0.28);
+  border-radius: 999px;
+  padding: 5px 8px;
+  color: #dec99f;
+  background: rgba(99, 73, 39, 0.19);
+  font-size: 0.52rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.ask-mode-pill.is-live {
+  border-color: rgba(126, 220, 232, 0.28);
+  color: var(--accent-cyan);
+  background: rgba(18, 38, 51, 0.4);
+}
+
+.ask-clear,
+.ask-close {
+  min-height: 34px;
+  border: 1px solid var(--line-subtle);
+  border-radius: 7px;
+  color: var(--text-secondary);
+  background: rgba(13, 23, 39, 0.7);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ask-clear {
+  padding: 0 8px;
+  font-size: 0.59rem;
+}
+
+.ask-clear:disabled {
+  opacity: 0.42;
+}
+
+.ask-close {
+  width: 34px;
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.ask-close:hover,
+.ask-clear:hover:not(:disabled) {
+  border-color: rgba(126, 220, 232, 0.4);
+  color: var(--text-primary);
+}
+
+.ask-conversation {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 15px 20px;
+  scrollbar-color: rgba(170, 183, 200, 0.24) transparent;
+  scrollbar-width: thin;
+}
+
+.ask-welcome {
+  display: grid;
+  justify-items: start;
+  padding: 4px 1px 5px;
+}
+
+.ask-orbit-mark {
+  width: 42px;
+  height: 42px;
+  margin-bottom: 17px;
+  font-size: 1.35rem;
+}
+
+.ask-welcome h2 {
+  margin: 5px 0 7px;
+  font-size: clamp(1.3rem, 3vw, 1.7rem);
+  font-weight: 540;
+  letter-spacing: -0.04em;
+}
+
+.ask-welcome > p:not(.ask-kicker) {
+  max-width: 350px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.55;
+}
+
+.ask-examples {
+  display: grid;
+  width: 100%;
+  gap: 7px;
+  margin-top: 21px;
+}
+
+.ask-examples button {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px solid rgba(190, 210, 235, 0.12);
+  border-radius: 8px;
+  padding: 8px 11px;
+  color: #d3dce4;
+  background: rgba(13, 23, 39, 0.57);
+  font: inherit;
+  font-size: 0.68rem;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ask-examples button span {
+  flex: 0 0 auto;
+  color: var(--accent-cyan);
+}
+
+.ask-examples button:hover {
+  border-color: rgba(126, 220, 232, 0.35);
+  background: rgba(18, 32, 51, 0.84);
+}
+
+.ask-messages {
+  display: grid;
+  gap: 15px;
+}
+
+.ask-message {
+  max-width: 94%;
+  border: 1px solid rgba(190, 210, 235, 0.1);
+  border-radius: 11px;
+  padding: 11px 12px;
+  background: rgba(13, 23, 39, 0.65);
+}
+
+.ask-message.is-user {
+  justify-self: end;
+  border-color: rgba(126, 220, 232, 0.17);
+  background: rgba(19, 44, 58, 0.68);
+}
+
+.ask-message.has-error {
+  border-color: rgba(233, 183, 106, 0.28);
+}
+
+.ask-message-label {
+  margin: 0 0 6px;
+  color: var(--accent-cyan);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.ask-message.is-user .ask-message-label {
+  color: #b4c6cf;
+}
+
+.ask-message-text {
+  margin: 0;
+  color: #dbe2e8;
+  font-size: 0.73rem;
+  line-height: 1.65;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.ask-thinking {
+  display: inline-flex;
+  gap: 8px;
+  margin-top: 9px;
+  color: var(--accent-amber);
+  font-size: 0.64rem;
+}
+
+.ask-sources {
+  display: grid;
+  gap: 5px;
+  border-top: 1px solid rgba(190, 210, 235, 0.1);
+  padding-top: 9px;
+  margin-top: 11px;
+}
+
+.ask-sources > span {
+  color: var(--text-muted);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.ask-sources a {
+  display: grid;
+  gap: 2px;
+  color: var(--accent-cyan);
+  font-size: 0.63rem;
+  line-height: 1.35;
+  text-decoration-color: rgba(126, 220, 232, 0.28);
+  text-underline-offset: 2px;
+}
+
+.ask-sources small {
+  color: var(--text-muted);
+  font-size: 0.53rem;
+}
+
+.ask-retry,
+.ask-stop {
+  min-height: 32px;
+  border: 1px solid rgba(233, 183, 106, 0.32);
+  border-radius: 6px;
+  padding: 0 9px;
+  margin-top: 8px;
+  color: #ead2a8;
+  background: rgba(99, 73, 39, 0.2);
+  font: inherit;
+  font-size: 0.61rem;
+  cursor: pointer;
+}
+
+.ask-status {
+  border-left: 2px solid var(--accent-amber);
+  padding: 7px 9px;
+  color: #d8c6a5;
+  background: rgba(99, 73, 39, 0.13);
+  font-size: 0.62rem;
+  line-height: 1.45;
+}
+
+.ask-composer {
+  border-top: 1px solid var(--line-subtle);
+  padding: 11px 13px max(11px, env(safe-area-inset-bottom));
+  background: rgba(5, 9, 16, 0.9);
+}
+
+.ask-composer > label {
+  display: block;
+  margin: 0 0 6px 2px;
+  color: var(--text-primary);
+  font-size: 0.68rem;
+  font-weight: 620;
+}
+
+.ask-input-row {
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+}
+
+.ask-input-row textarea {
+  min-width: 0;
+  min-height: 54px;
+  flex: 1 1 auto;
+  resize: vertical;
+  border: 1px solid rgba(190, 210, 235, 0.19);
+  border-radius: 8px;
+  padding: 9px 10px;
+  color: var(--text-primary);
+  background: rgba(12, 21, 34, 0.96);
+  font: inherit;
+  font-size: 0.7rem;
+  line-height: 1.45;
+}
+
+.ask-input-row textarea::placeholder {
+  color: #718198;
+}
+
+.ask-input-row textarea:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 1px;
+}
+
+.ask-send {
+  display: flex;
+  min-width: 76px;
+  min-height: 48px;
+  align-self: flex-end;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid rgba(233, 183, 106, 0.4);
+  border-radius: 8px;
+  padding: 0 10px;
+  color: #f0dfc1;
+  background: rgba(109, 77, 36, 0.34);
+  font: inherit;
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+.ask-send:hover:not(:disabled) {
+  border-color: rgba(233, 183, 106, 0.75);
+  background: rgba(130, 91, 41, 0.48);
+}
+
+.ask-send:disabled {
+  opacity: 0.45;
+}
+
+.ask-input-footer {
+  display: flex;
+  min-height: 22px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 0.53rem;
+}
+
+.ask-stop {
+  min-height: 25px;
+  padding: 0 7px;
+  margin: 0;
+  color: var(--text-secondary);
+  border-color: var(--line-subtle);
+  background: transparent;
+}
+
+.ask-privacy {
+  margin: 6px 2px 0;
+  color: var(--text-muted);
+  font-size: 0.52rem;
+  line-height: 1.45;
+}
+
+.ask-universe-panel :focus-visible,
+.education-ask-button:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+@media (max-width: 680px) {
+  .ask-universe-panel {
+    right: max(8px, env(safe-area-inset-right));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: calc(100vw - 16px);
+    height: min(82dvh, 760px);
+    min-height: min(410px, calc(100dvh - 24px));
+    border-radius: 14px;
+  }
+
+  .ask-header {
+    padding: 11px 10px 10px;
+  }
+
+  .ask-heading {
+    gap: 7px;
+  }
+
+  .ask-header-mark {
+    width: 30px;
+    height: 30px;
+  }
+
+  .ask-heading h1 {
+    font-size: 0.9rem;
+  }
+
+  .ask-kicker {
+    font-size: 0.5rem;
+  }
+
+  .ask-header-actions {
+    gap: 4px;
+  }
+
+  .ask-mode-pill {
+    max-width: 86px;
+    padding: 4px 6px;
+    font-size: 0.47rem;
+  }
+
+  .ask-clear {
+    min-height: 31px;
+    padding: 0 6px;
+    font-size: 0.53rem;
+  }
+
+  .ask-close {
+    width: 31px;
+    min-height: 31px;
+  }
+
+  .ask-conversation {
+    padding: 13px 11px 16px;
+  }
+
+  .ask-composer {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .ask-mode-pill {
+    display: none;
+  }
+
+  .ask-input-footer {
+    font-size: 0.49rem;
+  }
+
+  .ask-send {
+    min-width: 65px;
+    padding: 0 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-universe-panel,
+  .ask-examples button {
+    scroll-behavior: auto;
+    transition: none;
+  }
+}
+
 .hangar-screen-loading {
   position: fixed;
   z-index: 40;
@@ -2100,5 +2632,1044 @@ button:focus-visible {
 
   .hangar-details {
     padding: 14px;
+  }
+}
+
+.experience-nav {
+  position: absolute;
+  z-index: 9;
+  top: max(24px, env(safe-area-inset-top));
+  right: max(24px, env(safe-area-inset-right));
+  display: flex;
+  gap: 7px;
+}
+
+.experience-nav button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--line-subtle);
+  border-radius: 8px;
+  padding: 0 12px;
+  color: var(--text-primary);
+  background: rgba(8, 15, 28, 0.84);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+.experience-nav button:hover {
+  border-color: rgba(126, 220, 232, 0.42);
+  background: rgba(18, 32, 51, 0.94);
+}
+
+.experience-nav-mark {
+  color: var(--accent-cyan);
+  font-size: 0.62rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.moon-story-mode {
+  position: fixed;
+  z-index: 45;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+  gap: 11px;
+  overflow: hidden;
+  padding: max(18px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  color: var(--text-primary);
+  background:
+    radial-gradient(ellipse at 34% 43%, rgba(52, 73, 94, 0.2), transparent 49%),
+    linear-gradient(150deg, #080f1c, #040811 66%);
+}
+
+.moon-story-header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.moon-story-brand {
+  min-width: 0;
+}
+
+.moon-story-eyebrow,
+.moon-story-section-label,
+.moon-story-chapter-index {
+  margin: 0;
+  color: var(--accent-cyan);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.moon-story-header h1 {
+  max-width: 850px;
+  margin: 4px 0 0;
+  font-size: clamp(1.2rem, 2.2vw, 1.9rem);
+  font-weight: 540;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.moon-story-header-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 7px;
+}
+
+.moon-story-header-actions button,
+.moon-story-playback button {
+  min-height: 42px;
+  border: 1px solid var(--line-subtle);
+  border-radius: 8px;
+  padding: 0 12px;
+  color: var(--text-secondary);
+  background: rgba(13, 23, 39, 0.82);
+  font: inherit;
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: color 160ms var(--ease-calm), border-color 160ms var(--ease-calm), background 160ms var(--ease-calm);
+}
+
+.moon-story-header-actions button:hover,
+.moon-story-playback button:hover:not(:disabled) {
+  border-color: rgba(126, 220, 232, 0.42);
+  color: var(--text-primary);
+  background: rgba(18, 32, 51, 0.95);
+}
+
+.moon-story-exit span:first-child {
+  margin-right: 5px;
+  color: var(--accent-cyan);
+  font-size: 1.1rem;
+}
+
+.moon-story-chapters {
+  display: flex;
+  min-height: 48px;
+  gap: 5px;
+  overflow-x: auto;
+  border-top: 1px solid var(--line-subtle);
+  border-bottom: 1px solid var(--line-subtle);
+  padding: 5px 1px;
+  scrollbar-color: rgba(170, 183, 200, 0.25) transparent;
+  scrollbar-width: thin;
+}
+
+.moon-story-chapters button {
+  display: flex;
+  min-width: max-content;
+  min-height: 36px;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 0 9px;
+  color: var(--text-muted);
+  background: transparent;
+  font: inherit;
+  font-size: 0.64rem;
+  cursor: pointer;
+}
+
+.moon-story-chapters button > span:first-child {
+  color: #78889a;
+  font-size: 0.57rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.moon-story-chapters button.is-active {
+  border-color: rgba(126, 220, 232, 0.24);
+  color: var(--text-primary);
+  background: rgba(25, 45, 59, 0.64);
+}
+
+.moon-story-chapters button.is-active > span:first-child {
+  color: var(--accent-cyan);
+}
+
+.moon-story-main {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1.55fr) minmax(310px, 0.85fr);
+  gap: 13px;
+}
+
+.moon-story-stage-column {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.moon-story-view-switch {
+  display: flex;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.moon-story-view-switch button {
+  min-height: 34px;
+  border: 1px solid var(--line-subtle);
+  border-radius: 7px;
+  padding: 0 10px;
+  color: var(--text-muted);
+  background: rgba(8, 15, 28, 0.78);
+  font: inherit;
+  font-size: 0.64rem;
+  cursor: pointer;
+}
+
+.moon-story-view-switch button[aria-pressed="true"] {
+  border-color: rgba(126, 220, 232, 0.4);
+  color: var(--text-primary);
+  background: rgba(25, 45, 59, 0.82);
+}
+
+.moon-story-visual {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--line-subtle);
+  border-radius: 11px;
+  background: rgba(4, 8, 17, 0.82);
+}
+
+.moon-story-visual-heading {
+  display: flex;
+  min-height: 62px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 1px solid var(--line-subtle);
+  padding: 8px 15px;
+}
+
+.moon-story-visual-kicker {
+  color: var(--accent-amber);
+  font-size: 0.62rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.moon-story-visual-heading h2 {
+  margin: 3px 0 0;
+  font-size: clamp(0.9rem, 1.35vw, 1.15rem);
+  font-weight: 570;
+  line-height: 1.25;
+}
+
+.moon-story-visual-label {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  font-size: 0.59rem;
+  text-align: right;
+}
+
+.moon-story-canvas-wrap {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 52% 56%, rgba(42, 57, 72, 0.2), transparent 58%),
+    #040811;
+}
+
+.moon-story-canvas-wrap canvas {
+  position: absolute !important;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none;
+}
+
+.moon-story-scene-note,
+.moon-story-model-notes {
+  position: absolute;
+  z-index: 1;
+  border: 1px solid rgba(190, 210, 235, 0.1);
+  border-radius: 6px;
+  padding: 6px 8px;
+  color: #b6c1cc;
+  background: rgba(4, 8, 17, 0.82);
+  font-size: 0.57rem;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.moon-story-scene-note {
+  top: 10px;
+  left: 10px;
+}
+
+.moon-story-model-notes {
+  right: 10px;
+  bottom: 35px;
+  display: grid;
+  gap: 3px;
+  max-width: min(390px, calc(100% - 20px));
+  color: #c6d0d7;
+}
+
+.moon-story-webgl-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.moon-story-webgl-fallback p {
+  max-width: 360px;
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.moon-story-fallback-moon {
+  width: min(26vw, 150px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 36%, rgba(39, 42, 43, 0.5) 0 4%, transparent 5%),
+    radial-gradient(circle at 64% 58%, rgba(29, 34, 37, 0.44) 0 8%, transparent 9%),
+    radial-gradient(circle at 38% 68%, rgba(45, 49, 50, 0.32) 0 6%, transparent 7%),
+    radial-gradient(circle at 32% 28%, #d2d0c6, #777a78 72%, #303b44);
+  box-shadow: inset -18px -8px 28px rgba(0, 0, 0, 0.7), 0 0 32px rgba(154, 173, 187, 0.1);
+}
+
+.moon-story-archival-record {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  overflow: auto;
+  padding: clamp(16px, 3vw, 34px);
+  background:
+    linear-gradient(125deg, rgba(33, 47, 59, 0.56), rgba(7, 12, 20, 0.95)),
+    #090f17;
+}
+
+.archival-record-mark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(233, 183, 106, 0.5);
+  border-radius: 50%;
+  color: var(--accent-amber);
+  font-family: Georgia, serif;
+  font-size: 1rem;
+}
+
+.moon-story-archival-eyebrow {
+  margin: 16px 0 0;
+  color: var(--accent-amber);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.moon-story-archival-record h3 {
+  margin: 6px 0;
+  font-size: clamp(1.2rem, 2vw, 1.65rem);
+  font-weight: 540;
+}
+
+.moon-story-archival-record > p:not(.moon-story-archival-eyebrow) {
+  max-width: 610px;
+  margin: 6px 0 18px;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.moon-story-archival-links {
+  display: grid;
+  gap: 7px;
+  overflow: auto;
+}
+
+.moon-story-archival-links a {
+  display: grid;
+  gap: 4px;
+  border-top: 1px solid var(--line-subtle);
+  padding: 10px 0 6px;
+  color: var(--text-primary);
+  font-size: 0.76rem;
+  text-decoration: none;
+}
+
+.moon-story-archival-links a:hover span {
+  color: var(--accent-cyan);
+}
+
+.moon-story-archival-links small {
+  color: var(--text-muted);
+  font-size: 0.62rem;
+}
+
+.moon-story-event-summary {
+  max-height: 128px;
+  overflow: auto;
+  border-left: 2px solid rgba(233, 183, 106, 0.68);
+  padding: 6px 10px;
+  scrollbar-width: thin;
+}
+
+.moon-story-event-date {
+  color: var(--accent-amber);
+  font-size: 0.64rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.moon-story-event-summary > p {
+  margin: 3px 0 5px;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  line-height: 1.45;
+}
+
+.moon-story-sources {
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  margin: 6px 0 0;
+  list-style: none;
+}
+
+.moon-story-sources li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+  color: var(--text-muted);
+  font-size: 0.58rem;
+  line-height: 1.4;
+}
+
+.moon-story-sources a {
+  color: var(--accent-cyan);
+  text-decoration-color: rgba(126, 220, 232, 0.28);
+  text-underline-offset: 2px;
+}
+
+.moon-story-sources span {
+  color: var(--text-muted);
+}
+
+.moon-story-chapter-panel {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line-subtle);
+  border-radius: 10px;
+  background: rgba(7, 13, 22, 0.92);
+}
+
+.moon-story-sheet-toggle {
+  display: none;
+}
+
+.moon-story-chapter-scroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 17px 17px 20px;
+  touch-action: pan-y;
+  scrollbar-color: rgba(170, 183, 200, 0.22) transparent;
+  scrollbar-width: thin;
+}
+
+.moon-story-chapter-index {
+  color: var(--text-muted);
+  font-size: 0.59rem;
+}
+
+.moon-story-chapter-scroll > h2 {
+  margin: 6px 0 3px;
+  font-size: clamp(1.25rem, 1.7vw, 1.7rem);
+  font-weight: 540;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.moon-story-chapter-subtitle {
+  margin: 0;
+  color: var(--accent-amber);
+  font-size: 0.68rem;
+  line-height: 1.45;
+}
+
+.moon-story-chapter-summary {
+  margin: 12px 0;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.55;
+}
+
+.moon-story-event-picker {
+  display: grid;
+  gap: 5px;
+  margin: 13px 0 16px;
+}
+
+.moon-story-event-picker button {
+  display: grid;
+  gap: 4px;
+  min-height: 48px;
+  border: 1px solid transparent;
+  border-left: 2px solid rgba(190, 210, 235, 0.16);
+  border-radius: 5px;
+  padding: 7px 9px;
+  color: var(--text-secondary);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.moon-story-event-picker button:hover,
+.moon-story-event-picker button.is-selected {
+  border-left-color: var(--accent-cyan);
+  color: var(--text-primary);
+  background: rgba(126, 220, 232, 0.055);
+}
+
+.moon-story-event-picker button > span {
+  color: var(--accent-amber);
+  font-size: 0.58rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.moon-story-event-picker strong {
+  font-size: 0.7rem;
+  font-weight: 580;
+  line-height: 1.35;
+}
+
+.moon-story-caption-section {
+  border-top: 1px solid var(--line-subtle);
+  padding-top: 12px;
+}
+
+.moon-story-caption {
+  min-height: 58px;
+  margin: 7px 0 9px;
+  color: #d3dae0;
+  font-size: 0.72rem;
+  line-height: 1.58;
+}
+
+.moon-story-transcript {
+  border: 1px solid rgba(190, 210, 235, 0.1);
+  border-radius: 7px;
+  padding: 8px 9px;
+  color: var(--text-secondary);
+  font-size: 0.65rem;
+}
+
+.moon-story-transcript summary {
+  color: var(--accent-cyan);
+  cursor: pointer;
+}
+
+.moon-story-transcript p {
+  max-height: 125px;
+  overflow: auto;
+  margin: 8px 0 0;
+  font-size: 0.66rem;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.moon-story-check {
+  border-top: 1px solid var(--line-subtle);
+  padding-top: 14px;
+  margin-top: 14px;
+}
+
+.moon-story-check h3 {
+  margin: 5px 0 9px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.moon-story-check fieldset {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0 0 9px;
+}
+
+.moon-story-check legend {
+  padding: 0 0 6px;
+  color: var(--text-primary);
+  font-size: 0.72rem;
+  font-weight: 560;
+  line-height: 1.5;
+}
+
+.moon-story-choice {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(190, 210, 235, 0.11);
+  border-radius: 6px;
+  padding: 6px 8px;
+  color: var(--text-secondary);
+  background: rgba(13, 23, 39, 0.46);
+  font-size: 0.66rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.moon-story-choice:has(input:checked) {
+  border-color: rgba(126, 220, 232, 0.4);
+  color: var(--text-primary);
+}
+
+.moon-story-choice input {
+  accent-color: var(--accent-cyan);
+}
+
+.moon-story-small-action {
+  min-height: 38px;
+  border: 1px solid rgba(126, 220, 232, 0.32);
+  border-radius: 6px;
+  padding: 0 11px;
+  color: var(--text-primary);
+  background: rgba(22, 43, 57, 0.75);
+  font: inherit;
+  font-size: 0.67rem;
+  cursor: pointer;
+}
+
+.moon-story-answer {
+  border-left: 2px solid var(--accent-cyan);
+  padding: 8px 10px;
+  background: rgba(126, 220, 232, 0.045);
+}
+
+.moon-story-answer > strong {
+  color: var(--accent-cyan);
+  font-size: 0.7rem;
+}
+
+.moon-story-answer > p {
+  margin: 5px 0;
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+
+.moon-story-timeline-wrap {
+  min-width: 0;
+  border-top: 1px solid var(--line-subtle);
+  padding-top: 7px;
+}
+
+.moon-story-timeline-heading {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  color: var(--text-muted);
+  font-size: 0.59rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.moon-story-timeline {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 1px 1px 5px;
+  scrollbar-color: rgba(170, 183, 200, 0.24) transparent;
+  scrollbar-width: thin;
+}
+
+.moon-story-timeline button {
+  display: grid;
+  min-width: 118px;
+  max-width: 180px;
+  min-height: 48px;
+  flex: 1 0 118px;
+  align-content: start;
+  gap: 4px;
+  border: 0;
+  border-top: 2px solid rgba(190, 210, 235, 0.16);
+  padding: 5px 6px 3px;
+  color: var(--text-muted);
+  background: transparent;
+  font: inherit;
+  font-size: 0.59rem;
+  line-height: 1.32;
+  text-align: left;
+  cursor: pointer;
+}
+
+.moon-story-timeline button:hover,
+.moon-story-timeline button.is-current {
+  border-color: var(--accent-cyan);
+  color: var(--text-primary);
+}
+
+.moon-story-timeline button.is-past {
+  border-color: rgba(126, 220, 232, 0.35);
+}
+
+.moon-story-timeline-date {
+  color: var(--accent-amber);
+  font-size: 0.55rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.moon-story-playback {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--line-subtle);
+  border-radius: 9px;
+  padding: 4px;
+  background: rgba(8, 15, 28, 0.88);
+}
+
+.moon-story-playback button {
+  min-width: 86px;
+  min-height: 40px;
+  border-color: transparent;
+  background: transparent;
+  font-size: 0.67rem;
+}
+
+.moon-story-playback button.moon-story-play {
+  border-color: rgba(233, 183, 106, 0.36);
+  color: var(--text-primary);
+  background: rgba(99, 73, 39, 0.26);
+}
+
+.moon-story-provenance-note {
+  margin: -5px 0 0;
+  color: var(--text-muted);
+  font-size: 0.57rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.moon-story-mode button:focus-visible,
+.experience-nav button:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .moon-story-mode {
+    gap: 8px;
+    padding-right: max(14px, env(safe-area-inset-right));
+    padding-left: max(14px, env(safe-area-inset-left));
+  }
+
+  .moon-story-main {
+    grid-template-columns: minmax(0, 1.2fr) minmax(290px, 0.9fr);
+    gap: 8px;
+  }
+
+  .moon-story-chapter-scroll {
+    padding: 13px;
+  }
+
+  .moon-story-timeline button {
+    min-width: 105px;
+    flex-basis: 105px;
+  }
+}
+
+@media (max-width: 680px) {
+  .experience-nav {
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    gap: 4px;
+  }
+
+  .experience-nav button {
+    min-height: 40px;
+    gap: 5px;
+    padding: 0 8px;
+    font-size: 0.62rem;
+  }
+
+  .experience-nav-mark {
+    display: none;
+  }
+
+  .moon-story-mode {
+    grid-template-rows: auto auto minmax(235px, 1fr) auto auto auto;
+    gap: 7px;
+    overflow: hidden;
+    padding-top: max(9px, env(safe-area-inset-top));
+    padding-right: max(10px, env(safe-area-inset-right));
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    padding-left: max(10px, env(safe-area-inset-left));
+  }
+
+  .moon-story-header {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .moon-story-eyebrow {
+    font-size: 0.52rem;
+  }
+
+  .moon-story-header h1 {
+    max-width: 100%;
+    font-size: clamp(0.9rem, 4vw, 1.2rem);
+    line-height: 1.2;
+  }
+
+  .moon-story-header-actions {
+    gap: 4px;
+  }
+
+  .moon-story-header-actions button {
+    min-height: 40px;
+    padding: 0 7px;
+    font-size: 0.58rem;
+    white-space: nowrap;
+  }
+
+  .moon-story-return {
+    max-width: 90px;
+    white-space: normal !important;
+    line-height: 1.2;
+  }
+
+  .moon-story-exit span:first-child {
+    display: none;
+  }
+
+  .moon-story-chapters {
+    min-height: 42px;
+    gap: 2px;
+    touch-action: pan-x;
+  }
+
+  .moon-story-chapters button {
+    min-height: 32px;
+    gap: 5px;
+    padding: 0 7px;
+    font-size: 0.59rem;
+  }
+
+  .moon-story-main {
+    position: relative;
+    display: block;
+    min-height: 0;
+  }
+
+  .moon-story-stage-column {
+    height: 100%;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 5px;
+  }
+
+  .moon-story-view-switch {
+    min-height: 32px;
+  }
+
+  .moon-story-view-switch button {
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: 0.59rem;
+  }
+
+  .moon-story-visual {
+    border-radius: 8px;
+  }
+
+  .moon-story-visual-heading {
+    min-height: 52px;
+    padding: 6px 10px;
+  }
+
+  .moon-story-visual-heading h2 {
+    max-width: 60vw;
+    font-size: 0.82rem;
+  }
+
+  .moon-story-visual-label {
+    max-width: 100px;
+    font-size: 0.53rem;
+  }
+
+  .moon-story-scene-note,
+  .moon-story-model-notes {
+    font-size: 0.51rem;
+  }
+
+  .moon-story-event-summary {
+    max-height: 75px;
+    padding: 3px 8px;
+  }
+
+  .moon-story-event-summary > p {
+    font-size: 0.64rem;
+    line-height: 1.36;
+  }
+
+  .moon-story-event-summary .moon-story-sources {
+    display: none;
+  }
+
+  .moon-story-chapter-panel {
+    position: absolute;
+    z-index: 3;
+    right: 0;
+    bottom: 4px;
+    left: 0;
+    max-height: min(47dvh, 390px);
+    border-radius: 12px 12px 8px 8px;
+    background: rgba(6, 11, 19, 0.96);
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.26);
+  }
+
+  .moon-story-chapter-panel.is-collapsed {
+    height: 48px;
+  }
+
+  .moon-story-sheet-toggle {
+    display: flex;
+    min-height: 46px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border: 0;
+    border-bottom: 1px solid var(--line-subtle);
+    padding: 0 14px;
+    color: var(--text-primary);
+    background: transparent;
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .moon-story-chapter-panel.is-collapsed .moon-story-chapter-scroll {
+    display: none;
+  }
+
+  .moon-story-chapter-scroll {
+    overflow: auto;
+    padding: 11px 13px max(16px, env(safe-area-inset-bottom));
+  }
+
+  .moon-story-chapter-scroll > h2 {
+    font-size: 1.22rem;
+  }
+
+  .moon-story-chapter-summary {
+    margin: 8px 0;
+    font-size: 0.7rem;
+  }
+
+  .moon-story-event-picker {
+    display: flex;
+    overflow-x: auto;
+    margin: 8px 0 12px;
+    touch-action: pan-x;
+  }
+
+  .moon-story-event-picker button {
+    min-width: 175px;
+    flex: 0 0 175px;
+  }
+
+  .moon-story-caption {
+    min-height: 0;
+  }
+
+  .moon-story-timeline-wrap {
+    padding-top: 5px;
+  }
+
+  .moon-story-timeline {
+    min-height: 54px;
+    touch-action: pan-x;
+  }
+
+  .moon-story-timeline button {
+    min-width: 94px;
+    min-height: 43px;
+    flex-basis: 94px;
+    font-size: 0.56rem;
+  }
+
+  .moon-story-playback {
+    justify-content: stretch;
+    gap: 1px;
+    padding: 3px;
+  }
+
+  .moon-story-playback button {
+    min-width: 0;
+    min-height: 40px;
+    flex: 1 1 0;
+    padding: 0 4px;
+    font-size: 0.58rem;
+    white-space: nowrap;
+  }
+
+  .moon-story-provenance-note {
+    margin-top: -3px;
+    font-size: 0.51rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .moon-story-mode {
+    padding-right: 7px;
+    padding-left: 7px;
+  }
+
+  .moon-story-header-actions button {
+    max-width: 67px;
+    padding: 0 5px;
+    font-size: 0.54rem;
+  }
+
+  .moon-story-playback button {
+    font-size: 0.53rem;
+  }
+
+  .moon-story-visual-heading h2 {
+    max-width: 55vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experience-nav button,
+  .moon-story-header-actions button,
+  .moon-story-playback button,
+  .moon-story-timeline button {
+    transition: none;
   }
 }

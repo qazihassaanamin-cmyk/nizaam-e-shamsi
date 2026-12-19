@@ -39,6 +39,7 @@ interface EducationPanelProps {
   onTabChange: (tab: EducationTab) => void;
   onClose: () => void;
   onSelect: (id: PlanetId) => void;
+  onAsk: () => void;
 }
 
 const educationTabs: { id: EducationTab; label: string }[] = [
@@ -846,6 +847,7 @@ export function EducationPanel({
   onTabChange,
   onClose,
   onSelect,
+  onAsk,
 }: EducationPanelProps) {
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -865,9 +867,14 @@ export function EducationPanel({
           <p className="education-kicker">Planetarium field guide</p>
           <p className="education-title">Learn & explore</p>
         </div>
-        <button type="button" className="education-close" onClick={onClose}>
-          Close
-        </button>
+        <div className="education-header-actions">
+          <button type="button" className="education-ask-button" onClick={onAsk}>
+            Ask the Universe
+          </button>
+          <button type="button" className="education-close" onClick={onClose}>
+            Close
+          </button>
+        </div>
       </header>
       <NarrationControls
         narration={narration}

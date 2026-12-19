@@ -111,6 +111,14 @@ export default defineConfig(({ mode }) => {
   const environment = loadEnv(mode, process.cwd(), "");
   return {
     plugins: [react(), narrationApi(environment)],
+    server: {
+      proxy: {
+        "/api/ask": {
+          target: "http://127.0.0.1:3001",
+          changeOrigin: false,
+        },
+      },
+    },
     resolve: {
       dedupe: ["react", "react-dom", "three"],
     },

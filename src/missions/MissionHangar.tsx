@@ -29,6 +29,8 @@ interface MissionHangarProps {
   narration: NarrationController;
   onClose: () => void;
   onNarrationPlay: (text: string) => void;
+  initialCraftId?: string;
+  initialDestinationId?: string;
 }
 
 function SchematicWorldMarker() {
@@ -450,11 +452,13 @@ export function MissionHangar({
   narration,
   onClose,
   onNarrationPlay,
+  initialCraftId = "nizaam-explorer",
+  initialDestinationId = "asteroid-bennu",
 }: MissionHangarProps) {
   const closeButton = useRef<HTMLButtonElement>(null);
-  const [selectedCraftId, setSelectedCraftId] = useState("nizaam-explorer");
+  const [selectedCraftId, setSelectedCraftId] = useState(initialCraftId);
   const [filter, setFilter] = useState<MissionFilter | "all">("all");
-  const [destinationId, setDestinationId] = useState("asteroid-bennu");
+  const [destinationId, setDestinationId] = useState(initialDestinationId);
   const [journeyMode, setJourneyMode] = useState<JourneyMode | null>(null);
   const [step, setStep] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -499,11 +503,11 @@ export function MissionHangar({
     setPaused(false);
     setModelError(false);
     const defaultDestination =
-      selectedCraftId === "nizaam-explorer"
-        ? "asteroid-bennu"
+      selectedCraftId === initialCraftId
+        ? initialDestinationId
         : missionCraft.find((craft) => craft.id === selectedCraftId)?.destinations[0];
     if (defaultDestination) setDestinationId(defaultDestination);
-  }, [selectedCraftId]);
+  }, [initialCraftId, initialDestinationId, selectedCraftId]);
 
   const startJourney = (mode: JourneyMode) => {
     setStep(0);
