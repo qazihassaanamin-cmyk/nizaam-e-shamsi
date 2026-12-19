@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Download the approved Solar System Scope 2K texture set.
- * Requires Node.js 18+ (built-in fetch). Run: npm run assets:download
+ * Requires the project runtime: Node.js 20.19+ or 22.12+ (Vite 7). Run: npm run assets:download
  * Use --force to replace existing files and --dry-run to preview downloads.
  */
 import { mkdir, readFile, writeFile, stat, unlink } from "node:fs/promises";

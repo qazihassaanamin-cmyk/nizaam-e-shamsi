@@ -6,7 +6,7 @@ A cinematic, browser-based 3D Solar System explorer and interactive space museum
 
 ## Phase 2 setup
 
-Requirements: Node.js 18 or newer.
+Requirements: Node.js 20.19+ (or 22.12+) for Vite 7.
 
 ```bash
 npm install
@@ -20,6 +20,8 @@ npm run lint
 npm run typecheck
 npm run build
 npm run test:ask
+npm run test:hand-gestures
+npm run test:assets
 npm run preview
 npm run assets:download
 ```
@@ -108,7 +110,7 @@ all mouse/touch controls remain usable.
 
 ### Download the planet texture set
 
-The repo includes a Node.js 18+ downloader and manifest. After Phase 2 has created the app, run:
+The repo includes a Node.js downloader and asset manifest. After Phase 2 has created the app, run:
 
 ```bash
 node scripts/download-assets.mjs --dry-run
@@ -234,12 +236,15 @@ from its trusted source registry. Chat history exists in page memory only.
 For local development, create `.env.local` from `.env.example`, add a valid
 server-side `GROQ_API_KEY`, and leave `GROQ_MODEL=openai/gpt-oss-120b` unless the
 owner has verified a different available model in the Groq organisation. Then
-run `npm run dev`; Vite proxies `/api/ask` to the local Node server at
-`127.0.0.1:3001`. Without the key, GET reports that Groq is unconfigured and
-the browser generates curated demo answers locally without posting questions
-to the API or calling Groq. The key must never use a `VITE_` prefix, enter browser storage,
-or be committed. Vercel deployments use the existing `api/` function convention;
-set the same variables only in Vercel Project Settings → Environment Variables.
+run `npm run dev`; the Node Ask server and Vite proxy share `ASK_PORT` (default
+`3001`), set in the shell or `.env.local`. The `/api/ask` Vite proxy is for
+development only; `npm run preview` serves the production build and does not
+start that local Ask server. Without the key, the browser generates curated
+answers locally and does not POST questions or call Groq; the local server's
+GET reports that Groq is unconfigured. The key must never use a `VITE_` prefix,
+enter browser storage, or be committed. Vercel deployments use the existing
+`api/` function convention; set the same variables only in Vercel Project
+Settings → Environment Variables.
 
 `openai/gpt-oss-120b` is the documented default candidate, not an account-level
 availability guarantee. Project references report a Groq Free Plan table of

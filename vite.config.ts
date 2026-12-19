@@ -109,12 +109,13 @@ function narrationApi(environment: Record<string, string>): Plugin {
 
 export default defineConfig(({ mode }) => {
   const environment = loadEnv(mode, process.cwd(), "");
+  const askPort = process.env.ASK_PORT || environment.ASK_PORT || "3001";
   return {
     plugins: [react(), narrationApi(environment)],
     server: {
       proxy: {
         "/api/ask": {
-          target: "http://127.0.0.1:3001",
+          target: `http://127.0.0.1:${askPort}`,
           changeOrigin: false,
         },
       },

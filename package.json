@@ -3,10 +3,15 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "dev:ask-api": "node scripts/ask-server.mjs",
     "test:ask": "node scripts/test-ask.mjs",
+    "test:hand-gestures": "node scripts/test-hand-gestures.mjs",
+    "test:assets": "node scripts/test-assets.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
