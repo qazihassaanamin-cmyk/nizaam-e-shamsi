@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Html, OrbitControls, Stars, useGLTF, useTexture } from "@react-three/drei";
+import { OrbitControls, Stars, useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import type { NarrationController } from "../speech/useNarration";
 import { NarrationControls } from "../speech/NarrationControls";
@@ -119,23 +119,10 @@ const filterCraft = (
 ) => filter === "all" || craft.filters.includes(filter);
 
 function ModelLoading() {
-  return (
-    <Html center>
-      <span className="hangar-scene-message" role="status">
-        Loading selected local model…
-      </span>
-    </Html>
-  );
-}
-
-function ModelUnavailable({ assetName }: { assetName: string }) {
-  return (
-    <Html center>
-      <span className="hangar-scene-message is-error" role="status">
-        {assetName} model unavailable
-      </span>
-    </Html>
-  );
+  return <mesh>
+    <icosahedronGeometry args={[.72,1]} />
+    <meshBasicMaterial wireframe color="#81bcc8" />
+  </mesh>;
 }
 
 export function DownloadedCraft({
@@ -415,7 +402,7 @@ function HangarScene({
         key={craft.id}
         assetName={craft.shortName}
         onError={onModelError}
-        fallback={<ModelUnavailable assetName={craft.shortName} />}
+        fallback={null}
       >
         <Suspense fallback={<ModelLoading />}>
           {craft.assetPath ? (
@@ -446,15 +433,6 @@ function HangarScene({
         target={[0, 0, 0]}
         rotateSpeed={0.55}
       />
-      {journeyMode === "mission" && step >= 0 && (
-        <Html position={[3.2, -1.5, 0]} center>
-          <span className="hangar-destination-label">
-            {craft.filters.includes("observatory")
-              ? `Observation · ${destination.name}`
-              : `Mission context · ${destination.name}`}
-          </span>
-        </Html>
-      )}
     </>
   );
 }
@@ -545,10 +523,12 @@ export function MissionHangar({
 
   const handleModelError = () => setModelError(true);
 
-  const narrationText = useMemo(() => {
-    if (!currentStage) return selectedCraft.narration;
-    return `${selectedCraft.narration} ${currentStage.caption} ${selectedDestination.caveat}`;
-  }, [currentStage, selectedCraft, selectedDestination]);
+  const stageCaption = journeyMode === "mission"
+    ? [selectedCraft.role, selectedCraft.context, selectedDestination.name + " - " + selectedDestination.caveat][step]
+    : currentStage?.caption;
+  const narrationText = stageCaption
+    ? [selectedCraft.name, stageCaption, journeyMode === "simulator" ? selectedDestination.caveat : ""].join(" ").trim()
+    : selectedCraft.narration;
 
   return (
     <section
@@ -645,7 +625,7 @@ export function MissionHangar({
             {journeyMode && currentStage && (
               <div className="hangar-stage-caption" role="status" aria-live="polite">
                 <span>{currentStage.label}</span>
-                <p>{currentStage.caption}</p>
+                <p>{stageCaption}</p>
               </div>
             )}
             {modelError && (

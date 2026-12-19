@@ -594,6 +594,7 @@ export default function App() {
       </div>
 
       {selectedId !== "moon" && <EducationPanel
+        onOrbit={handleHandSwipe}
         open={educationOpen}
         selectedId={selectedId}
         tab={educationTab}

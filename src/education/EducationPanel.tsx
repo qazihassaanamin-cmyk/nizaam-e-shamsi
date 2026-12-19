@@ -31,6 +31,7 @@ export type EducationTab =
   | "history";
 
 interface EducationPanelProps {
+  onOrbit: (direction: "left" | "right") => void;
   open: boolean;
   selectedId: PlanetId;
   tab: EducationTab;
@@ -559,7 +560,9 @@ function QuestionCard({
   );
 }
 
-function MissionsView({ onSelect }: { onSelect: (id: PlanetId) => void }) {
+function MissionsView({ onSelect, onOrbit }: Pick<EducationPanelProps, "onSelect" | "onOrbit">) {
+  const [inspecting,setInspecting] = useState(false);
+  const [turned,setTurned] = useState(false);
   const [missionId, setMissionId] = useState(miniMissions[0].id);
   const [phase, setPhase] = useState<MissionPhase>("observe");
   const [predictionChoice, setPredictionChoice] = useState<number | null>(null);
@@ -577,6 +580,26 @@ function MissionsView({ onSelect }: { onSelect: (id: PlanetId) => void }) {
     setCheckChoice(null);
     setCheckSubmitted(false);
   };
+
+  if (inspecting) {
+    const hints = {
+      mercury: "Turn the globe. Look for craters near the light boundary. A spin relative to the stars and a sunrise cycle are different.",
+      jupiter: "Turn Jupiter and follow one pale cloud band. Does it run around the equator or between the poles?",
+      uranus: "Turn Uranus. Find the axis markers and compare their direction to the upright edge of the screen.",
+    };
+    return <div className="inspection">
+      <p>{hints[mission.planetId as keyof typeof hints]}</p>
+      {(["left","right"] as const).map(direction =>
+        <button className="education-action" key={direction} onClick={() => {
+          setTurned(true);
+          onOrbit(direction);
+        }}>Turn {direction}</button>)}
+      <button className="education-action" disabled={!turned} onClick={() => {
+        setInspecting(false);
+        setPhase("explain");
+      }}>Review observation</button>
+    </div>;
+  }
 
   return (
     <section className="education-section">
@@ -647,7 +670,8 @@ function MissionsView({ onSelect }: { onSelect: (id: PlanetId) => void }) {
             className="education-action"
             onClick={() => {
               onSelect(mission.planetId);
-              setPhase("explain");
+              setTurned(false);
+              setInspecting(true);
             }}
           >
             Focus {planets.find((planet) => planet.id === mission.planetId)?.name} in the scene
@@ -838,6 +862,7 @@ function HistoryView({
 }
 
 export function EducationPanel({
+  onOrbit,
   open,
   selectedId,
   tab,
@@ -893,7 +918,7 @@ export function EducationPanel({
         {tab === "profile" && <ProfileView selectedId={selectedId} onSelect={onSelect} />}
         {tab === "compare" && <CompareView onSelect={onSelect} />}
         {tab === "labs" && <LabsView onSelect={onSelect} />}
-        {tab === "missions" && <MissionsView onSelect={onSelect} />}
+        {tab === "missions" && <MissionsView onSelect={onSelect} onOrbit={onOrbit} />}
         {tab === "quiz" && <QuizView onSelect={onSelect} />}
         {tab === "glossary" && <GlossaryView />}
         {tab === "history" && <HistoryView selectedId={selectedId} onSelect={onSelect} />}

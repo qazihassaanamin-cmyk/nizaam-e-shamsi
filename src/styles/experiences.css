@@ -134,3 +134,9 @@ dialog::backdrop {background:#02050be8;backdrop-filter:blur(12px)}
 @media(max-width:375px) {
   .orbit-label {font-size:.49rem}
 }
+
+.education-panel:has(.inspection) {top:auto;height:auto;max-height:42dvh;overflow:auto}
+.education-panel:has(.inspection) > :is(.education-tabs,.narration-controls,.education-header) {display:none}
+.inspection {display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.inspection p {width:100%;margin:0;font-size:.85rem;line-height:1.5}
+.inspection .education-action {width:auto;min-height:40px;margin:0;padding:5px 9px;font-size:.74rem}
