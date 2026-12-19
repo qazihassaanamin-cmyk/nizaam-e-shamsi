@@ -276,3 +276,18 @@ Check the exact media page for its credit and third-party notices. Download only
 when the specific usage terms permit it; do not hotlink restricted or third-party
 files. Keep captions and a text transcript even when media is available. Distinguish
 archival material from original narration and new 3D reconstructions.
+
+
+## 16. Earth's Moon assets
+
+The current Solar System Scope texture manifest already includes a Moon texture. Inspect that file first; do not download duplicates without a visual comparison.
+
+NASA also publishes two useful candidate sources:
+- **CGI Moon Kit:** a 2048 × 1024 lunar colour map and separate LOLA elevation/displacement maps. The page explains that the colour map is a visualisation product and is optimised for appearance, not scientific measurement. Credit the NASA Goddard Space Flight Center and the named visualizer/scientist as specified on the page.
+- **Moon 3D Models for Web, AR, and Animation:** a small GLB (listed at 13.2 MB) and a larger GLB (listed at 51.4 MB), made from NASA Lunar Reconnaissance Orbiter imagery and topographic data. Prefer evaluating the small model first.
+
+Sources:
+- https://science.nasa.gov/svs/cgi-moon-kit/
+- https://svs.gsfc.nasa.gov/14959/
+
+Treat these as candidate sources until the exact download, credit and usage conditions have been checked. NASA-hosted does not mean every third-party element is automatically cleared. Record creator, producer, data provider, asset URL, file size, format, licence/usage note, local path, modifications, inspection results and commit. Lazy-load detailed lunar assets and verify the mobile bundle impact before approval.
