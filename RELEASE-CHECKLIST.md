@@ -82,7 +82,7 @@ zoom/navigation, stage progress, archive viewing and return remain usable.
 - [x] Slow/missing model and missing Mars texture do not strand visitor.
 - [ ] Real-device pinch, drag, focus with hardware keyboard, enlarged OS text,
   browser bars, safe areas, VoiceOver/TalkBack, microphone and audio fallback.
-- [ ] Authorized signed-out branch preview (if available).
+- [ ] Authorized signed-out branch preview: Vercel reported Ready for [PR #3](https://github.com/qazihassaanamin-cmyk/nizaam-e-shamsi/pull/3), but the [branch preview](https://nizaam-e-shamsi-git-refinement-end-to-end-qazihassaanamin-cmyk.vercel.app) redirected the signed-out browser to Vercel Login. No access bypass attempted.
 - [ ] Production merge/deploy (requires explicit approval).
 
 ## Performance measurement
@@ -139,5 +139,4 @@ These tests use synthetic permission and media events; actual face/hand
 recognition and platform-owned permission sheets must still be tested on
 physical hardware. Do not mark the entire release walkthrough as passed
 until those checks are complete. MediaPipe's optional WASM/model endpoints
-are still remote, and Groq provider integration was not exercised with a live
-key. No secrets were added to the frontend. Production remains untouched.
+are still remote. In an additional simulated-allowed-camera test using the actual MediaPipe package and downloaded official hand model through local test fixtures, the live camera indicator appeared but the software-rendered environment hit the slow-inference safety guard and automatically stopped the camera. This is not a complete real-camera walkthrough. Groq provider integration was not exercised with a live key. No secrets were added to the frontend. Production remains untouched.
