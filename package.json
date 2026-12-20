@@ -16,7 +16,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc -b --pretty false",
-    "assets:download": "node scripts/download-assets.mjs"
+    "assets:download": "node scripts/download-assets.mjs",
+    "test:camera-sessions": "node scripts/test-camera-sessions.mjs"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "0.10.17",
