@@ -182,3 +182,29 @@ iPhone Safari / Android Chrome permission and actual gesture walkthrough,
 real microphone recognition and live Groq (if configured), fresh comparable
 throttled performance measurements, and a signed-out authorized branch
 preview check. Production is unchanged until approved.
+
+### User-reported explorer and Apollo visual corrections
+
+- Prior behavior: unfocused worlds intentionally used grey placeholders
+  (confirmed in the rendering source and user screenshot). They now load
+  real 512px textures automatically after a short priority window for the
+  focused world. The entire 512px set, including Earth layers and Saturn
+  rings, is 244,144 bytes on disk; this is an intentional deferred startup
+  tradeoff, not a measured network speedup.
+- The Sun-centered overview displays full illustrative orbits at fixed
+  phases, supports two-finger panning, pinch/scroll zoom, drag rotation,
+  and direct selection via planet mesh or scene label. Close-up orbit lines
+  are suppressed and selecting the same world recenters it.
+- Chromium built mobile integration (390×844) passed deferred successful
+  asset responses for all previously grey worlds and Saturn's ring texture,
+  overview, direct Neptune and Saturn selection, no uncaught page errors.
+  The first attempt with the unavailable system Chromium binary was
+  rerun with the functioning bundled Chromium.
+- Chromium desktop Apollo integration (1280×900) passed Earth map request,
+  transit and lunar-orbit frames, both animation controls, no uncaught page
+  errors. Inspection led to follow-up label/lighting/framing polish.
+  The Columbia model is an original approximation; orbit/route geometry
+  is compressed and correctly centered but not historical telemetry.
+- Physical touch gestures, camera and microphone permissions and real
+  hardware remain unverified. Use scripts/qa-free-roam.py and
+  scripts/qa-apollo-visuals.py to repeat the checks against a built preview.
