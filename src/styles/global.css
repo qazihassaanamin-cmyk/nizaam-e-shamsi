@@ -3949,3 +3949,26 @@ button:focus-visible {
  .moon-story-provenance-note { font-size: .65rem; }
  .moon-story-view-switch button { min-height: 38px; font-size: .72rem; }
 }
+.moon-story-stage-column { grid-template-rows: auto minmax(0,1fr) auto auto; }
+.archive-inset { min-width: 0; border: 1px solid rgba(233,183,106,.35); border-radius: 9px; background: #111b29; padding: 6px 10px; max-height: 220px; overflow: auto; }
+.archive-inset summary { min-height: 34px; padding: 7px 0; font-size: .82rem; font-weight: 660; cursor: pointer; color: var(--accent-amber); }
+.archive-inset summary span { color: var(--text-secondary); font-size: .7rem; font-weight: 400; margin-left: 8px; }
+.archive-photo-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(120px,1fr)); gap: 10px; }
+.archive-photo-grid figure { display: grid; grid-template-columns: 85px minmax(0,1fr); align-items: start; margin: 0; gap: 10px; }
+.archive-photo-grid button { display: block; min-width: 0; padding: 0; border: 1px solid var(--line-subtle); border-radius: 7px; overflow: hidden; cursor: zoom-in; background: #06090e; color: var(--text-primary); }
+.archive-photo-grid img { width: 100%; display: block; aspect-ratio: 1; object-fit: contain; }
+.archive-photo-grid figcaption { color: var(--text-secondary); line-height: 1.4; font-size: .72rem; }
+.archive-photo-grid a, .archive-photo-dialog a { color: var(--accent-cyan); }
+.archive-photo-dialog { width: min(760px,calc(100vw - 24px)); max-height: calc(100dvh - 24px); border: 1px solid var(--line-subtle); border-radius: 16px; background: #0c1622; color: var(--text-primary); padding: 16px; overflow: auto; }
+.archive-photo-dialog::backdrop { background: rgba(0,0,0,.86); }
+.archive-photo-dialog header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+.archive-photo-dialog header p { color: var(--accent-amber); margin: 0 0 4px; font-size: .75rem; }
+.archive-photo-dialog header button { min-height: 44px; color: var(--text-primary); background: #21324a; border: 1px solid var(--line-subtle); border-radius: 8px; padding: 0 12px; font: inherit; cursor: pointer; }
+.archive-photo-dialog img { display: block; width: 100%; max-height: 66dvh; object-fit: contain; background: #05080d; }
+.archive-photo-dialog > p { color: var(--text-secondary); font-size: .82rem; line-height: 1.45; }
+.archive-photo-error { font-size: .75rem; padding: 5px; }
+@media (max-width: 680px) {
+ .archive-inset { max-height: none; }
+ .archive-photo-grid { grid-template-columns: 1fr; }
+ .archive-photo-grid figure { grid-template-columns: 84px 1fr; }
+}

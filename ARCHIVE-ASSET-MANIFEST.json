@@ -1,0 +1,30 @@
+{
+  "source": "NASA Johnson Space Center Gateway to Astronaut Photography of Earth",
+  "usage": "Educational and informational use under NASA Images and Media Usage Guidelines; no endorsement or project branding with NASA identifiers.",
+  "usageUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+  "checkedDate": "2026-12-20",
+  "photos": [
+    {
+      "id": "AS11-40-5875",
+      "mission": "Apollo 11",
+      "subject": "Buzz Aldrin beside flag, Eagle at left; lunar surface EVA after landing",
+      "credit": "NASA / Neil Armstrong",
+      "source": "https://eol.jsc.nasa.gov/SearchPhotos/photo.pl?frame=5875&mission=AS11&roll=40",
+      "thumb": "public/assets/archive/as11-40-5875-thumb.jpg",
+      "enlargement": "public/assets/archive/as11-40-5875-large.jpg",
+      "original": "https://eol.jsc.nasa.gov/DatabaseImages/ISD/highres/AS11/AS11-40-5875.JPG",
+      "modifications": "Official 492×515 thumbnail unchanged; 4400×4600 original resized to fit 1600 pixels and JPEG recompressed, no crop or color edits."
+    },
+    {
+      "id": "AS11-40-5903",
+      "mission": "Apollo 11",
+      "subject": "Buzz Aldrin during surface EVA, Armstrong and Lunar Module reflected in visor",
+      "credit": "NASA / Neil Armstrong",
+      "source": "https://eol.jsc.nasa.gov/SearchPhotos/photo.pl?frame=5903&mission=AS11&roll=40",
+      "thumb": "public/assets/archive/as11-40-5903-thumb.jpg",
+      "enlargement": "public/assets/archive/as11-40-5903-large.jpg",
+      "original": "https://eol.jsc.nasa.gov/DatabaseImages/ISD/highres/AS11/AS11-40-5903.JPG",
+      "modifications": "Official 492×515 thumbnail unchanged; 4400×4600 original resized to fit 1600 pixels and JPEG recompressed, no crop or color edits."
+    }
+  ]
+}

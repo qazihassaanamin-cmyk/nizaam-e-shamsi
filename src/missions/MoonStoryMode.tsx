@@ -11,6 +11,7 @@ import {
 import { Canvas, useThree } from "@react-three/fiber";
 import { Html, OrbitControls, Stars, useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
+import { ArchivePhotos } from "./ArchivePhotos";
 import type { NarrationController } from "../speech/useNarration";
 import {
   lunarStoryChapters,
@@ -505,11 +506,10 @@ function ArchivalRecord({ event }: { event: StoryEvent }) {
   return (
     <div className="moon-story-archival-record">
       <span className="archival-record-mark" aria-hidden="true">A</span>
-      <p className="moon-story-archival-eyebrow">Archival references · no archival media embedded</p>
+      <p className="moon-story-archival-eyebrow">Official archival records</p>
       <h3>Consult the original mission records</h3>
       <p>
-        This view links to agency records and documented mission material. No photograph, video, audio,
-        or mission telemetry is recreated or presented as archival media here.
+        Consult the agency records below. Verified NASA photographs are separately identified as archive material; 3D reconstructions are not archival imagery.
       </p>
       <div className="moon-story-archival-links">
         {sources.map((source) => (
@@ -626,6 +626,7 @@ export function MoonStoryMode({
   useEffect(() => {
     closeRef.current?.focus();
     const handleDialogKeys = (event: KeyboardEvent) => {
+      if (document.querySelector("dialog[open]")) return;
       if (event.key === "Escape") {
         onClose();
         return;
@@ -709,6 +710,7 @@ export function MoonStoryMode({
             <p>{activeEvent.summary}</p>
             <SourceLinks sourceIds={activeEvent.sourceIds} />
           </section>
+          <ArchivePhotos key={activeEvent.id} eventId={activeEvent.id} />
         </div>
 
         <aside className={`moon-story-chapter-panel ${panelOpen ? "is-open" : "is-collapsed"}`} aria-label={`Chapter ${activeChapter.id}: ${activeChapter.title}`}>
