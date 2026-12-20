@@ -27,7 +27,14 @@ export function getCuratedReply(question: string): AskReply {
     };
   }
 
-  const facts = retrieval.facts.slice(0, 3);
+  // A named world in the question should outrank a fact that only shares a
+  // generic keyword (e.g. "red" in Jupiter's storm for a question about Mars).
+  const worlds = question.toLowerCase().match(/\b(?:sun|mercury|venus|earth|moon|mars|jupiter|saturn|uranus|neptune|pluto)\b/g) ?? [];
+  const uniqueWorlds = [...new Set(worlds)];
+  const focusedFacts = uniqueWorlds.length === 1
+    ? retrieval.facts.filter(fact => new RegExp(`\\b${uniqueWorlds[0]}\\b`, "i").test(fact.subject + " " + fact.tags.join(" ")))
+    : retrieval.facts;
+  const facts = (focusedFacts.length ? focusedFacts : retrieval.facts).slice(0, 3);
   const sources: AskSource[] = [...new Map(facts.map((fact) => [fact.sourceId, {
     id: fact.sourceId,
     title: fact.sourceTitle,

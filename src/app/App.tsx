@@ -98,6 +98,7 @@ export default function App() {
   const [hangarOpen, setHangarOpen] = useState(false);
   const [storyOpen, setStoryOpen] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
+  const [askDraft, setAskDraft] = useState("");
   const [museumCraft, setMuseumCraft] = useState("saturn-v");
   const [storyOrigin, setStoryOrigin] = useState<"explore" | "museum">("explore");
   const [solarSceneMounted, setSolarSceneMounted] = useState(true);
@@ -191,6 +192,7 @@ export default function App() {
     if (id !== selectedId) resetNarration();
     setSelectedId(id);
     setFocusedId(id);
+    setOverviewRevision(revision => revision + 1);
     if (!isMobile) setSheetOpen(true);
   }, [isMobile, resetNarration, selectedId]);
   const handleSceneReady = useCallback(() => { setSceneReady(true); setSceneUnavailable(false); }, []);
@@ -271,27 +273,40 @@ export default function App() {
     setHangarOpen(true);
   }, [resetNarration]);
   const handleAskOpen = useCallback(() => {
+    resetNarration();
+    setAskDraft("");
     setHelpOpen(false);
     setEducationOpen(false);
     setAskOpen(true);
-  }, []);
+  }, [resetNarration]);
   const handleAskClose = useCallback(() => {
+    resetNarration();
     setAskOpen(false);
     requestAnimationFrame(() => moreRef.current?.focus());
-  }, []);
+  }, [resetNarration]);
   const handleVoiceCommand = useCallback((command: VoiceNavigationCommand) => {
     setEducationOpen(false);
-    if (command.type === "overview") {
-      handleOverview();
-      return;
+    switch (command.type) {
+      case "overview": handleOverview(); break;
+      case "select": handleSelect(command.id); break;
+      case "zoom": if (sceneReady) handleZoom(command.direction); break;
+      case "open":
+        if (command.experience === "apollo") handleStoryOpen();
+        else if (command.experience === "museum") handleHangarOpen();
+        else if (command.experience === "labs") openEducation("labs");
+        else handleAskOpen();
+        break;
+      case "ask":
+        handleAskOpen();
+        setAskDraft(command.question);
+        break;
     }
-    handleSelect(command.id);
-  }, [handleOverview, handleSelect]);
+  }, [handleOverview, handleSelect, handleZoom, sceneReady, handleStoryOpen, handleHangarOpen, openEducation, handleAskOpen]);
   const voiceCommands = useVoiceCommands(handleVoiceCommand);
   const { listening: voiceListening, stop: stopVoice } = voiceCommands;
   useEffect(() => {
-    if (overlayActive && voiceListening) stopVoice();
-  }, [overlayActive, voiceListening, stopVoice]);
+    if ((overlayActive || educationOpen) && voiceListening) stopVoice();
+  }, [overlayActive, educationOpen, voiceListening, stopVoice]);
   const handleEducationTabChange = useCallback((tab: EducationTab) => {
     if (tab !== educationTab) resetNarration();
     setEducationTab(tab);
@@ -392,7 +407,7 @@ export default function App() {
         )}
         <p className="engine-state">
           <span className="engine-dot" />
-          {sceneUnavailable ? "2D fallback · select a world" : sceneReady ? "Drag to orbit · pinch or scroll to zoom" : "Loading planetary textures"}
+          {sceneUnavailable ? "2D fallback · select a world" : sceneReady ? (focusedId ? "Drag to orbit · pinch to zoom · Overview to roam" : "Tap a world · drag to orbit · two-finger pan/zoom") : "Loading planetary textures"}
         </p>
       </section>
 
@@ -457,7 +472,7 @@ export default function App() {
           onClick={voiceCommands.listening ? voiceCommands.stop : voiceCommands.start}
           aria-pressed={voiceCommands.listening}
           aria-label={voiceCommands.listening ? "Stop voice command listening" : "Start voice commands"}
-          title={voiceCommands.supported ? "Say: show Mars, go to Jupiter, or overview" : "Voice commands are not supported in this browser"}
+          title={voiceCommands.supported ? "Say: show Mars, start Apollo 11, zoom in, open labs, or ask a question" : "Voice commands are not supported in this browser"}
         >
           <Icon name="mic" />
           <span>{voiceCommands.listening ? "Stop" : "Voice"}</span>
@@ -495,6 +510,7 @@ export default function App() {
             <div className="more-tools">
               <button type="button" onClick={handleAskOpen}>Ask the Universe</button>
               <button type="button" onClick={handleHangarOpen}>Spacecraft museum</button>
+              <button type="button" onClick={() => { setHelpOpen(false); openEducation("labs"); }}>Space laboratory</button>
               <button type="button" onClick={() => setShowOrbitGuides(value => !value)} aria-pressed={showOrbitGuides}>Orbit guides {showOrbitGuides ? "on" : "off"}</button>
               <button type="button" onClick={() => setShowBodyLabels(value => !value)} aria-pressed={showBodyLabels}>Labels {showBodyLabels ? "on" : "off"}</button>
             </div>
@@ -557,7 +573,7 @@ export default function App() {
               remains the fallback.
             </p>
             <p>When configured, Groq receives narration text; otherwise your browser voice is used.</p>
-            <p>Voice navigation is separate from narration. Press Voice, allow microphone access, and say “show Mars”, “go to Jupiter” or “overview”. One command is recognised per activation; press Stop to cancel listening.</p>
+            <p>Voice navigation is separate from narration. Press Voice, allow microphone access, and say “show Mars”, “start Apollo 11”, “zoom in”, “open labs” or “ask why Saturn has rings”. Spoken questions open a draft for you to review and send. One command is recognised per activation; press Stop to cancel listening.</p>
             <p>Voice commands currently use English planet names and your browser’s speech-recognition service. This is separate from Groq narration; browser support and speech-data handling vary.</p>
             <p className="credit-line">
               Planetary textures: Solar System Scope, CC BY 4.0.
@@ -606,7 +622,7 @@ export default function App() {
       )}
       {askOpen && (
         <Suspense fallback={<div className="ask-loading" role="status">Opening Ask the Universe…</div>}>
-          <AskTheUniverse onClose={handleAskClose} />
+          <AskTheUniverse onClose={handleAskClose} selectedId={focusedId} initialQuestion={askDraft} narration={narration} onNarrationPlay={handleMissionNarrationPlay} />
         </Suspense>
       )}
     </main>

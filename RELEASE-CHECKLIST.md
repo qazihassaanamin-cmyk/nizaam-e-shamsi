@@ -140,3 +140,71 @@ recognition and platform-owned permission sheets must still be tested on
 physical hardware. Do not mark the entire release walkthrough as passed
 until those checks are complete. MediaPipe's optional WASM/model endpoints
 are still remote. In an additional simulated-allowed-camera test using the actual MediaPipe package and downloaded official hand model through local test fixtures, the live camera indicator appeared but the software-rendered environment hit the slow-inference safety guard and automatically stopped the camera. This is not a complete real-camera walkthrough. Groq provider integration was not exercised with a live key. No secrets were added to the frontend. Production remains untouched.
+
+## Follow-up: Mission Control and Apollo refinement
+
+This branch starts from the merged end-to-end release (b740c63). The earlier
+performance table and failure checks describe that release, not a fresh
+physical-device benchmark for this follow-up.
+
+- Voice commands navigate to bodies, zoom, and open Apollo, Labs, the museum
+  and Ask. Spoken questions open a draft rather than automatically submitting.
+- Relative questions use the current world only when that option is checked;
+  named-world curated retrieval prefers the named body. Gravity and light-time
+  labs use scoped, sourced educational calculations, not real-time telemetry.
+- Five Apollo stages gain on-demand replayable illustrative motion; captions,
+  navigation, source links, NASA archive photographs and static fallback remain.
+- The pinned MediaPipe WASM is now served locally and requested only after
+  enabling the camera. This adds about 19 MB to build output, not to the normal
+  explorer startup download. The official model remains a remote dependency.
+
+Executed on the existing supported Node 24 installation:
+
+- lint, typecheck, build, test:mission-control, test:ask, test:hand-gestures,
+  test:camera-sessions, test:assets: passed. Existing Three.js vendor warning
+  remains; the package install from the previous release was reused here.
+- Built Chromium, 390×844 emulated mobile: synthetic voice Mars and question
+  draft, no-key curated answer, gravity slider and light travel, Apollo voice
+  entry, animation/replay, Eagle descent/landing, decoding/enlarging NASA
+  photograph AS11-40-5875, Escape and return to Mars; no uncaught page errors.
+  Also verified reduced-motion animation opt-out and no GLB or WASM requests
+  at explorer startup. Software rendering is not physical device evidence.
+- Additional allowed-camera Chromium test: simulated stream, actual local
+  MediaPipe WASM, official model supplied through a local QA fixture.
+  Reached active status; Stop released the live track. No physical hand
+  recognition or real iPhone permission-sheet verification.
+- [Launch](docs/qa/mission-control-launch.png) and
+  [Eagle descent](docs/qa/mission-control-descent.png) are captures from the
+  built mobile walkthrough. Both are reconstructions, not NASA photography.
+
+Still needed before declaring a physical-device release pass: the complete
+iPhone Safari / Android Chrome permission and actual gesture walkthrough,
+real microphone recognition and live Groq (if configured), fresh comparable
+throttled performance measurements, and a signed-out authorized branch
+preview check. Production is unchanged until approved.
+
+### User-reported explorer and Apollo visual corrections
+
+- Prior behavior: unfocused worlds intentionally used grey placeholders
+  (confirmed in the rendering source and user screenshot). They now load
+  real 512px textures automatically after a short priority window for the
+  focused world. The entire 512px set, including Earth layers and Saturn
+  rings, is 244,144 bytes on disk; this is an intentional deferred startup
+  tradeoff, not a measured network speedup.
+- The Sun-centered overview displays full illustrative orbits at fixed
+  phases, supports two-finger panning, pinch/scroll zoom, drag rotation,
+  and direct selection via planet mesh or scene label. Close-up orbit lines
+  are suppressed and selecting the same world recenters it.
+- Chromium built mobile integration (390×844) passed deferred successful
+  asset responses for all previously grey worlds and Saturn's ring texture,
+  overview, direct Neptune and Saturn selection, no uncaught page errors.
+  The first attempt with the unavailable system Chromium binary was
+  rerun with the functioning bundled Chromium.
+- Chromium desktop Apollo integration (1280×900) passed Earth map request,
+  transit and lunar-orbit frames, both animation controls, no uncaught page
+  errors. Inspection led to follow-up label/lighting/framing polish.
+  The Columbia model is an original approximation; orbit/route geometry
+  is compressed and correctly centered but not historical telemetry.
+- Physical touch gestures, camera and microphone permissions and real
+  hardware remain unverified. Use scripts/qa-free-roam.py and
+  scripts/qa-apollo-visuals.py to repeat the checks against a built preview.

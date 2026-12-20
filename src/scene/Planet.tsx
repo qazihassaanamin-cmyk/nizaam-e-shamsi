@@ -4,7 +4,7 @@ import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { SceneLabel } from "./SceneLabel";
 import type { ThreeEvent } from "@react-three/fiber";
-import type { PlanetId } from "../data/planets";
+import { planets, type PlanetId } from "../data/planets";
 import { textureUrl, type BodyConfig } from "./bodyConfig";
 import {
   getTextureResolution,
@@ -455,8 +455,14 @@ export function PlanetFallback({
           onSelect(body.id);
         }}
       >
-        <meshStandardMaterial color={body.id === "sun" ? "#d48b43" : "#687789"} roughness={0.95} />
+        <meshStandardMaterial color={planets.find(planet => planet.id === body.id)?.accent ?? "#687789"} roughness={0.95} />
       </mesh>
+      {body.id === "saturn" && (
+        <mesh rotation={[-Math.PI / 2, 0, body.axialTilt]} raycast={() => null}>
+          <ringGeometry args={[body.radius * 1.24, body.radius * 2.05, 48]} />
+          <meshBasicMaterial color="#b8a889" transparent opacity={0.5} side={THREE.DoubleSide} />
+        </mesh>
+      )}
       {selected && (
         <mesh geometry={sphereGeometry} scale={body.radius * 1.06} raycast={() => null}>
           <meshBasicMaterial color="#b4eaf0" transparent opacity={0.12} side={THREE.BackSide} depthWrite={false} />

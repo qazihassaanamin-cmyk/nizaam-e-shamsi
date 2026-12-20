@@ -17,7 +17,8 @@
     "lint": "eslint .",
     "typecheck": "tsc -b --pretty false",
     "assets:download": "node scripts/download-assets.mjs",
-    "test:camera-sessions": "node scripts/test-camera-sessions.mjs"
+    "test:camera-sessions": "node scripts/test-camera-sessions.mjs",
+    "test:mission-control": "node scripts/test-mission-control.mjs"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "0.10.17",
