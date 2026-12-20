@@ -300,3 +300,12 @@ thrusters, antenna and engine bell). The compressed route ends at the
 Moon-centered orbit guide; the lunar orbit stage has its own replayable
 animation. Neither the craft dimensions nor the orbit geometry are mission
 telemetry or to scale.
+
+### Apollo finishing controls
+
+Each new mission stage returns its scrollable reconstruction and chapter
+content to the beginning. Use **Reset view** if you have moved or zoomed
+the stage camera; this preserves your place in the story. The animation
+control reports when the compressed illustration is playing and complete,
+while **Replay audio** restarts the current stage's narration. The renderer
+pauses while the tab is hidden and honours reduced motion.

@@ -3995,3 +3995,27 @@ button:focus-visible {
 
 button.body-scene-label { cursor: pointer; min-height: 24px; pointer-events: auto; }
 button.body-scene-label:hover, button.body-scene-label:focus-visible { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+
+.story-reset-view {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid var(--line-subtle);
+  border-radius: 7px;
+  background: rgba(8, 15, 28, .78);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: .72rem;
+  cursor: pointer;
+}
+.story-reset-view:hover:not(:disabled), .story-reset-view:focus-visible {
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+.story-reset-view:disabled { opacity: .45; cursor: default; }
+@media (max-width: 680px) {
+  .story-reset-view { min-height: 40px; }
+  .moon-story-playback button { white-space: normal; line-height: 1.2; }
+  .moon-story-playback .apollo-next { padding: 0 5px; }
+  .mission-motion-controls button { min-height: 44px; }
+}
