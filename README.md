@@ -252,3 +252,32 @@ git pull --ff-only origin main
 ~~~
 
 After local changes are tested, commit and push them. Never force-push to fix a rejected push. The sync guide explains what to do if GitHub has newer commits or a rebase conflict.
+
+## Mission Control refinement
+
+- In Explore, say **“take me to Saturn”**, **“zoom in”**, **“start Apollo eleven”**,
+  **“open labs”**, or **“open spacecraft museum”** after explicitly pressing Voice.
+  Say **“ask why is it red?”** while focused on Mars to open a reviewable
+  question draft. The app never submits spoken questions automatically.
+- Ask the Universe shows the current world's context and lets visitors turn it
+  off. Relative questions are expanded to the named world before retrieval;
+  explicitly named worlds take precedence. Answers retain source links and
+  can be read aloud on demand. No AI key is required for curated answers.
+- Space laboratory: beyond size and distance, use the sample-object mass
+  slider to compare gravity in newtons, or compare the mean one-way sunlight
+  travel times. Existing sourced NASA facts are reused; neither lab claims
+  live positions or solid surfaces on gas giants.
+- Apollo 11: **Animate stage** plays a short, replayable, compressed
+  reconstruction of Saturn V launch, transit, Eagle descent, rendezvous or
+  return. Motion is optional; static scenes, chronology, transcripts and
+  NASA archive imagery remain available. Reduced-motion preference disables
+  the animation. The launch pad, flame and capsule are simplified original
+  illustrations, not archival footage or mission telemetry.
+- MediaPipe WASM is served from the pinned package locally and requested
+  only after camera enable. The hand model remains an optional official
+  remote download. Frame cadence adapts to measured inference time; severe
+  sustained slowness still shuts down the camera safely.
+
+Run `npm run test:mission-control` for deterministic voice/context/lab regression
+tests and `scripts/qa-mission-control.py` against the built preview for the mobile
+flow. Physical camera/voice/device checks remain necessary.

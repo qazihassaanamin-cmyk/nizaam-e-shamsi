@@ -130,3 +130,13 @@ to 1600px for enlargement without crop/color edits. Educational usage follows
 [NASA Images and Media Usage Guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/).
 Do not imply NASA endorsement. Exact asset metadata:
 [ARCHIVE-ASSET-MANIFEST.json](ARCHIVE-ASSET-MANIFEST.json).
+
+## Mission Control runtime and reconstructions
+
+MediaPipe Tasks Vision 0.10.17 WASM files are copied during the Vite build
+from the installed package and served on demand, unchanged; see the package
+license and [MediaPipe project](https://github.com/google-ai-edge/mediapipe).
+The Hand Landmarker model is still fetched from its official Google storage
+endpoint only after permission. No model file is newly redistributed.
+Apollo launch pad, exhaust and return capsule are original lightweight
+Three.js geometry, clearly illustrative. NASA GLBs and photo credits are unchanged.
