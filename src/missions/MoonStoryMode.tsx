@@ -1,6 +1,7 @@
 import {
   Component,
   Suspense,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -315,7 +316,7 @@ function LunarTerrain() {
   return <mesh geometry={geometry} position={[0,-1,0]} rotation={[-Math.PI/2,0,0]} receiveShadow><meshStandardMaterial vertexColors roughness={1} /></mesh>;
 }
 
-function MissionCamera({ scene }: { scene: StoryScene }) {
+function MissionCamera({ scene, resetRevision }: { scene: StoryScene; resetRevision: number }) {
   const { camera, size } = useThree();
   const controls = useRef<React.ComponentRef<typeof OrbitControls>>(null);
   const surface = scene === "lunar-landing" || scene === "eagle-descent" || scene === "surface-work";
@@ -341,13 +342,13 @@ function MissionCamera({ scene }: { scene: StoryScene }) {
     camera.position.copy(target).add(offset);
     camera.lookAt(target);
     if (controls.current) { controls.current.target.copy(target); controls.current.update(); }
-  }, [camera,scene,size.width,size.height,surface]);
+  }, [camera,scene,size.width,size.height,surface,resetRevision]);
   return <OrbitControls ref={controls} makeDefault enablePan={false} minDistance={3.4} maxDistance={25} maxPolarAngle={surface ? Math.PI/2-.04 : Math.PI-.1} enableDamping={!window.matchMedia("(prefers-reduced-motion: reduce)").matches} />;
 }
 
 const motionStages = new Set<StoryScene>(["saturn-v-launch", "translunar-route", "lunar-orbit", "crewed-orbit", "eagle-descent", "ascent-rendezvous", "earth-return"]);
 
-function MissionMotion({ scene, run, children }: { scene: StoryScene; run: number; children: ReactNode }) {
+function MissionMotion({ scene, run, onComplete, children }: { scene: StoryScene; run: number; onComplete: (run: number) => void; children: ReactNode }) {
   const group = useRef<THREE.Group>(null);
   const elapsed = useRef(0);
   const plume = useRef<THREE.Group>(null);
@@ -361,7 +362,7 @@ function MissionMotion({ scene, run, children }: { scene: StoryScene; run: numbe
     reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }, [run, scene]);
   useFrame((_, delta) => {
-    if (!group.current || !run || reduced.current) return;
+    if (!group.current || !run || reduced.current || document.hidden || elapsed.current >= 4.5) return;
     elapsed.current = Math.min(4.5, elapsed.current + Math.min(delta, .1));
     const t = THREE.MathUtils.smoothstep(elapsed.current / 4.5, 0, 1);
     if (scene === "saturn-v-launch") {
@@ -382,6 +383,7 @@ function MissionMotion({ scene, run, children }: { scene: StoryScene; run: numbe
     }
     if (scene === "ascent-rendezvous") group.current.position.set(-.9 + t * .9, -.65 + t * .65, 0);
     if (scene === "earth-return") group.current.position.copy(transitCurve.getPoint(t)).sub(transitCurve.getPoint(.52));
+    if (elapsed.current >= 4.5) onComplete(run);
   });
   return <group ref={group}>{children}
     {scene === "saturn-v-launch" && <group ref={plume} visible={false} position={[0,-2.5,0]} rotation={[0,0,Math.PI]}>
@@ -391,7 +393,7 @@ function MissionMotion({ scene, run, children }: { scene: StoryScene; run: numbe
   </group>;
 }
 
-function StorySceneContent({ scene, motionRun }: { scene: StoryScene; motionRun: number }) {
+function StorySceneContent({ scene, motionRun, cameraRevision, onMotionComplete }: { scene: StoryScene; motionRun: number; cameraRevision: number; onMotionComplete: (run: number) => void }) {
   const surface = scene === "lunar-landing" || scene === "eagle-descent" || scene === "surface-work";
   const usesMoon = !surface && scene !== "saturn-v-launch" && scene !== "earth-return";
   const orbitScene = scene === "lunar-orbit" || scene === "lunar-mapping" || scene === "crewed-orbit" || scene === "rehearsal" || scene === "translunar-route" || scene === "ascent-rendezvous";
@@ -420,7 +422,7 @@ function StorySceneContent({ scene, motionRun }: { scene: StoryScene; motionRun:
       {showRoboticProbe && <RoboticProbe style={scene === "robotic-landing" ? 1 : scene === "ranger-imaging" ? 2 : 0} />}
       {showSaturnV && <mesh position={[0,-2.82,0]}><cylinderGeometry args={[2.6,2.8,.14,48]} /><meshStandardMaterial color="#54616a" roughness={.95} /></mesh>}
       {showSaturnV && (
-        <MissionMotion scene={scene} run={motionRun}><StoryModelBoundary name="Saturn V" fallback={<SaturnVApproximation />}>
+        <MissionMotion scene={scene} run={motionRun} onComplete={onMotionComplete}><StoryModelBoundary name="Saturn V" fallback={<SaturnVApproximation />}>
           <Suspense fallback={<SaturnVApproximation />}>
             <SaturnVModel />
           </Suspense>
@@ -428,25 +430,25 @@ function StorySceneContent({ scene, motionRun }: { scene: StoryScene; motionRun:
       )}
 
       {showLunarModule && (
-        <MissionMotion scene={scene} run={motionRun}><StoryModelBoundary name="Apollo Lunar Module" fallback={<ApolloLunarModuleApproximation position={[0,scene === "eagle-descent" ? 1.1 : 0,0]} />}>
+        <MissionMotion scene={scene} run={motionRun} onComplete={onMotionComplete}><StoryModelBoundary name="Apollo Lunar Module" fallback={<ApolloLunarModuleApproximation position={[0,scene === "eagle-descent" ? 1.1 : 0,0]} />}>
           <Suspense fallback={<ApolloLunarModuleApproximation position={[0,scene === "eagle-descent" ? 1.1 : 0,0]} />}>
             <LunarModuleModel airborne={scene === "eagle-descent"} />
           </Suspense>
         </StoryModelBoundary></MissionMotion>
       )}
       {(scene === "crewed-orbit" || scene === "lunar-orbit") && (
-        <MissionMotion scene={scene} run={motionRun}><OriginalColumbiaApproximation position={orbitPosition(.32).toArray()} scale={.51} /></MissionMotion>
+        <MissionMotion scene={scene} run={motionRun} onComplete={onMotionComplete}><OriginalColumbiaApproximation position={orbitPosition(.32).toArray()} scale={.51} /></MissionMotion>
       )}
       {scene === "rehearsal" && <OriginalColumbiaApproximation position={[0.2,1.65,.1]} scale={.64} />}
-      {scene === "translunar-route" && <MissionMotion scene={scene} run={motionRun}><OriginalColumbiaApproximation position={travelCurve().getPoint(.52).toArray()} scale={.50} /></MissionMotion>}
-      {scene === "earth-return" && <MissionMotion scene={scene} run={motionRun}>
+      {scene === "translunar-route" && <MissionMotion scene={scene} run={motionRun} onComplete={onMotionComplete}><OriginalColumbiaApproximation position={travelCurve().getPoint(.52).toArray()} scale={.50} /></MissionMotion>}
+      {scene === "earth-return" && <MissionMotion scene={scene} run={motionRun} onComplete={onMotionComplete}>
         <group position={travelCurve(true).getPoint(.52).toArray()} scale={.72} rotation={[.2,0,-.7]}>
           <mesh><cylinderGeometry args={[.1,.48,.65,32]} /><meshStandardMaterial color="#bbc6ca" metalness={.4} roughness={.5} /></mesh>
           <mesh position={[0,-.34,0]}><cylinderGeometry args={[.48,.44,.06,32]} /><meshStandardMaterial color="#3b3027" roughness={.9} /></mesh>
         </group>
       </MissionMotion>}
       {scene === "ascent-rendezvous" && <OriginalColumbiaApproximation position={[0.45,0.82,0.15]} scale={.65} />}
-      {scene === "ascent-rendezvous" && <MissionMotion scene={scene} run={motionRun}><ApolloLunarModuleApproximation ascentOnly position={[-.65,.82,.1]} /></MissionMotion>}
+      {scene === "ascent-rendezvous" && <MissionMotion scene={scene} run={motionRun} onComplete={onMotionComplete}><ApolloLunarModuleApproximation ascentOnly position={[-.65,.82,.1]} /></MissionMotion>}
       {orbitScene && <LunarOrbitGuide radius={scene === "translunar-route" ? 1.25 : 1.94} />}
       {usesMoon && <SceneLabel position={[2.1,scene === "translunar-route" ? -1.15 : -1.68,0]} className="body-scene-label" text="Moon" />}
       {routeScene && <RouteLine returnRoute={returnRoute} />}
@@ -459,12 +461,13 @@ function StorySceneContent({ scene, motionRun }: { scene: StoryScene; motionRun:
           <meshBasicMaterial color="#718396" transparent opacity={0.34} side={THREE.DoubleSide} />
         </mesh>
       )}
-      <MissionCamera scene={scene} />
+      <MissionCamera scene={scene} resetRevision={cameraRevision} />
     </>
   );
 }
 
-function StoryVisualFallback() {
+function StoryVisualFallback({ onUnavailable }: { onUnavailable?: () => void }) {
+  useEffect(() => { onUnavailable?.(); }, [onUnavailable]);
   return (
     <div className="moon-story-webgl-fallback" role="status">
       <span className="moon-story-fallback-moon" aria-hidden="true" />
@@ -474,9 +477,21 @@ function StoryVisualFallback() {
 }
 
 function StoryVisual({ event, view }: { event: StoryEvent; view: StoryView }) {
-  const [motionRequest, setMotionRequest] = useState<{ eventId: string; run: number } | null>(null);
-  const motionRun = motionRequest?.eventId === event.id ? motionRequest.run : 0;
+  const [motionRequest, setMotionRequest] = useState<{ eventId: string; run: number; complete: boolean } | null>(null);
+  const [cameraRevision, setCameraRevision] = useState(0);
   const [rendererReady, setRendererReady] = useState(false);
+  const [visible, setVisible] = useState(() => !document.hidden);
+  const unavailable = useCallback(() => setRendererReady(false), []);
+  const onMotionComplete = useCallback((run: number) => {
+    setMotionRequest(current => current && current.eventId === event.id && current.run === run
+      ? { ...current, complete: true } : current);
+  }, [event.id]);
+  useEffect(() => {
+    const changed = () => setVisible(!document.hidden);
+    document.addEventListener("visibilitychange", changed);
+    return () => document.removeEventListener("visibilitychange", changed);
+  }, []);
+  const motionRun = motionRequest?.eventId === event.id ? motionRequest.run : 0;
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -495,19 +510,20 @@ function StoryVisual({ event, view }: { event: StoryEvent; view: StoryView }) {
           <span className="moon-story-visual-kicker">{event.date}</span>
           <h2>{event.title}</h2>
         </div>
-        <span className="moon-story-visual-label">
-          {view === "reconstruction" ? "3D visual reconstruction" : "Archival source record"}
-        </span>
+        {view === "reconstruction"
+          ? <button className="story-reset-view" type="button" disabled={!rendererReady} onClick={() => setCameraRevision(revision => revision + 1)}>Reset view</button>
+          : <span className="moon-story-visual-label">Archival source record</span>}
       </div>
       {view === "reconstruction" ? (
         <>
         <div className={`moon-story-canvas-wrap scene-${event.scene}`}>
-          <StoryModelBoundary name="Story renderer" fallback={<StoryVisualFallback />}>
+          <StoryModelBoundary name="Story renderer" fallback={<StoryVisualFallback onUnavailable={unavailable} />}>
           <Canvas
+            frameloop={visible ? "always" : "never"}
             shadows={["lunar-landing","eagle-descent","surface-work"].includes(event.scene)}
             camera={{ position: [0.2, 1.55, 8.6], fov: 42, near: 0.1, far: 100 }}
             dpr={[0.8, 1.3]}
-            fallback={<StoryVisualFallback />}
+            fallback={<StoryVisualFallback onUnavailable={unavailable} />}
             gl={{ antialias: true, alpha: false, powerPreference: "low-power" }}
             onCreated={({ gl }) => {
               gl.outputColorSpace = THREE.SRGBColorSpace;
@@ -524,7 +540,7 @@ function StoryVisual({ event, view }: { event: StoryEvent; view: StoryView }) {
                 </mesh>
               }
             >
-              <StorySceneContent key={event.id} scene={event.scene} motionRun={motionRun} />
+              <StorySceneContent key={event.id} scene={event.scene} motionRun={motionRun} cameraRevision={cameraRevision} onMotionComplete={onMotionComplete} />
             </Suspense>
           </Canvas>
           </StoryModelBoundary>
@@ -554,8 +570,8 @@ function StoryVisual({ event, view }: { event: StoryEvent; view: StoryView }) {
           ) : null}
         </div>
         {motionStages.has(event.scene) && <div className="mission-motion-controls">
-          <span>{reducedMotion ? "Reduced motion · static reconstruction" : "Compressed illustration · not true scale or telemetry"}</span>
-          <button type="button" disabled={reducedMotion || !rendererReady} onClick={() => setMotionRequest({ eventId: event.id, run: motionRun + 1 })}>{motionRun ? "Replay animation" : "Animate stage"}</button>
+          <span role="status">{reducedMotion ? "Reduced motion · static reconstruction" : !rendererReady ? "3D motion unavailable" : motionRun ? (motionRequest?.complete ? "Illustration complete · replay anytime" : "Playing compressed illustration…") : "Compressed illustration · not true scale or telemetry"}</span>
+          <button type="button" disabled={reducedMotion || !rendererReady} onClick={() => setMotionRequest({ eventId: event.id, run: motionRun + 1, complete: false })}>{motionRun ? "Replay animation" : "Animate stage"}</button>
         </div>}
         </>
       ) : (
@@ -670,6 +686,9 @@ export function MoonStoryMode({
 }: MoonStoryModeProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLElement>(null);
+  const storyMainRef = useRef<HTMLDivElement>(null);
+  const chapterScrollRef = useRef<HTMLDivElement>(null);
+  const stageColumnRef = useRef<HTMLDivElement>(null);
   const apolloEvents = lunarStoryEvents.filter(event => event.chapterId >= 5 && event.chapterId <= 9);
   const [activeEventId, setActiveEventId] = useState("apollo-11-launch");
   const [view, setView] = useState<StoryView>("reconstruction");
@@ -685,6 +704,13 @@ export function MoonStoryMode({
   const transcript = chapterEvents.map((event) => `${event.date}. ${event.narration}`).join("\n\n");
   const narrationRunning = narration.status === "speaking" || narration.status === "loading";
   const matchingNarration = narration.transcript === activeEvent.narration;
+  useEffect(() => {
+    // Make each stage start at the reconstruction, not at the previous
+    // chapter's archive or transcript scroll position.
+    storyMainRef.current?.scrollTo({ top: 0, behavior: "instant" });
+    chapterScrollRef.current?.scrollTo({ top: 0, behavior: "instant" });
+    stageColumnRef.current?.scrollTo({ top: 0, behavior: "instant" });
+  }, [activeEventId]);
   const caption = matchingNarration && narration.caption
     ? narration.caption
     : activeEvent.narration;
@@ -700,7 +726,7 @@ export function MoonStoryMode({
       if (event.key !== "Tab" || !dialogRef.current) return;
       const focusable = Array.from(
         dialogRef.current.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), input:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
         ),
       ).filter((element) => element.getClientRects().length > 0);
       const first = focusable[0];
@@ -760,8 +786,8 @@ export function MoonStoryMode({
         </label>
       </div>
 
-      <div className="moon-story-main">
-        <div className="moon-story-stage-column">
+      <div ref={storyMainRef} className="moon-story-main">
+        <div ref={stageColumnRef} className="moon-story-stage-column">
           <div className="moon-story-view-switch" role="group" aria-label="Choose visual material">
             <button type="button" aria-pressed={view === "reconstruction"} onClick={() => setView("reconstruction")}>
               3D reconstruction
@@ -789,7 +815,7 @@ export function MoonStoryMode({
             <span>Chapter {activeChapter.id} · {activeChapter.title}</span>
             <span aria-hidden="true">{panelOpen ? "−" : "+"}</span>
           </button>
-          <div className="moon-story-chapter-scroll">
+          <div ref={chapterScrollRef} className="moon-story-chapter-scroll">
             <p className="moon-story-chapter-index">Chapter {String(activeChapter.id).padStart(2, "0")} / 10</p>
             <h2>{activeChapter.title}</h2>
             <p className="moon-story-chapter-subtitle">{activeChapter.subtitle}</p>
@@ -826,7 +852,7 @@ export function MoonStoryMode({
         <button type="button" className="moon-story-play" onClick={narrationRunning ? narration.pause : narration.status === "paused" ? narration.resume : playCurrent} disabled={narration.status === "loading"} aria-label={narrationRunning ? "Pause story narration" : narration.status === "paused" ? "Resume story narration" : "Play story narration"}>
           {narrationRunning ? "Pause" : narration.status === "paused" ? "Resume" : "Play narration"}
         </button>
-        <button type="button" onClick={replayCurrent} aria-label="Replay narration for this event">Replay</button>
+        <button type="button" onClick={replayCurrent} aria-label="Replay narration for this event">Replay audio</button>
         <button className="apollo-next" type="button" onClick={() => activeIndex === sequence.length - 1 ? onClose() : goToOffset(1)} aria-label={activeIndex === sequence.length - 1 ? "Finish story and return to Explore" : "Next story event"}>{activeIndex === sequence.length - 1 ? "Finish" : "Next →"}</button>
       </div>
       <p className="moon-story-provenance-note">Historical claims link to NASA sources. Reconstructions and compressed movement are illustrative, not true scale or telemetry.</p>

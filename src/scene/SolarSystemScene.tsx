@@ -157,6 +157,7 @@ function SceneContents({
   const controls = useRef<OrbitControlsImpl>(null);
   const orbitGuides = useRef<THREE.Group>(null);
   const cameraGoal = useRef<{ position: THREE.Vector3; target: THREE.Vector3 } | null>(null);
+  const initialCameraFit = useRef(true);
   const lastZoomRequest = useRef(0);
   const performanceAccumulator = useRef({ elapsed: 0, frames: 0 });
   const isMobile = size.width < 600;
@@ -337,7 +338,8 @@ function SceneContents({
     const orbitControls = controls.current;
     if (!goal || !orbitControls) return;
 
-    if (prefersReducedMotion) {
+    if (initialCameraFit.current || prefersReducedMotion) {
+      initialCameraFit.current = false;
       camera.position.copy(goal.position);
       orbitControls.target.copy(goal.target);
       orbitControls.update();
@@ -403,7 +405,7 @@ function SceneContents({
               <PlanetFallback
                 unavailable
                 body={body}
-                selected={body.id === selectedId}
+                selected={body.id === focusedId}
                 sphereGeometry={sphereGeometry}
                 onSelect={onSelect}
               />
@@ -413,7 +415,7 @@ function SceneContents({
               fallback={
                 <PlanetFallback
                   body={body}
-                  selected={body.id === selectedId}
+                  selected={body.id === focusedId}
                   sphereGeometry={sphereGeometry}
                   onSelect={onSelect}
                 />
@@ -421,7 +423,7 @@ function SceneContents({
             >
               <Planet
                 body={body}
-                selected={body.id === selectedId}
+                selected={body.id === focusedId}
                 focused={body.id === focusedId}
                 qualityTier={body.id === focusedId || body.id === "sun" ? qualityTier : "low"}
                 sphereGeometry={sphereGeometry}
@@ -429,7 +431,7 @@ function SceneContents({
                 reducedMotion={prefersReducedMotion}
               />
             </Suspense>
-          </SceneAssetBoundary> : <PlanetFallback body={body} selected={body.id === selectedId}
+          </SceneAssetBoundary> : <PlanetFallback body={body} selected={body.id === focusedId}
             sphereGeometry={sphereGeometry} onSelect={onSelect} />}
         </group>
       ))}

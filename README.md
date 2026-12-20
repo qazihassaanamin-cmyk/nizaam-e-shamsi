@@ -132,7 +132,7 @@ The real image files should appear in `public/assets/textures/`. Inspect them, t
 
 ## Explorer, hand controls and Apollo 11
 
-The opening screen focuses Earth, with a compact horizontal planet picker,
+The opening screen shows the entire Solar System, with a compact horizontal planet picker,
 visible **Enable Hand Controls** and **Apollo 11** actions, and an overview
 button. Use More for quality, labels, orbit guides, Ask, Help and the
 spacecraft museum. Desktop includes a fact panel; mobile details expand when
@@ -284,7 +284,7 @@ flow. Physical camera/voice/device checks remain necessary.
 
 ### Free-orbit explorer
 
-The default close-up and mobile layout are preserved. Press **Overview** (or
+The default view is the full system, with the mobile layout preserved. Press **Overview** (or
 **Whole Solar System**) for a Sun-centered, full-orbit view. Tap a planet or
 its scene label to focus it; drag to rotate, pinch or scroll to zoom, and
 two-finger drag/right-mouse drag to pan across the system. Re-select a world
@@ -300,3 +300,12 @@ thrusters, antenna and engine bell). The compressed route ends at the
 Moon-centered orbit guide; the lunar orbit stage has its own replayable
 animation. Neither the craft dimensions nor the orbit geometry are mission
 telemetry or to scale.
+
+### Apollo finishing controls
+
+Each new mission stage returns its scrollable reconstruction and chapter
+content to the beginning. Use **Reset view** if you have moved or zoomed
+the stage camera; this preserves your place in the story. The animation
+control reports when the compressed illustration is playing and complete,
+while **Replay audio** restarts the current stage's narration. The renderer
+pauses while the tab is hidden and honours reduced motion.

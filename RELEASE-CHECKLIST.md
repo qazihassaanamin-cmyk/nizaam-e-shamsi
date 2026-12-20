@@ -208,3 +208,23 @@ preview check. Production is unchanged until approved.
 - Physical touch gestures, camera and microphone permissions and real
   hardware remain unverified. Use scripts/qa-free-roam.py and
   scripts/qa-apollo-visuals.py to repeat the checks against a built preview.
+
+## Finishing pass after 4.0 (PR #4 merged)
+
+- Default view is the complete Sun-centred solar system, with no selected
+  planet and matching overview details. All lightweight maps load in this
+  view by design; visitor selection still upgrades the focused world. No
+  optional camera, spacecraft or archive assets are needed for the overview.
+- Apollo stage navigation resets scroll positions, offers a camera reset and
+  reports actual animation completion. Audio replay is explicitly labelled;
+  hidden tabs suspend rendering, and reduced motion remains static.
+- Node 24: lint, typecheck, build and all five existing test scripts passed.
+  Built Chromium at 320×700 verified scroll reset, camera reset, completion,
+  motion replay, stage change, reduced motion, playback toolbar width and
+  exit focus. Built Chromium at 390×844 verified the default overview,
+  no selected chip, lightweight maps and Saturn rings, zoom, direct Neptune
+  and Saturn selection, overview reset; desktop 1280×900 reload retained
+  the overview. No uncaught page errors in those checks.
+- The narrow Exit label received an additional CSS wrap correction after
+  screenshot inspection. Physical-device validation and fresh network
+  performance measurements are still needed.

@@ -89,7 +89,7 @@ export default function App() {
   const [sheetOpen, setSheetOpen] = useState(() => !matchesMobileLayout());
   const [sceneReady, setSceneReady] = useState(false);
   const [sceneUnavailable, setSceneUnavailable] = useState(false);
-  const [focusedId, setFocusedId] = useState<PlanetId | null>("earth");
+  const [focusedId, setFocusedId] = useState<PlanetId | null>(null);
   const [overviewRevision, setOverviewRevision] = useState(0);
   const [showOrbitGuides, setShowOrbitGuides] = useState(true);
   const [showBodyLabels, setShowBodyLabels] = useState(true);
@@ -189,12 +189,12 @@ export default function App() {
   }, []);
 
   const handleSelect = useCallback((id: PlanetId) => {
-    if (id !== selectedId) resetNarration();
+    if (id !== selectedId || focusedId === null) resetNarration();
     setSelectedId(id);
     setFocusedId(id);
     setOverviewRevision(revision => revision + 1);
     if (!isMobile) setSheetOpen(true);
-  }, [isMobile, resetNarration, selectedId]);
+  }, [isMobile, resetNarration, selectedId, focusedId]);
   const handleSceneReady = useCallback(() => { setSceneReady(true); setSceneUnavailable(false); }, []);
   const handleSceneUnavailable = useCallback(() => { setSceneReady(false); setSceneUnavailable(true); }, []);
   const handlePerformanceSample = useCallback(
@@ -225,9 +225,10 @@ export default function App() {
     setEducationOpen(true);
   }, [resetNarration]);
   const handleOverview = useCallback(() => {
+    resetNarration();
     setFocusedId(null);
     setOverviewRevision(revision => revision + 1);
-  }, []);
+  }, [resetNarration]);
   const handleHangarOpen = useCallback(() => {
     resetNarration();
     setEducationOpen(false);
@@ -420,15 +421,15 @@ export default function App() {
         </button>
       </section>
 
-      <aside className={`planet-panel ${sheetOpen ? "is-open" : ""}`} aria-label={`${selected.name} details`}>
+      <aside className={`planet-panel ${sheetOpen ? "is-open" : ""}`} aria-label={focusedId ? `${selected.name} details` : "Solar System overview"}>
         <button className="sheet-toggle" type="button" onClick={() => setSheetOpen((open) => !open)} aria-expanded={sheetOpen}>
-          <span>{selected.name}</span>
+          <span>{focusedId ? selected.name : "Solar System"}</span>
           <span className="sheet-line" aria-hidden="true" />
         </button>
         <div className="panel-content">
-          <p className="panel-index">{selected.kind}</p>
-          <h1>{selected.name}</h1>
-          <p className="panel-description">{selected.description}</p>
+          <p className="panel-index">{focusedId ? selected.kind : "Our planetary system"}</p>
+          <h1>{focusedId ? selected.name : "Solar System"}</h1>
+          <p className="panel-description">{focusedId ? selected.description : "Explore the Sun, eight planets and Earth's Moon. Tap a world to inspect it, or zoom and pan to travel through the orbital map."}</p>
           <dl className="fact-grid">
             <div>
               <dt>View</dt>
@@ -442,21 +443,21 @@ export default function App() {
           <button
             className="details-button"
             type="button"
-            onClick={() => openEducation("profile")}
+            onClick={() => openEducation(focusedId ? "profile" : "labs")}
           >
-            Body profile
+            {focusedId ? "Body profile" : "Explore science labs"}
             <span aria-hidden="true">Open</span>
           </button>
-          <NarrationControls
+          {focusedId && <NarrationControls
             narration={narration}
             onPlay={handleNarrationPlay}
             speakerName={selected.name}
-          />
+          />}
         </div>
       </aside>
 
       <div className="bottom-controls" role="toolbar" aria-label="Scene controls">
-        <button className="mobile-overview" type="button" onClick={handleOverview} aria-label="Whole Solar System"><Icon name="home" /><span>Overview</span></button>
+        <button className="mobile-overview" type="button" onClick={handleOverview} aria-label="Whole Solar System" aria-pressed={focusedId === null}><Icon name="home" /><span>Overview</span></button>
         <div className="zoom-controls" role="group" aria-label="Zoom controls">
           <button type="button" disabled={!sceneReady} onClick={() => handleZoom("in")} aria-label="Zoom in">
             <Icon name="zoom" />
@@ -479,7 +480,7 @@ export default function App() {
         </button>
         <button
           type="button"
-          onClick={() => openEducation("profile")}
+          onClick={() => openEducation(focusedId ? "profile" : "labs")}
           aria-label="Open learning studio"
         >
           <Icon name="learn" />
