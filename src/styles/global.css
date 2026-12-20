@@ -3990,3 +3990,5 @@ button:focus-visible {
 .mission-motion-controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-top:1px solid var(--line-subtle); font-size:.7rem; color:var(--text-secondary); }
 .mission-motion-controls button { background:rgba(126,220,232,.12); color:var(--accent-cyan); border:1px solid rgba(126,220,232,.4); border-radius:7px; min-height:36px; padding:6px 10px; font:inherit; font-weight:600; cursor:pointer; }
 .mission-motion-controls button:disabled { opacity:.45; cursor:default; }
+.education-lesson-narration { padding:8px 14px; border-block-start:1px solid var(--line-subtle); color:var(--text-secondary); }
+.education-lesson-narration > summary { cursor:pointer; color:var(--accent-cyan); font-size:.78rem; padding:5px 0; }

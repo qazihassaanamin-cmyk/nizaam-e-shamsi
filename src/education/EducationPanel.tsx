@@ -1001,7 +1001,8 @@ export function EducationPanel({
           </button>
         </div>
       </header>
-      <NarrationControls
+      {tab === "profile" ? (
+        <NarrationControls
         narration={narration}
         onPlay={onNarrationPlay}
         speakerName={
@@ -1009,6 +1010,19 @@ export function EducationPanel({
         }
         compact
       />
+      ) : (
+        <details className="education-lesson-narration">
+          <summary>Listen to this lesson</summary>
+          <NarrationControls
+        narration={narration}
+        onPlay={onNarrationPlay}
+        speakerName={
+          planets.find((planet) => planet.id === selectedId)?.name ?? selectedId
+        }
+        compact
+      />
+        </details>
+      )}
       <nav className="education-tabs" aria-label="Learning topics">
         {educationTabs.map((item) => (
           <button
