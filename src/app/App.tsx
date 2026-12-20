@@ -9,10 +9,7 @@ import {
   type CSSProperties,
 } from "react";
 import { planets, type PlanetId, type PlanetSummary } from "../data/planets";
-import {
-  EducationPanel,
-  type EducationTab,
-} from "../education/EducationPanel";
+import type { EducationTab } from "../education/EducationPanel";
 import { HandTrackingControls } from "../handTracking/HandTrackingControls";
 import { NarrationControls } from "../speech/NarrationControls";
 import { getNarrationText } from "../speech/narrationText";
@@ -35,6 +32,8 @@ const SolarSystemScene = lazy(() =>
     default: module.SolarSystemScene,
   })),
 );
+
+const EducationPanel = lazy(() => import("../education/EducationPanel").then(module => ({ default: module.EducationPanel })));
 
 const MissionHangar = lazy(() =>
   import("../missions/MissionHangar").then((module) => ({
@@ -129,7 +128,7 @@ export default function App() {
     if (!chip) return;
     const list = chip.parentElement;
     if (list && list.scrollWidth > list.clientWidth) {
-      list.scrollLeft += chip.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - chip.clientWidth) / 2;
+      list.scrollLeft += chip.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - chip.clientWidth) * 0.3;
     }
   }, [selectedId, focusedId]);
   useEffect(() => {
@@ -559,7 +558,7 @@ export default function App() {
           </section>
       </div>
 
-      <EducationPanel
+      {educationOpen && <Suspense fallback={<div className="hangar-screen-loading" role="status">Opening Learning Studio…</div>}><EducationPanel
         open={educationOpen}
         selectedId={selectedId}
         tab={educationTab}
@@ -570,7 +569,7 @@ export default function App() {
         onSelect={handleSelect}
         onOverview={handleOverview}
         onAsk={handleAskOpen}
-      />
+      /></Suspense>}
       {hangarOpen && (
         <Suspense
           fallback={

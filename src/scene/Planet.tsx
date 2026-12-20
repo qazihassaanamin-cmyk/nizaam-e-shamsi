@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useLoader } from "@react-three/fiber";
-import { Html, useTexture } from "@react-three/drei";
+import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
+import { SceneLabel } from "./SceneLabel";
 import type { ThreeEvent } from "@react-three/fiber";
 import type { PlanetId } from "../data/planets";
 import { textureUrl, type BodyConfig } from "./bodyConfig";
@@ -445,7 +446,7 @@ export function PlanetFallback({
 }: PlanetProps) {
   return (
     <group position={[body.distance, 0, 0]}>
-      {unavailable && <Html center position={[0,-body.radius*1.25,0]}><span className="story-fallback-label">{body.name} · surface map unavailable</span></Html>}
+      {unavailable && <SceneLabel position={[0,-body.radius*1.25,0]} className="story-fallback-label" text={`${body.name} · surface map unavailable`} />}
       <mesh
         geometry={sphereGeometry}
         scale={body.radius}

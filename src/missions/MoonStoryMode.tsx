@@ -9,8 +9,9 @@ import {
   type ReactNode,
 } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
-import { Html, OrbitControls, Stars, useGLTF, useTexture } from "@react-three/drei";
+import { OrbitControls, Stars, useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
+import { SceneLabel } from "../scene/SceneLabel";
 import { ArchivePhotos } from "./ArchivePhotos";
 import type { NarrationController } from "../speech/useNarration";
 import {
@@ -129,7 +130,7 @@ function ApolloLunarModuleApproximation({ position = [0, 0, 0] as [number,number
           </group>
         ))}
       </>}
-      <Html position={[0,1.0,0]} center><span className="story-fallback-label">Schematic lunar module</span></Html>
+      <SceneLabel position={[0,1.0,0]} className="story-fallback-label" text="Schematic lunar module" />
     </group>
   );
 }
@@ -196,13 +197,13 @@ function SaturnVApproximation() {
 }
 
 function SaturnVModel() {
-  const { scene } = useGLTF("/assets/rockets/saturn-v.glb");
+  const { scene } = useGLTF("/assets/rockets/saturn-v.glb", "/assets/decoders/draco/");
   const normalized = useMemo(() => normalizeModel(scene, 4.7), [scene]);
   return <primitive object={normalized} />;
 }
 
 function LunarModuleModel({ airborne = false }: { airborne?: boolean }) {
-  const { scene } = useGLTF("/assets/spacecraft/apollo-lunar-module.glb");
+  const { scene } = useGLTF("/assets/spacecraft/apollo-lunar-module.glb", "/assets/decoders/draco/");
   const normalized = useMemo(() => normalizeModel(scene, 2.55), [scene]);
   const minY = useMemo(() => new THREE.Box3().setFromObject(normalized).min.y, [normalized]);
   return <group position={[0, -.98 - minY + (airborne ? 1.1 : 0), 0]} rotation={[0,.24,0]}><primitive object={normalized} /></group>;

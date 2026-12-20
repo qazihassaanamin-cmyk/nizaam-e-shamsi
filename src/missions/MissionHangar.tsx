@@ -9,8 +9,9 @@ import {
   type ReactNode,
 } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Html, OrbitControls, Stars, useGLTF } from "@react-three/drei";
+import { OrbitControls, Stars, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
+import { SceneLabel } from "../scene/SceneLabel";
 import type { NarrationController } from "../speech/useNarration";
 import { NarrationControls } from "../speech/NarrationControls";
 import {
@@ -68,26 +69,18 @@ const filterCraft = (
 
 function ModelLoading() {
   return (
-    <Html center>
-      <span className="hangar-scene-message" role="status">
-        Loading selected local model…
-      </span>
-    </Html>
+    <SceneLabel className="hangar-scene-message" text="Loading selected local model…" />
   );
 }
 
 function ModelUnavailable({ assetName }: { assetName: string }) {
   return (
-    <Html center>
-      <span className="hangar-scene-message is-error" role="status">
-        {assetName} model unavailable
-      </span>
-    </Html>
+    <SceneLabel className="hangar-scene-message is-error" text={`${assetName} model unavailable`} />
   );
 }
 
 function DownloadedCraft({ assetPath, name }: { assetPath: string; name: string }) {
-  const { scene } = useGLTF(assetPath);
+  const { scene } = useGLTF(assetPath, "/assets/decoders/draco/");
   const group = useRef<THREE.Group>(null);
   const normalizedScene = useMemo(() => {
     const clone = scene.clone(true);

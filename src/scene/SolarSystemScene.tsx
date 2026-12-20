@@ -1,7 +1,8 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Html, OrbitControls, Stars } from "@react-three/drei";
+import { OrbitControls, Stars } from "@react-three/drei";
 import * as THREE from "three";
+import { SceneLabel } from "./SceneLabel";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import type { PlanetId } from "../data/planets";
 import { bodies, textureUrl } from "./bodyConfig";
@@ -106,13 +107,7 @@ function MoonOrbitGuide({ earthX }: { earthX: number }) {
 
 function BodyLabel({ body }: { body: (typeof bodies)[number] }) {
   return (
-    <Html
-      position={[body.distance, body.radius + 0.16, 0]}
-      center
-      zIndexRange={[4, 0]}
-    >
-      <span className="body-scene-label">{body.name}</span>
-    </Html>
+    <SceneLabel position={[body.distance, body.radius + 0.16, 0]} className="body-scene-label" text={body.name} />
   );
 }
 
@@ -384,7 +379,8 @@ function SceneContents({
               body.id === labelFocusId ||
               body.parentBodyId === labelFocusId ||
               labelFocusBody?.parentBodyId === body.id) && <BodyLabel body={body} />}
-          <SceneAssetBoundary
+          {(!focusedId || body.id === focusedId || body.id === "sun" ||
+             body.parentBodyId === focusedId || focusedBody?.parentBodyId === body.id) ? <SceneAssetBoundary
             key={`${body.id}-${qualityTier}`}
             bodyName={body.name}
             fallback={
@@ -417,7 +413,8 @@ function SceneContents({
                 reducedMotion={prefersReducedMotion}
               />
             </Suspense>
-          </SceneAssetBoundary>
+          </SceneAssetBoundary> : <PlanetFallback body={body} selected={body.id === selectedId}
+            sphereGeometry={sphereGeometry} onSelect={onSelect} />}
         </group>
       ))}
 
