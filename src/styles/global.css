@@ -3992,3 +3992,6 @@ button:focus-visible {
 .mission-motion-controls button:disabled { opacity:.45; cursor:default; }
 .education-lesson-narration { padding:8px 14px; border-block-start:1px solid var(--line-subtle); color:var(--text-secondary); }
 .education-lesson-narration > summary { cursor:pointer; color:var(--accent-cyan); font-size:.78rem; padding:5px 0; }
+
+button.body-scene-label { cursor: pointer; min-height: 24px; pointer-events: auto; }
+button.body-scene-label:hover, button.body-scene-label:focus-visible { border-color: var(--accent-cyan); color: var(--accent-cyan); }

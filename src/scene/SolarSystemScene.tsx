@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, Stars } from "@react-three/drei";
 import * as THREE from "three";
@@ -58,14 +58,19 @@ function usePageVisibility() {
   return visible;
 }
 
+// Fixed illustrative phases spread worlds around the Sun instead of lining
+// them up. They are not ephemerides; Earth and Moon share a radial axis.
+const displayPhase: Partial<Record<PlanetId, number>> = {
+  mercury: -1.2, venus: 2.1, mars: -0.9, jupiter: 2.8,
+  saturn: -2.25, uranus: 1.15, neptune: -0.25,
+};
+const bodyPhase = (id: PlanetId) => displayPhase[id] ?? 0;
+
 function OrbitGuide({ radius }: { radius: number }) {
   const geometry = useMemo(() => {
     const points = Array.from({ length: 193 }, (_, index) => {
       const angle = (index / 192) * Math.PI * 2;
       return new THREE.Vector3(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
-    }).filter((_, index) => {
-      const angle = (index / 192) * Math.PI * 2;
-      return angle > 0.08 && angle < Math.PI * 2 - 0.08;
     });
     const segments: THREE.Vector3[] = [];
     for (let index = 0; index < points.length - 1; index += 1) {
@@ -76,7 +81,7 @@ function OrbitGuide({ radius }: { radius: number }) {
 
   return (
     <lineSegments geometry={geometry} raycast={() => null}>
-      <lineBasicMaterial color="#90a5bd" transparent opacity={0.08} />
+      <lineBasicMaterial color="#90a5bd" transparent opacity={0.17} />
     </lineSegments>
   );
 }
@@ -105,9 +110,11 @@ function MoonOrbitGuide({ earthX }: { earthX: number }) {
   );
 }
 
-function BodyLabel({ body }: { body: (typeof bodies)[number] }) {
+function BodyLabel({ body, onSelect }: { body: (typeof bodies)[number]; onSelect?: (id: PlanetId) => void }) {
+  const select = useCallback(() => onSelect?.(body.id), [onSelect, body.id]);
   return (
-    <SceneLabel position={[body.distance, body.radius + 0.16, 0]} className="body-scene-label" text={body.name} />
+    <SceneLabel position={[body.distance, body.radius + 0.16, 0]} className="body-scene-label" text={body.name}
+      onSelect={onSelect ? select : undefined} />
   );
 }
 
@@ -157,6 +164,13 @@ function SceneContents({
     qualityPreference === "auto" ? "low" : qualityPreference,
   );
   const quality = qualityProfiles[qualityTier];
+  const [backgroundTexturesReady, setBackgroundTexturesReady] = useState(false);
+  useEffect(() => {
+    // Give the initial focused body and controls a head start; lightweight
+    // maps then make distant worlds identifiable during free navigation.
+    const timer = window.setTimeout(() => setBackgroundTexturesReady(true), 1800);
+    return () => window.clearTimeout(timer);
+  }, []);
   const sphereGeometry = useMemo(
     () =>
       new THREE.SphereGeometry(
@@ -165,10 +179,7 @@ function SceneContents({
       ),
     [isMobile, quality],
   );
-  const systemStartX = Math.min(...bodies.map((body) => body.distance - body.radius));
-  const systemEndX = Math.max(...bodies.map((body) => body.distance + body.radius));
-  const systemCenterX = (systemStartX + systemEndX) / 2;
-  const systemSpan = systemEndX - systemStartX;
+  const systemRadius = Math.max(...bodies.map((body) => body.distance + body.radius));
   const focusedBody = focusedId
     ? bodies.find((body) => body.id === focusedId)
     : undefined;
@@ -183,7 +194,9 @@ function SceneContents({
         0.45,
       )
     : 1.4;
-  const maxDistance = Math.max(isMobile ? 78 : 38, systemSpan * 1.5 / Math.max(size.width / Math.max(size.height, 1), .25));
+  const aspect = Math.max(size.width / Math.max(size.height, 1), 0.25);
+  const overviewDistance = systemRadius * 1.13 / Math.sin(Math.atan(Math.tan(THREE.MathUtils.degToRad(20)) * Math.min(1, aspect)));
+  const maxDistance = Math.max(78, overviewDistance * 1.15);
 
   useEffect(() => {
     setQualityTier(qualityPreference === "auto" ? "low" : qualityPreference);
@@ -208,11 +221,10 @@ function SceneContents({
 
   useEffect(() => {
     if (!focusedId) {
-      cameraGoal.current = computeOverviewCamera({
-        size,
-        centerX: systemCenterX,
-        span: systemSpan,
-      });
+      cameraGoal.current = {
+        position: new THREE.Vector3(0, overviewDistance * 0.94, overviewDistance * Math.sqrt(1 - 0.94 ** 2)),
+        target: new THREE.Vector3(0, 0, 0),
+      };
       return;
     }
     const body = bodies.find((item) => item.id === focusedId);
@@ -244,9 +256,11 @@ function SceneContents({
     const radius = body.radius * (body.id === "saturn" ? 2.05 : 1.04);
     // The canvas is the usable viewport, not a full-screen layer under the UI.
     const distance = Math.max(radius * 1.45 / halfTan, minDistance * 1.1);
-    const target = new THREE.Vector3(body.distance, 0, 0);
+    const axis = new THREE.Vector3(0, 1, 0);
+    const phase = bodyPhase(body.id);
+    const target = new THREE.Vector3(body.distance, 0, 0).applyAxisAngle(axis, phase);
     // View toward the illuminated hemisphere, leaving a clear terminator.
-    const direction = new THREE.Vector3(body.id === "sun" ? 0 : -0.42, 0.22, 1).normalize();
+    const direction = new THREE.Vector3(body.id === "sun" ? 0 : -0.42, 0.22, 1).normalize().applyAxisAngle(axis, phase);
     cameraGoal.current = {
       position: target.clone().addScaledVector(direction, distance),
       target,
@@ -257,8 +271,7 @@ function SceneContents({
     overviewRevision,
     size,
     minDistance,
-    systemCenterX,
-    systemSpan,
+    overviewDistance,
     earthBody?.radius,
     earthX,
     moonBody?.distance,
@@ -342,7 +355,7 @@ function SceneContents({
 
   return (
     <>
-      <fog attach="fog" args={["#050811", 85, 125]} />
+      <fog attach="fog" args={["#050811", Math.max(85, overviewDistance + systemRadius), Math.max(125, overviewDistance + systemRadius * 3)]} />
       <ambientLight intensity={0.22} />
       <pointLight position={[0, 0, 0]} intensity={70} distance={45} decay={1.7} color="#fff0d6" />
       <Stars
@@ -361,8 +374,7 @@ function SceneContents({
         }
       />
 
-      {!focusedId &&
-        showOrbitGuides &&
+      {showOrbitGuides &&
         bodies
           .filter((body) => body.id !== "sun" && body.id !== "moon")
           .map((body) => <OrbitGuide key={`orbit-${body.id}`} radius={body.distance} />)}
@@ -373,15 +385,14 @@ function SceneContents({
       )}
 
       {bodies.map((body) => (
-        <group key={body.id}>
+        <group key={body.id} rotation={[0, bodyPhase(body.id), 0]}>
           {showBodyLabels &&
-            ((!isMobile && !focusedId) ||
-              body.id === labelFocusId ||
+            (body.id !== "moon" || body.id === labelFocusId ||
               body.parentBodyId === labelFocusId ||
-              labelFocusBody?.parentBodyId === body.id) && <BodyLabel body={body} />}
-          {(!focusedId || body.id === focusedId || body.id === "sun" ||
+              labelFocusBody?.parentBodyId === body.id) && <BodyLabel body={body} onSelect={onSelect} />}
+          {(!focusedId || backgroundTexturesReady || body.id === focusedId || body.id === "sun" ||
              body.parentBodyId === focusedId || focusedBody?.parentBodyId === body.id) ? <SceneAssetBoundary
-            key={`${body.id}-${qualityTier}`}
+            key={`${body.id}-${body.id === focusedId || body.id === "sun" ? qualityTier : "low"}`}
             bodyName={body.name}
             fallback={
               <PlanetFallback
@@ -407,7 +418,7 @@ function SceneContents({
                 body={body}
                 selected={body.id === selectedId}
                 focused={body.id === focusedId}
-                qualityTier={qualityTier}
+                qualityTier={body.id === focusedId || body.id === "sun" ? qualityTier : "low"}
                 sphereGeometry={sphereGeometry}
                 onSelect={onSelect}
                 reducedMotion={prefersReducedMotion}
@@ -421,8 +432,10 @@ function SceneContents({
       <OrbitControls
         ref={controls}
         makeDefault
-        target={[systemCenterX, 0, 0]}
-        enablePan={false}
+        enablePan
+        zoomToCursor
+        mouseButtons={{ LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }}
+        touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }}
         enableDamping={!prefersReducedMotion}
         dampingFactor={0.08}
         minDistance={minDistance}

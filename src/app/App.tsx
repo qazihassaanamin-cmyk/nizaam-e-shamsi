@@ -192,6 +192,7 @@ export default function App() {
     if (id !== selectedId) resetNarration();
     setSelectedId(id);
     setFocusedId(id);
+    setOverviewRevision(revision => revision + 1);
     if (!isMobile) setSheetOpen(true);
   }, [isMobile, resetNarration, selectedId]);
   const handleSceneReady = useCallback(() => { setSceneReady(true); setSceneUnavailable(false); }, []);
@@ -406,7 +407,7 @@ export default function App() {
         )}
         <p className="engine-state">
           <span className="engine-dot" />
-          {sceneUnavailable ? "2D fallback · select a world" : sceneReady ? "Drag to orbit · pinch or scroll to zoom" : "Loading planetary textures"}
+          {sceneUnavailable ? "2D fallback · select a world" : sceneReady ? (focusedId ? "Drag to orbit · pinch to zoom · Overview to roam" : "Tap a world · drag to orbit · two-finger pan/zoom") : "Loading planetary textures"}
         </p>
       </section>
 

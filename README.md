@@ -281,3 +281,15 @@ After local changes are tested, commit and push them. Never force-push to fix a 
 Run `npm run test:mission-control` for deterministic voice/context/lab regression
 tests and `scripts/qa-mission-control.py` against the built preview for the mobile
 flow. Physical camera/voice/device checks remain necessary.
+
+### Free-orbit explorer
+
+The default close-up and mobile layout are preserved. Press **Overview** (or
+**Whole Solar System**) for a Sun-centered, full-orbit view. Tap a planet or
+its scene label to focus it; drag to rotate, pinch or scroll to zoom, and
+two-finger drag/right-mouse drag to pan across the system. Re-select a world
+to recenter. Planet positions and orbit sizes are illustrative, not current
+astronomical coordinates. All worlds receive lightweight real surface maps
+after the focused planet has had a short loading head start; the selected
+planet can use a higher-quality map. Saturn's rings remain visible even in
+the temporary fallback. Orbit guides and labels can still be toggled in More.
