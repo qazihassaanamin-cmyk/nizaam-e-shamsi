@@ -4036,3 +4036,119 @@ button.body-scene-label:hover, button.body-scene-label:focus-visible { border-co
     font-size: .68rem;
   }
 }
+
+/* Final responsive polish: the scene stays central and secondary information is optional. */
+.explorer-layout { grid-template-columns: minmax(142px, 168px) minmax(0, 1fr) minmax(215px, 270px); gap: 10px 14px; }
+.explorer-layout > .brand { gap: 8px; }
+.explorer-layout .brand-mark { flex: 0 0 30px; }
+.explorer-layout .brand-name { font-size: .82rem; letter-spacing: .13em; }
+.explorer-ask { margin-left: auto; min-height: 44px; flex: none; padding: 0 16px; border: 1px solid #7edce8; border-radius: 10px; color: #071219; background: var(--accent-cyan); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.explorer-more { margin-left: 0; }
+.explorer-layout .planet-list { border: 0; gap: 4px; }
+.explorer-layout .planet-option { margin: 0; border-radius: 9px; border: 1px solid transparent; }
+.explorer-layout .planet-option.is-selected, .explorer-layout .planet-option.is-overview.is-active { border-color: rgba(126,220,232,.45); background: rgba(126,220,232,.08); }
+.explorer-layout .planet-option.is-overview { margin-bottom: 5px; }
+.explorer-layout .viewport-status { font-size: .68rem; color: var(--text-secondary); }
+.explorer-layout .engine-state { z-index: 3; inset: auto 12px 12px; font-size: .8rem; color: var(--text-secondary); }
+.explorer-layout .panel-content h1 { font-size: clamp(1.6rem,2.5vw,2.1rem); margin: 6px 0 8px; }
+.explorer-layout .panel-index { margin: 0; color: var(--accent-cyan); }
+.explorer-layout .details-button { margin-top: 14px; min-height: 44px; }
+.explorer-layout .sheet-toggle small { color: var(--text-secondary); font-size: .75rem; margin-left: 6px; }
+.explorer-layout .bottom-controls button { min-height: 44px; flex: 1; max-width: 112px; }
+.explorer-layout .zoom-controls { flex: 1.5; max-width: 224px; }
+.explorer-layout .zoom-controls button { flex: 1; }
+.explorer-layout .hand-controls-toggle { background: #132b3b; color: var(--accent-cyan); border: 1px solid rgba(126,220,232,.48); }
+.explorer-layout .hand-controls-toggle:hover { color: #071219; background: var(--accent-cyan); }
+.explorer-layout .apollo-entry { background: #241e1e; border-color: rgba(233,183,106,.5); }
+.explorer-layout .apollo-entry strong { color: var(--accent-amber); }
+.settings-information { margin-top: 14px; padding: 8px 0; border-top: 1px solid var(--line-subtle); }
+.settings-information summary, .narration-privacy summary { color: var(--text-secondary); cursor: pointer; }
+.narration-controls { gap: 7px; margin-top: 12px; padding-top: 12px; }
+.narration-buttons button { min-height: 44px; flex: 1; }
+.narration-buttons button:first-child:not(:disabled) { border-color: rgba(126,220,232,.42); color: var(--accent-cyan); }
+.narration-heading span, .narration-privacy { color: var(--text-secondary); font-size: .72rem; }
+.narration-transcript { font-size: .75rem; }
+.narration-privacy p { margin: 5px 0 0; }
+.static-scene-fallback > div { width: min(100%, 540px); }
+.fallback-worlds { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 12px 5px; }
+.fallback-worlds button { display: grid; justify-items: center; gap: 6px; border: 1px solid transparent; border-radius: 9px; min-width: 0; padding: 5px 2px; background: transparent; color: var(--text-primary); font: inherit; cursor: pointer; }
+.fallback-worlds button:hover, .fallback-worlds button:focus-visible { border-color: var(--accent-cyan); }
+.fallback-worlds button > span { display: block; width: clamp(25px, 5.5vw, 55px); aspect-ratio: 1; border-radius: 50%; background-color: #334259; background-position: center; background-size: cover; box-shadow: inset -10px -5px 14px #0008; }
+.fallback-worlds strong { font-size: .7rem; overflow-wrap: anywhere; }
+.ask-universe-panel { display: flex; flex-direction: column; min-height: 0; }
+.ask-header, .ask-context, .ask-composer { flex: 0 0 auto; }
+.ask-conversation { flex: 1; min-height: 0; }
+.ask-heading h1 { margin: 0 0 4px; font-size: 1.05rem; }
+.ask-heading .ask-mode-pill { display: inline-block; padding: 2px 7px; font-size: .69rem; border: 0; background: transparent; text-align: left; padding-left: 0; }
+.ask-clear, .ask-close { min-height: 44px; font-size: .75rem; }
+.ask-close { min-width: 44px; font-size: 1.3rem; }
+.ask-welcome { justify-content: start; padding: 10px 0; }
+.ask-welcome h2 { font-size: 1.25rem; margin: 0 0 8px; }
+.ask-privacy { font-size: .68rem; line-height: 1.4; }
+.ask-composer textarea { font-size: 16px; }
+.education-header { padding: 12px 14px; gap: 8px; }
+.education-header-actions button, .education-tabs button { min-height: 44px; }
+.education-content { padding: 14px; }
+.education-tabs { padding: 4px 8px; scrollbar-width: thin; }
+.education-tabs button { padding: 0 10px; }
+.story-scene-credits { position: absolute; bottom: 8px; right: 8px; z-index: 3; max-width: min(320px, calc(100% - 16px)); background: #0b1522ed; border: 1px solid var(--line-subtle); border-radius: 8px; padding: 6px 9px; color: var(--text-secondary); font-size: .75rem; }
+.story-scene-credits summary { cursor: pointer; min-height: 28px; display: flex; align-items: center; }
+.story-scene-credits .moon-story-model-notes { position: static; padding: 6px 0; border: 0; background: transparent; max-width: none; font-size: .74rem; pointer-events: auto; }
+.moon-story-mode { grid-template-rows: auto auto minmax(0,1fr) auto; }
+.mission-motion-controls span:empty { display: none; }
+.mission-motion-controls { justify-content: flex-end; }
+.hangar-view { grid-template-rows: auto minmax(0,1fr); }
+@media (min-width: 901px) and (max-width: 1150px) {
+  .explorer-layout { grid-template-columns: minmax(125px, 144px) minmax(0, 1fr) minmax(200px, 230px); gap: 8px; padding: 10px; }
+  .explorer-layout .planet-option { padding: 0 8px; }
+  .explorer-layout .panel-content { padding: 13px; }
+}
+@media (max-width: 900px) {
+  .explorer-layout { grid-template-columns: minmax(0,1fr); gap: 6px; }
+  .explorer-layout .planet-option { border-color: var(--line-subtle); }
+  .explorer-layout .brand-name { font-size: .76rem; letter-spacing: .08em; }
+  .explorer-layout .brand-mark { flex-basis: 27px; width: 27px; height: 27px; }
+  .explorer-ask, .explorer-more { padding: 0 10px; font-size: .76rem; }
+  .explorer-layout .bottom-controls button { max-width: none; }
+  .explorer-layout .sheet-toggle { min-height: 44px; }
+  .explorer-layout .planet-panel.is-open { max-height: min(42dvh, 360px); }
+  .explorer-layout .panel-content { padding: 11px 14px; }
+  .explorer-layout .hand-controls-toggle { font-size: .75rem; }
+  .explorer-layout .hand-controls-card { padding: 5px; }
+  .apollo-entry { min-height: 60px; }
+  .education-panel { width: auto; inset: max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); }
+  .education-header-actions { gap: 5px; }
+  .education-header-actions button { padding-inline: 8px; }
+}
+@media (max-width: 680px) {
+  .ask-universe-panel { inset: max(7px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left)); height: auto; width: auto; }
+  .ask-heading h1 { font-size: .96rem; }
+  .ask-heading .ask-mode-pill { display: inline-block; max-width: none; }
+  .ask-header-mark { display: none; }
+  .ask-header { gap: 6px; }
+  .ask-clear { min-height: 44px; padding: 0 9px; font-size: .7rem; }
+  .ask-close { min-height: 44px; width: 44px; }
+  .ask-example, .ask-examples button { min-height: 44px; }
+  .ask-composer { padding: 10px; }
+  .ask-context { padding: 6px 10px; }
+  .moon-story-mode { grid-template-rows: auto auto minmax(0,1fr) auto; }
+  .moon-story-header-actions button { min-height: 44px; }
+  .story-scene-credits { bottom: 6px; right: 6px; }
+  .story-scene-credits summary { min-height: 32px; }
+  .hangar-catalog { padding: 8px; }
+  .hangar-canvas { min-height: 0; }
+}
+@media (max-width: 360px) {
+  .explorer-layout .brand-name { font-size: .69rem; letter-spacing: .055em; }
+  .explorer-layout .brand-mark { flex-basis: 23px; width: 23px; height: 23px; }
+  .explorer-layout > .brand { gap: 5px; }
+  .explorer-ask, .explorer-more { padding: 0 8px; }
+  .explorer-more span { display: none; }
+  .fallback-worlds { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .explorer-layout { grid-template-columns: minmax(118px,.8fr) minmax(140px,2fr) minmax(120px,.9fr); gap: 6px; }
+  .explorer-layout .planet-option { min-height: 44px; }
+  .explorer-layout .planet-panel.is-open { max-height: 100%; }
+  .ask-universe-panel { height: auto; inset: 8px 8px 8px auto; width: min(480px,calc(100vw - 16px)); }
+}

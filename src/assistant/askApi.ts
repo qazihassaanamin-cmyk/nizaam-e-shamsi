@@ -45,7 +45,7 @@ export function getCuratedReply(question: string): AskReply {
   }])).values()];
   const answer = facts.map((fact) => `${fact.fact}${fact.caveat ? ` Note: ${fact.caveat}` : ""}`).join("\n\n");
   return {
-    answer: `Curated demo answer — no AI request was sent.\n\n${answer}`,
+    answer,
     sources,
     mode: "curated",
   };

@@ -989,8 +989,8 @@ export function EducationPanel({
     >
       <header className="education-header">
         <div>
-          <p className="education-kicker">Planetarium field guide</p>
-          <p className="education-title">Learn & explore</p>
+
+          <p className="education-title">Learning studio</p>
         </div>
         <div className="education-header-actions">
           <button type="button" className="education-ask-button" onClick={onAsk}>

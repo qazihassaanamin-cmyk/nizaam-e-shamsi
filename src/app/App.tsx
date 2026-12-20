@@ -121,7 +121,10 @@ export default function App() {
   const selected = planets.find((planet) => planet.id === selectedId) ?? planets[3];
   const selectedChipRef = useRef<HTMLButtonElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
+  const askTriggerRef = useRef<HTMLButtonElement>(null);
+  const askFromHeader = useRef(false);
   const apolloRef = useRef<HTMLButtonElement>(null);
+
   const helpCloseRef = useRef<HTMLButtonElement>(null);
   const overlayActive = hangarOpen || storyOpen || askOpen || helpOpen;
   useEffect(() => {
@@ -148,7 +151,7 @@ export default function App() {
         setHelpOpen(false);
         requestAnimationFrame(() => moreRef.current?.focus());
       } else if (event.key === "Tab") {
-        const elements = Array.from(document.querySelectorAll<HTMLElement>(".help-dialog button:not([disabled]),.help-dialog select,.help-dialog a[href]"));
+        const elements = Array.from(document.querySelectorAll<HTMLElement>(".help-dialog button:not([disabled]),.help-dialog select,.help-dialog summary,.help-dialog a[href]")).filter(el => el.getClientRects().length);
         const first = elements[0], last = elements.at(-1);
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
         if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
@@ -274,6 +277,7 @@ export default function App() {
     setHangarOpen(true);
   }, [resetNarration]);
   const handleAskOpen = useCallback(() => {
+    askFromHeader.current = false;
     resetNarration();
     setAskDraft("");
     setHelpOpen(false);
@@ -283,7 +287,7 @@ export default function App() {
   const handleAskClose = useCallback(() => {
     resetNarration();
     setAskOpen(false);
-    requestAnimationFrame(() => moreRef.current?.focus());
+    requestAnimationFrame(() => (askFromHeader.current ? askTriggerRef : moreRef).current?.focus());
   }, [resetNarration]);
   const handleVoiceCommand = useCallback((command: VoiceNavigationCommand) => {
     setEducationOpen(false);
@@ -340,14 +344,25 @@ export default function App() {
         <span className="brand-mark" aria-hidden="true" />
         <div>
           <p className="brand-name">NIZAAM-E-SHAMSI</p>
-          <p className="brand-tagline">Explore Beyond Your World.</p>
+
         </div>
+        <button className="explorer-ask" type="button" ref={askTriggerRef} onClick={() => { handleAskOpen(); askFromHeader.current = true; }}>Ask AI</button>
         <button ref={moreRef} className="explorer-more" type="button" onClick={() => setHelpOpen(true)} aria-haspopup="dialog">More <span aria-hidden="true">⋯</span></button>
       </header>
 
       <nav className="planet-nav" aria-label="Celestial bodies">
-        <span className="planet-nav-label">Explore worlds</span>
+
         <div className="planet-list">
+          <button
+            key="overview"
+            className={`planet-option is-overview ${focusedId === null ? "is-active" : ""}`}
+            type="button"
+            aria-pressed={focusedId === null}
+            onClick={handleOverview}
+          >
+            <span className="planet-dot" style={{ "--planet-accent": "var(--accent-cyan)" } as unknown as React.CSSProperties} />
+            <span>Whole Solar System</span>
+          </button>
           {planets.map((planet) => (
             <button
               key={planet.id}
@@ -367,16 +382,7 @@ export default function App() {
               {planet.parentBodyId && <span className="planet-parent">of Earth</span>}
             </button>
           ))}
-          <button
-            key="overview"
-            className={`planet-option is-overview ${focusedId === null ? "is-active" : ""}`}
-            type="button"
-            aria-pressed={focusedId === null}
-            onClick={handleOverview}
-          >
-            <span className="planet-dot" style={{ "--planet-accent": "var(--accent-cyan)" } as unknown as React.CSSProperties} />
-            <span>Whole Solar System</span>
-          </button>
+
         </div>
       </nav>
 
@@ -387,10 +393,10 @@ export default function App() {
               ? planets.find((planet) => planet.id === focusedId)?.name ?? "Selected body"
               : "Solar System"}
           </span>
-          <span>Illustrative view — not to scale</span>
+          <span>Not to scale</span>
         </div>
         {solarSceneMounted && (
-          <Suspense fallback={<div className="scene-fallback" role="status">Preparing the planetarium…</div>}>
+          <Suspense fallback={null}>
             <SolarSystemScene
               selectedId={selectedId}
               focusedId={focusedId}
@@ -406,10 +412,7 @@ export default function App() {
             />
           </Suspense>
         )}
-        <p className="engine-state">
-          <span className="engine-dot" />
-          {sceneUnavailable ? "2D fallback · select a world" : sceneReady ? (focusedId ? "Drag to orbit · pinch to zoom · Overview to roam" : "Tap a world · drag to orbit · two-finger pan/zoom") : "Loading planetary textures"}
-        </p>
+        {!sceneReady && !sceneUnavailable && <p className="engine-state" role="status">Loading planets…</p>}
       </section>
 
       <section className="explorer-actions" aria-label="Featured experiences">
@@ -423,30 +426,21 @@ export default function App() {
 
       <aside className={`planet-panel ${sheetOpen ? "is-open" : ""}`} aria-label={focusedId ? `${selected.name} details` : "Solar System overview"}>
         <button className="sheet-toggle" type="button" onClick={() => setSheetOpen((open) => !open)} aria-expanded={sheetOpen}>
-          <span>{focusedId ? selected.name : "Solar System"}</span>
-          <span className="sheet-line" aria-hidden="true" />
+          <span>{focusedId ? selected.name : "Solar System"} <small>Details</small></span>
+          <span aria-hidden="true">{sheetOpen ? "−" : "+"}</span>
         </button>
         <div className="panel-content">
-          <p className="panel-index">{focusedId ? selected.kind : "Our planetary system"}</p>
+          {focusedId && <p className="panel-index">{selected.kind}</p>}
           <h1>{focusedId ? selected.name : "Solar System"}</h1>
-          <p className="panel-description">{focusedId ? selected.description : "Explore the Sun, eight planets and Earth's Moon. Tap a world to inspect it, or zoom and pan to travel through the orbital map."}</p>
-          <dl className="fact-grid">
-            <div>
-              <dt>View</dt>
-              <dd>Illustrative</dd>
-            </div>
-            <div>
-              <dt>Scale</dt>
-              <dd>Compressed</dd>
-            </div>
-          </dl>
+          <p className="panel-description">{focusedId ? selected.description : "Explore the Sun, eight planets and Earth's Moon. Select a world to discover more."}</p>
+
           <button
             className="details-button"
             type="button"
             onClick={() => openEducation(focusedId ? "profile" : "labs")}
           >
             {focusedId ? "Body profile" : "Explore science labs"}
-            <span aria-hidden="true">Open</span>
+            <span aria-hidden="true">→</span>
           </button>
           {focusedId && <NarrationControls
             narration={narration}
@@ -506,7 +500,7 @@ export default function App() {
             <button ref={helpCloseRef} className="dialog-close" type="button" onClick={() => { setHelpOpen(false); requestAnimationFrame(() => moreRef.current?.focus()); }} aria-label="Close more tools">
               <Icon name="close" />
             </button>
-            <p className="panel-index">Field guide</p>
+
             <h2 id="help-title">More tools</h2>
             <div className="more-tools">
               <button type="button" onClick={handleAskOpen}>Ask the Universe</button>
@@ -517,12 +511,7 @@ export default function App() {
             </div>
             <h3>Controls & settings</h3>
             <p>Choose a named world or select it in the scene. Drag to orbit and scroll or pinch to zoom.</p>
-            <ul>
-              <li>Navigation is available without voice or camera access.</li>
-              <li>Narration starts only after you press Play or Listen.</li>
-              <li>Planet sizes and distances are compressed for readability.</li>
-              <li>Texture maps are visualisation assets, not scientific measurements.</li>
-            </ul>
+
             <label className="quality-control" htmlFor="quality-level">
               <span>Rendering quality</span>
               <select
@@ -538,8 +527,7 @@ export default function App() {
               </select>
             </label>
             <p id="quality-details" className="quality-details">
-              Automatic begins in Low and adjusts after active-view frame
-              samples. High detail uses 2K maps only for the focused body.
+              Automatic adapts to your device.
             </p>
             <p id="quality-status" className="quality-status" aria-live="polite">
               {`Active: ${qualityPreference === "auto" ? performanceSample?.tier ?? "Low" : qualityPreference}${qualityPreference === "auto" ? " (automatic)" : ""} · ${
@@ -548,12 +536,9 @@ export default function App() {
                   : "waiting for an active-view sample"
               }.`}
             </p>
-            <p className="quality-details">
-              Automatic promotes from Low at 42 fps, steps down below 28 fps,
-              and enables High above 55 fps on capable desktop profiles.
-            </p>
+
             <label className="quality-control" htmlFor="groq-voice">
-              <span>Groq narration voice</span>
+              <span>Narration voice</span>
               <select
                 id="groq-voice"
                 value={narration.groqVoice}
@@ -569,13 +554,12 @@ export default function App() {
                 ))}
               </select>
             </label>
-            <p className="quality-details">
-              The selected voice is used when Groq is configured; browser speech
-              remains the fallback.
-            </p>
-            <p>When configured, Groq receives narration text; otherwise your browser voice is used.</p>
-            <p>Voice navigation is separate from narration. Press Voice, allow microphone access, and say “show Mars”, “start Apollo 11”, “zoom in”, “open labs” or “ask why Saturn has rings”. Spoken questions open a draft for you to review and send. One command is recognised per activation; press Stop to cancel listening.</p>
-            <p>Voice commands currently use English planet names and your browser’s speech-recognition service. This is separate from Groq narration; browser support and speech-data handling vary.</p>
+            <details className="settings-information">
+              <summary>Voice, privacy &amp; scale</summary>
+              <p>Press Voice and say “show Mars”, “start Apollo 11”, “zoom in”, “open labs” or “ask why Saturn has rings”. Spoken questions open as drafts.</p>
+              <p>Voice commands use your browser’s speech service. Narration sends displayed text to Groq when configured, or uses your browser voice. Camera and microphone access are optional.</p>
+              <p>Planet sizes, distances and textures are illustrative, not scientific measurements.</p>
+            </details>
             <p className="credit-line">
               Planetary textures: Solar System Scope, CC BY 4.0.
             </p>
