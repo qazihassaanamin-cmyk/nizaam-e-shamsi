@@ -7,11 +7,12 @@ interface SceneLabelProps {
   className: string;
   text: string;
   onSelect?: () => void;
+  offsetY?: number;
 }
 
 // Unlike a nested React DOM root, this label owns exactly one DOM node and
 // can safely remove it even if the renderer or its parent was already replaced.
-export function SceneLabel({ position = [0, 0, 0], className, text, onSelect }: SceneLabelProps) {
+export function SceneLabel({ position = [0, 0, 0], className, text, onSelect, offsetY = 0 }: SceneLabelProps) {
   const marker = useRef<THREE.Group>(null);
   const element = useRef<HTMLElement | null>(null);
   const projected = useRef(new THREE.Vector3());
@@ -42,7 +43,7 @@ export function SceneLabel({ position = [0, 0, 0], className, text, onSelect }: 
     marker.current.getWorldPosition(projected.current).project(camera);
     const { x, y, z } = projected.current;
     label.style.visibility = z > 1 || z < -1 || Math.abs(x) > 1.1 || Math.abs(y) > 1.1 ? "hidden" : "visible";
-    label.style.transform = `translate(${(x + 1) * size.width / 2}px, ${(1 - y) * size.height / 2}px) translate(-50%, -50%)`;
+    label.style.transform = `translate(${(x + 1) * size.width / 2}px, ${(1 - y) * size.height / 2}px) translate(-50%, calc(-50% + ${offsetY}px))`;
   });
   return <group position={position} ref={marker} />;
 }

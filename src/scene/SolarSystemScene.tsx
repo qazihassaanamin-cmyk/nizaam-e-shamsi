@@ -110,11 +110,11 @@ function MoonOrbitGuide({ earthX }: { earthX: number }) {
   );
 }
 
-function BodyLabel({ body, onSelect }: { body: (typeof bodies)[number]; onSelect?: (id: PlanetId) => void }) {
+function BodyLabel({ body, onSelect, overview }: { body: (typeof bodies)[number]; onSelect?: (id: PlanetId) => void; overview: boolean }) {
   const select = useCallback(() => onSelect?.(body.id), [onSelect, body.id]);
   return (
     <SceneLabel position={[body.distance, body.radius + 0.16, 0]} className="body-scene-label" text={body.name}
-      onSelect={onSelect ? select : undefined} />
+      onSelect={onSelect ? select : undefined} offsetY={overview ? (body.id === "sun" || body.id === "venus" ? -17 : 17) : 0} />
   );
 }
 
@@ -155,6 +155,7 @@ function SceneContents({
 }: SolarSystemSceneProps & { pageVisible: boolean }) {
   const { camera, size, setDpr } = useThree();
   const controls = useRef<OrbitControlsImpl>(null);
+  const orbitGuides = useRef<THREE.Group>(null);
   const cameraGoal = useRef<{ position: THREE.Vector3; target: THREE.Vector3 } | null>(null);
   const lastZoomRequest = useRef(0);
   const performanceAccumulator = useRef({ elapsed: 0, frames: 0 });
@@ -305,6 +306,9 @@ function SceneContents({
   }, [camera, focusedId, maxDistance, minDistance, zoomRequest]);
 
   useFrame((_, delta) => {
+    if (orbitGuides.current && controls.current) {
+      orbitGuides.current.visible = !focusedId || camera.position.distanceTo(controls.current.target) > 5;
+    }
     if (document.visibilityState === "visible") {
       const sample = performanceAccumulator.current;
       sample.elapsed += delta;
@@ -356,7 +360,7 @@ function SceneContents({
   return (
     <>
       <fog attach="fog" args={["#050811", Math.max(85, overviewDistance + systemRadius), Math.max(125, overviewDistance + systemRadius * 3)]} />
-      <ambientLight intensity={0.22} />
+      <ambientLight intensity={0.48} />
       <pointLight position={[0, 0, 0]} intensity={70} distance={45} decay={1.7} color="#fff0d6" />
       <Stars
         radius={70}
@@ -374,10 +378,11 @@ function SceneContents({
         }
       />
 
-      {showOrbitGuides &&
-        bodies
+      {showOrbitGuides && <group ref={orbitGuides}>
+        {bodies
           .filter((body) => body.id !== "sun" && body.id !== "moon")
           .map((body) => <OrbitGuide key={`orbit-${body.id}`} radius={body.distance} />)}
+      </group>}
       {showOrbitGuides &&
         (!focusedId || focusedId === "earth" || focusedId === "moon") &&
         earthBody && moonBody && (
@@ -387,9 +392,9 @@ function SceneContents({
       {bodies.map((body) => (
         <group key={body.id} rotation={[0, bodyPhase(body.id), 0]}>
           {showBodyLabels &&
-            (body.id !== "moon" || body.id === labelFocusId ||
+            (body.id !== "moon" || (focusedId !== null && (body.id === labelFocusId ||
               body.parentBodyId === labelFocusId ||
-              labelFocusBody?.parentBodyId === body.id) && <BodyLabel body={body} onSelect={onSelect} />}
+              labelFocusBody?.parentBodyId === body.id))) && <BodyLabel body={body} onSelect={onSelect} overview={!focusedId} />}
           {(!focusedId || backgroundTexturesReady || body.id === focusedId || body.id === "sun" ||
              body.parentBodyId === focusedId || focusedBody?.parentBodyId === body.id) ? <SceneAssetBoundary
             key={`${body.id}-${body.id === focusedId || body.id === "sun" ? qualityTier : "low"}`}

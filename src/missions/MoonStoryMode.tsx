@@ -244,7 +244,7 @@ function EarthMarker({ textured = true }: { textured?: boolean }) {
 function EarthSurface() {
   const map=useTexture("/assets/textures/1k_earth_daymap.jpg");
   map.colorSpace=THREE.SRGBColorSpace;
-  return <mesh rotation={[.1,1.1,-.15]}><sphereGeometry args={[.725,48,32]} /><meshStandardMaterial map={map} roughness={.82} /></mesh>;
+  return <mesh rotation={[.1,-.7,-.15]}><sphereGeometry args={[.725,48,32]} /><meshStandardMaterial map={map} roughness={.82} emissiveMap={map} emissive="#ffffff" emissiveIntensity={.15} /></mesh>;
 }
 
 function orbitPosition(t: number, radius = 1.94) {
@@ -330,14 +330,14 @@ function MissionCamera({ scene }: { scene: StoryScene }) {
     } else if (scene === "lunar-orbit" || scene === "crewed-orbit") {
       target.set(2.1,0,0); offset.set(.3,1.3,7.5);
     } else if (scene === "translunar-route") {
-      target.set(.05,.15,0); offset.set(.1,.6,10.2);
+      target.set(.05,.15,0); offset.set(.1,.6,8.5);
     } else if (scene === "ascent-rendezvous") {
       target.set(.6,.45,0); offset.set(.5,1.2,8);
     } else if (scene === "earth-return") {
       target.set(-.6,.2,0); offset.set(.2,1.2,7.5);
     }
     const aspect = size.width / Math.max(size.height,1);
-    offset.multiplyScalar(Math.max(1,.95/Math.max(aspect,.35)));
+    offset.multiplyScalar(Math.max(1,(scene === "translunar-route" ? 1.12 : .95)/Math.max(aspect,.35)));
     camera.position.copy(target).add(offset);
     camera.lookAt(target);
     if (controls.current) { controls.current.target.copy(target); controls.current.update(); }
@@ -404,7 +404,7 @@ function StorySceneContent({ scene, motionRun }: { scene: StoryScene; motionRun:
   return (
     <>
       <color attach="background" args={[surface ? "#000000" : showSaturnV ? "#477b9c" : "#040811"]} />
-      <ambientLight intensity={surface ? .22 : .32} />
+      <ambientLight intensity={surface ? .22 : .42} />
       <directionalLight position={surface ? [-5, 4, 2.7] : [-4, 3.5, 5]} intensity={surface ? 3.1 : 1.65} color="#fff5e3"
         castShadow={surface} shadow-mapSize={[1024,1024]} shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={5} shadow-camera-bottom={-5} shadow-bias={-.0005} />
       {!surface && !showSaturnV && <Stars radius={36} depth={22} count={330} factor={1.2} saturation={0} fade speed={0} />}
