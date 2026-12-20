@@ -58,45 +58,52 @@ class StoryModelBoundary extends Component<ModelBoundaryProps, ModelBoundaryStat
   }
 }
 
-function StoryMoon() {
+function StoryMoon({ radius = 1.42 }: { radius?: number }) {
   const texture = useTexture("/assets/textures/1k_moon.jpg");
   texture.colorSpace = THREE.SRGBColorSpace;
   return (
     <mesh position={[2.1, -0.05, 0]} rotation={[0.08, -0.6, 0]}>
-      <sphereGeometry args={[1.42, 64, 48]} />
+      <sphereGeometry args={[radius, 64, 48]} />
       <meshStandardMaterial map={texture} roughness={1} />
     </mesh>
   );
 }
 
-function StoryMoonFallback() {
+function StoryMoonFallback({ radius = 1.42 }: { radius?: number }) {
   return (
     <mesh position={[2.1, -0.05, 0]} rotation={[0.08, -0.6, 0]}>
-      <sphereGeometry args={[1.42, 48, 36]} />
+      <sphereGeometry args={[radius, 48, 36]} />
       <meshStandardMaterial color="#777a78" roughness={1} />
     </mesh>
   );
 }
 
-function OriginalColumbiaApproximation({ position = [0.65, 0.35, 0] as [number, number, number] }) {
+// Original schematic CSM: silver service module, tapered command capsule,
+ // dark SPS engine bell, radiator bays, RCS clusters and antenna.
+function OriginalColumbiaApproximation({ position = [0, 0, 0] as [number, number, number], scale = 1 }: { position?: [number, number, number]; scale?: number }) {
   return (
-    <group position={position} rotation={[0.05, -0.22, 0.18]}>
-      <mesh rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.24, 0.24, 0.7, 24]} />
-        <meshStandardMaterial color="#b9c3c6" metalness={0.52} roughness={0.45} />
-      </mesh>
-      <mesh position={[0.49, 0, 0]} rotation={[0, 0, -Math.PI / 2]}>
-        <coneGeometry args={[0.24, 0.38, 20]} />
-        <meshStandardMaterial color="#d4c7a6" metalness={0.28} roughness={0.42} />
-      </mesh>
-      <mesh position={[-0.51, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.2, 0.23, 0.34, 20]} />
-        <meshStandardMaterial color="#a4adaf" metalness={0.44} roughness={0.51} />
-      </mesh>
-      <mesh position={[-0.74, 0.19, 0.06]}>
-        <boxGeometry args={[0.14, 0.03, 0.12]} />
-        <meshStandardMaterial color="#aeb8ba" metalness={0.42} roughness={0.48} />
-      </mesh>
+    <group position={position} scale={scale}>
+      <group rotation={[0.08, -0.18, 0.08]}>
+        <mesh rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[.32,.32,1.02,32]} />
+          <meshStandardMaterial color="#a8b1b7" metalness={.38} roughness={.52} />
+        </mesh>
+        {[0,1,2,3,4,5].map(i => <group key={i} rotation={[i*Math.PI/3,0,0]}>
+          <mesh position={[-.04,.326,0]}><boxGeometry args={[.67,.018,.23]} /><meshStandardMaterial color={i%2 ? "#737d84" : "#d1d6d6"} roughness={.63} metalness={.18} /></mesh>
+          <mesh position={[.43,.36,0]}><boxGeometry args={[.13,.12,.13]} /><meshStandardMaterial color="#414a50" roughness={.67} /></mesh>
+          <mesh position={[.43,.43,0]}><cylinderGeometry args={[.026,.03,.07,8]} /><meshStandardMaterial color="#b8bfc0" roughness={.6} /></mesh>
+        </group>)}
+        <mesh position={[.50,0,0]} rotation={[0,0,-Math.PI/2]}><cylinderGeometry args={[.32,.32,.065,32]} /><meshStandardMaterial color="#44454a" roughness={.7} /></mesh>
+        <mesh position={[.79,0,0]} rotation={[0,0,-Math.PI/2]}><cylinderGeometry args={[.083,.32,.51,32]} /><meshStandardMaterial color="#d1cec5" metalness={.28} roughness={.48} /></mesh>
+        <mesh position={[1.065,0,0]} rotation={[0,0,-Math.PI/2]}><cylinderGeometry args={[.065,.083,.06,16]} /><meshStandardMaterial color="#a4afb6" roughness={.55} /></mesh>
+        {[-1,1].map(side => <mesh key={side} position={[.80,.128,side*.172]} rotation={[side*.3,0,-.45]}><boxGeometry args={[.115,.065,.018]} /><meshStandardMaterial color="#283c4a" roughness={.32} /></mesh>)}
+        <mesh position={[-.71,0,0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.29,.11,.39,32,1,true]} /><meshStandardMaterial color="#3d4447" metalness={.18} roughness={.75} side={THREE.DoubleSide} /></mesh>
+        <mesh position={[-.91,0,0]} rotation={[0,0,Math.PI/2]}><torusGeometry args={[.285,.022,8,32]} /><meshStandardMaterial color="#8c9090" roughness={.65} /></mesh>
+        <group position={[-.45,-.39,.2]} rotation={[.5,.35,.25]}>
+          <mesh><cylinderGeometry args={[.024,.024,.3,8]} /><meshStandardMaterial color="#b9bec0" /></mesh>
+          <mesh position={[0,-.18,0]} rotation={[Math.PI/2,0,0]}><sphereGeometry args={[.16,20,12,0,Math.PI*2,0,Math.PI/3]} /><meshStandardMaterial color="#b2bcc4" roughness={.6} side={THREE.DoubleSide} /></mesh>
+        </group>
+      </group>
     </group>
   );
 }
@@ -224,65 +231,48 @@ function normalizeModel(source: THREE.Group, size: number) {
   return clone;
 }
 
-function EarthMarker() {
-  return (
-    <mesh position={[-2.25, -0.12, 0]}>
-      <sphereGeometry args={[0.35, 32, 24]} />
-      <meshStandardMaterial color="#537e98" roughness={0.78} />
-    </mesh>
-  );
+function EarthMarker({ textured = true }: { textured?: boolean }) {
+  return <group position={[-2.55,-.12,0]}>
+    <mesh><sphereGeometry args={[.72,48,32]} /><meshStandardMaterial color="#356da1" roughness={.88} /></mesh>
+    {textured && <Suspense fallback={null}><EarthSurface /></Suspense>}
+    {!textured && <SceneLabel position={[0,.92,0]} className="story-fallback-label" text="Earth map unavailable" />}
+    <mesh scale={1.025}><sphereGeometry args={[.72,32,24]} /><meshBasicMaterial color="#79bbec" transparent opacity={.09} side={THREE.BackSide} depthWrite={false} /></mesh>
+    <SceneLabel position={[0,-.9,0]} className="body-scene-label" text="Earth" />
+  </group>;
+}
+
+function EarthSurface() {
+  const map=useTexture("/assets/textures/1k_earth_daymap.jpg");
+  map.colorSpace=THREE.SRGBColorSpace;
+  return <mesh rotation={[.1,1.1,-.15]}><sphereGeometry args={[.725,48,32]} /><meshStandardMaterial map={map} roughness={.82} /></mesh>;
+}
+
+function orbitPosition(t: number, radius = 1.94) {
+  const angle=Math.PI*2*t;
+  return new THREE.Vector3(2.1+radius*Math.cos(angle), -.05+radius*.65*Math.sin(angle), radius*.76*Math.sin(angle));
+}
+
+function travelCurve(returnRoute = false) {
+  const points = [
+    new THREE.Vector3(-1.83,.18,0),
+    new THREE.Vector3(-1.05,.81,.08),
+    new THREE.Vector3(-.1,1.16,.21),
+    orbitPosition(.34,1.25),
+  ];
+  if (returnRoute) points.reverse();
+  return new THREE.CatmullRomCurve3(points);
 }
 
 function RouteLine({ returnRoute = false }: { returnRoute?: boolean }) {
-  const geometry = useMemo(() => {
-    const points = returnRoute
-      ? [
-          new THREE.Vector3(2.1, 0.1, 0),
-          new THREE.Vector3(1.05, 1.05, 0),
-          new THREE.Vector3(-0.2, 0.88, 0),
-          new THREE.Vector3(-1.35, 0.32, 0),
-          new THREE.Vector3(-2.25, -0.1, 0),
-        ]
-      : [
-          new THREE.Vector3(-2.25, -0.1, 0),
-          new THREE.Vector3(-1.35, 0.42, 0),
-          new THREE.Vector3(-0.2, 0.9, 0),
-          new THREE.Vector3(1.05, 0.98, 0),
-          new THREE.Vector3(2.1, 0.1, 0),
-        ];
-    const curvePoints = new THREE.CatmullRomCurve3(points).getPoints(96);
-    const segments: THREE.Vector3[] = [];
-    for (let index = 0; index < curvePoints.length - 1; index += 1) {
-      segments.push(curvePoints[index], curvePoints[index + 1]);
-    }
-    return new THREE.BufferGeometry().setFromPoints(segments);
-  }, [returnRoute]);
+  const geometry = useMemo(() => new THREE.BufferGeometry().setFromPoints(travelCurve(returnRoute).getPoints(96).flatMap((point,i,points)=>i===0?[]:[points[i-1],point])), [returnRoute]);
   useEffect(() => () => geometry.dispose(), [geometry]);
-
-  return (
-    <lineSegments geometry={geometry} raycast={() => null}>
-      <lineBasicMaterial color="#e4c18b" transparent opacity={0.62} />
-    </lineSegments>
-  );
+  return <lineSegments geometry={geometry} raycast={() => null}><lineBasicMaterial color="#e4c18b" transparent opacity={.8} /></lineSegments>;
 }
 
-function LunarOrbitGuide() {
-  const geometry = useMemo(() => {
-    const curve = new THREE.EllipseCurve(-0.2, 0.12, 1.15, 0.4, 0, Math.PI * 2, false, 0);
-    const points = curve.getPoints(128).map((point) => new THREE.Vector3(point.x, point.y, -0.05));
-    const segments: THREE.Vector3[] = [];
-    for (let index = 0; index < points.length - 1; index += 1) {
-      segments.push(points[index], points[index + 1]);
-    }
-    return new THREE.BufferGeometry().setFromPoints(segments);
-  }, []);
+function LunarOrbitGuide({ radius = 1.94 }: { radius?: number }) {
+  const geometry=useMemo(() => new THREE.BufferGeometry().setFromPoints(Array.from({length:128},(_,i)=>[orbitPosition(i/128,radius),orbitPosition((i+1)/128,radius)]).flat()),[radius]);
   useEffect(() => () => geometry.dispose(), [geometry]);
-
-  return (
-    <lineSegments geometry={geometry} raycast={() => null}>
-      <lineBasicMaterial color="#8eb9c4" transparent opacity={0.48} />
-    </lineSegments>
-  );
+  return <lineSegments geometry={geometry} raycast={() => null}><lineBasicMaterial color="#8eb9c4" transparent opacity={.72} /></lineSegments>;
 }
 
 function SurfaceScienceMarker() {
@@ -338,7 +328,9 @@ function MissionCamera({ scene }: { scene: StoryScene }) {
     } else if (scene === "saturn-v-launch") {
       offset.set(2.3,1.1,9.8);
     } else if (scene === "lunar-orbit" || scene === "crewed-orbit") {
-      target.set(.8,.45,0); offset.set(.3,1.9,6.8);
+      target.set(2.1,0,0); offset.set(.3,1.3,7.5);
+    } else if (scene === "translunar-route") {
+      target.set(.05,.15,0); offset.set(.1,.6,10.2);
     } else if (scene === "ascent-rendezvous") {
       target.set(.6,.45,0); offset.set(.5,1.2,8);
     } else if (scene === "earth-return") {
@@ -353,16 +345,18 @@ function MissionCamera({ scene }: { scene: StoryScene }) {
   return <OrbitControls ref={controls} makeDefault enablePan={false} minDistance={3.4} maxDistance={25} maxPolarAngle={surface ? Math.PI/2-.04 : Math.PI-.1} enableDamping={!window.matchMedia("(prefers-reduced-motion: reduce)").matches} />;
 }
 
-const motionStages = new Set<StoryScene>(["saturn-v-launch", "translunar-route", "eagle-descent", "ascent-rendezvous", "earth-return"]);
+const motionStages = new Set<StoryScene>(["saturn-v-launch", "translunar-route", "lunar-orbit", "crewed-orbit", "eagle-descent", "ascent-rendezvous", "earth-return"]);
 
 function MissionMotion({ scene, run, children }: { scene: StoryScene; run: number; children: ReactNode }) {
   const group = useRef<THREE.Group>(null);
   const elapsed = useRef(0);
   const plume = useRef<THREE.Group>(null);
   const reduced = useRef(false);
+  const transitCurve = useMemo(() => travelCurve(), []);
   useEffect(() => {
     elapsed.current = 0;
     group.current?.position.set(0,0,0);
+    group.current?.rotation.set(0,0,0);
     if (plume.current) plume.current.visible = false;
     reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }, [run, scene]);
@@ -378,7 +372,14 @@ function MissionMotion({ scene, run, children }: { scene: StoryScene; run: numbe
       }
     }
     if (scene === "eagle-descent") group.current.position.y = -1.1 * t;
-    if (scene === "translunar-route") group.current.position.set(-1.5 + t * 2.5, .1 * Math.sin(t * Math.PI), 0);
+    if (scene === "translunar-route") {
+      const point = transitCurve.getPoint(t);
+      group.current.position.copy(point).sub(transitCurve.getPoint(.52));
+    }
+    if (scene === "lunar-orbit" || scene === "crewed-orbit") {
+      group.current.position.copy(orbitPosition(.32+t)).sub(orbitPosition(.32));
+
+    }
     if (scene === "ascent-rendezvous") group.current.position.set(-.9 + t * .9, -.65 + t * .65, 0);
     if (scene === "earth-return") group.current.position.set(1.2 - t * 2.4, .3 * Math.sin(t * Math.PI), 0);
   });
@@ -394,7 +395,7 @@ function StorySceneContent({ scene, motionRun }: { scene: StoryScene; motionRun:
   const surface = scene === "lunar-landing" || scene === "eagle-descent" || scene === "surface-work";
   const usesMoon = !surface && scene !== "saturn-v-launch" && scene !== "earth-return";
   const orbitScene = scene === "lunar-orbit" || scene === "lunar-mapping" || scene === "crewed-orbit" || scene === "rehearsal" || scene === "translunar-route" || scene === "ascent-rendezvous";
-  const routeScene = scene === "translunar-route" || scene === "ascent-rendezvous" || scene === "earth-return";
+  const routeScene = scene === "translunar-route" || scene === "earth-return";
   const showSaturnV = scene === "saturn-v-launch";
   const showLunarModule = scene === "rehearsal" || surface;
   const showRoboticProbe = scene === "robotic-flyby" || scene === "far-side-imaging" || scene === "ranger-imaging" || scene === "robotic-landing" || scene === "lunar-mapping";
@@ -403,19 +404,19 @@ function StorySceneContent({ scene, motionRun }: { scene: StoryScene; motionRun:
   return (
     <>
       <color attach="background" args={[surface ? "#000000" : showSaturnV ? "#477b9c" : "#040811"]} />
-      <ambientLight intensity={surface ? .22 : .42} />
-      <directionalLight position={surface ? [-5, 4, 2.7] : [-4, 3.5, 5]} intensity={surface ? 3.1 : 2.2} color="#fff5e3"
+      <ambientLight intensity={surface ? .22 : .32} />
+      <directionalLight position={surface ? [-5, 4, 2.7] : [-4, 3.5, 5]} intensity={surface ? 3.1 : 1.65} color="#fff5e3"
         castShadow={surface} shadow-mapSize={[1024,1024]} shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={5} shadow-camera-bottom={-5} shadow-bias={-.0005} />
       {!surface && !showSaturnV && <Stars radius={36} depth={22} count={330} factor={1.2} saturation={0} fade speed={0} />}
       {surface && <LunarTerrain />}
       {usesMoon && (
-        <StoryModelBoundary name="Moon texture" fallback={<StoryMoonFallback />}>
-          <Suspense fallback={<StoryMoonFallback />}>
-            <StoryMoon />
+        <StoryModelBoundary name="Moon texture" fallback={<StoryMoonFallback radius={scene === "translunar-route" ? .87 : 1.42} />}>
+          <Suspense fallback={<StoryMoonFallback radius={scene === "translunar-route" ? .87 : 1.42} />}>
+            <StoryMoon radius={scene === "translunar-route" ? .87 : 1.42} />
           </Suspense>
         </StoryModelBoundary>
       )}
-      {(scene === "moon-observation" || scene === "earth-return" || routeScene) && <EarthMarker />}
+      {(scene === "moon-observation" || scene === "earth-return" || routeScene) && <StoryModelBoundary name="Earth texture" fallback={<EarthMarker textured={false} />}><EarthMarker /></StoryModelBoundary>}
       {showRoboticProbe && <RoboticProbe style={scene === "robotic-landing" ? 1 : scene === "ranger-imaging" ? 2 : 0} />}
       {showSaturnV && <mesh position={[0,-2.82,0]}><cylinderGeometry args={[2.6,2.8,.14,48]} /><meshStandardMaterial color="#54616a" roughness={.95} /></mesh>}
       {showSaturnV && (
@@ -433,19 +434,21 @@ function StorySceneContent({ scene, motionRun }: { scene: StoryScene; motionRun:
           </Suspense>
         </StoryModelBoundary></MissionMotion>
       )}
-      {(scene === "crewed-orbit" || scene === "lunar-orbit" || scene === "rehearsal") && (
-        <OriginalColumbiaApproximation position={[0.2, 1.65, 0.1]} />
+      {(scene === "crewed-orbit" || scene === "lunar-orbit") && (
+        <MissionMotion scene={scene} run={motionRun}><OriginalColumbiaApproximation position={orbitPosition(.32).toArray()} scale={.51} /></MissionMotion>
       )}
-      {scene === "translunar-route" && <MissionMotion scene={scene} run={motionRun}><OriginalColumbiaApproximation position={[0.45,0.82,0.15]} /></MissionMotion>}
+      {scene === "rehearsal" && <OriginalColumbiaApproximation position={[0.2,1.65,.1]} scale={.64} />}
+      {scene === "translunar-route" && <MissionMotion scene={scene} run={motionRun}><OriginalColumbiaApproximation position={travelCurve().getPoint(.52).toArray()} scale={.50} /></MissionMotion>}
       {scene === "earth-return" && <MissionMotion scene={scene} run={motionRun}>
         <group position={[.55,.5,.1]} rotation={[.2,0,-.7]}>
           <mesh><cylinderGeometry args={[.1,.48,.65,32]} /><meshStandardMaterial color="#bbc6ca" metalness={.4} roughness={.5} /></mesh>
           <mesh position={[0,-.34,0]}><cylinderGeometry args={[.48,.44,.06,32]} /><meshStandardMaterial color="#3b3027" roughness={.9} /></mesh>
         </group>
       </MissionMotion>}
-      {scene === "ascent-rendezvous" && <OriginalColumbiaApproximation position={[0.45,0.82,0.15]} />}
+      {scene === "ascent-rendezvous" && <OriginalColumbiaApproximation position={[0.45,0.82,0.15]} scale={.65} />}
       {scene === "ascent-rendezvous" && <MissionMotion scene={scene} run={motionRun}><ApolloLunarModuleApproximation ascentOnly position={[-.65,.82,.1]} /></MissionMotion>}
-      {orbitScene && <LunarOrbitGuide />}
+      {orbitScene && <LunarOrbitGuide radius={scene === "translunar-route" ? 1.25 : 1.94} />}
+      {usesMoon && <SceneLabel position={[2.1,scene === "translunar-route" ? -1.15 : -1.68,0]} className="body-scene-label" text="Moon" />}
       {routeScene && <RouteLine returnRoute={returnRoute} />}
       {scene === "surface-work" && <group position={[1.15,-.05,.65]}><SurfaceScienceMarker /></group>}
       {scene === "robotic-landing" && <SurfaceScienceMarker />}

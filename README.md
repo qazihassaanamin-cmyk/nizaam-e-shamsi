@@ -293,3 +293,10 @@ astronomical coordinates. All worlds receive lightweight real surface maps
 after the focused planet has had a short loading head start; the selected
 planet can use a higher-quality map. Saturn's rings remain visible even in
 the temporary fallback. Orbit guides and labels can still be toggled in More.
+
+Apollo's outbound route now uses the real Earth surface map and a more
+detailed original CSM schematic (command capsule, equipment panels,
+thrusters, antenna and engine bell). The compressed route ends at the
+Moon-centered orbit guide; the lunar orbit stage has its own replayable
+animation. Neither the craft dimensions nor the orbit geometry are mission
+telemetry or to scale. 

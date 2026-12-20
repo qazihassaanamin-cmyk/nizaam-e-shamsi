@@ -140,3 +140,8 @@ The Hand Landmarker model is still fetched from its official Google storage
 endpoint only after permission. No model file is newly redistributed.
 Apollo launch pad, exhaust and return capsule are original lightweight
 Three.js geometry, clearly illustrative. NASA GLBs and photo credits are unchanged.
+
+The enhanced Columbia CSM, thruster clusters, radiator panels and antenna
+are authored procedural Three.js geometry, not downloaded NASA models.
+Earth uses the existing credited Earth day map; the Moon uses the existing
+credited lunar map.
