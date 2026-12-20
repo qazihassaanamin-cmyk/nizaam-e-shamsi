@@ -18,11 +18,11 @@ interface HandTrackingControlsProps {
 }
 
 const MEDIAPIPE_WASM_URL =
-  "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.17/wasm";
+  "/assets/mediapipe/wasm";
 const HAND_LANDMARKER_MODEL_URL =
   "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
 const DETECTION_INTERVAL_MS = 120;
-const SLOW_INFERENCE_MS = 240;
+const SLOW_INFERENCE_MS = 450;
 
 function getErrorMessage(error: unknown) {
   if (error instanceof Error) {
@@ -183,6 +183,7 @@ export function HandTrackingControls({
       let lastDetectionAt = 0;
       let slowInferenceCount = 0;
       let measuredInferenceCount = 0;
+      let detectionInterval = DETECTION_INTERVAL_MS;
       const detectFrame = (now: number) => {
         if (!sessions.owns(attempt)) return;
         frame = requestAnimationFrame(detectFrame);
@@ -192,13 +193,16 @@ export function HandTrackingControls({
         }
         if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA ||
             video.currentTime === lastVideoTime ||
-            now - lastDetectionAt < DETECTION_INTERVAL_MS) return;
+            now - lastDetectionAt < detectionInterval) return;
         lastVideoTime = video.currentTime;
         lastDetectionAt = now;
         try {
           const startedAt = performance.now();
           const result = landmarker.detectForVideo(video, startedAt);
           const inferenceTime = performance.now() - startedAt;
+          // Give the renderer time between synchronous inferences, instead of
+          // continuously occupying the UI thread on a mid-range phone.
+          detectionInterval = Math.min(450, Math.max(DETECTION_INTERVAL_MS, inferenceTime * 2.5));
           if (++measuredInferenceCount > 4) {
             slowInferenceCount = inferenceTime > SLOW_INFERENCE_MS ? slowInferenceCount + 1 : 0;
             if (slowInferenceCount >= 4) {

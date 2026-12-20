@@ -111,12 +111,10 @@ function narrationApi(environment: Record<string, string>): Plugin {
 
 // Draco-compressed NASA GLBs must decode even if a third-party CDN is blocked.
 // Ship the pinned Three.js decoder only on demand, using the package's exact files.
-function localDraco(): Plugin {
-  const base = "/assets/decoders/draco/";
-  const source = resolve("node_modules/three/examples/jsm/libs/draco/gltf");
-  const files = ["draco_decoder.js", "draco_decoder.wasm", "draco_wasm_wrapper.js"];
+function localRuntimeFiles(name: string, base: string, packagePath: string, files: string[]): Plugin {
+  const source = resolve(packagePath);
   return {
-    name: "local-draco",
+    name,
     configureServer(server) {
       server.middlewares.use(base, (req, res, next) => {
         const name = req.url?.split("?")[0]?.replace(/^\//, "") ?? "";
@@ -137,7 +135,13 @@ export default defineConfig(({ mode }) => {
   const environment = loadEnv(mode, process.cwd(), "");
   const askPort = process.env.ASK_PORT || environment.ASK_PORT || "3001";
   return {
-    plugins: [react(), narrationApi(environment), localDraco()],
+    plugins: [
+      react(), narrationApi(environment),
+      localRuntimeFiles("local-draco", "/assets/decoders/draco/", "node_modules/three/examples/jsm/libs/draco/gltf",
+        ["draco_decoder.js", "draco_decoder.wasm", "draco_wasm_wrapper.js"]),
+      localRuntimeFiles("local-mediapipe-wasm", "/assets/mediapipe/wasm/", "node_modules/@mediapipe/tasks-vision/wasm",
+        ["vision_wasm_internal.js", "vision_wasm_internal.wasm", "vision_wasm_nosimd_internal.js", "vision_wasm_nosimd_internal.wasm"]),
+    ],
     server: {
       proxy: {
         "/api/ask": {
