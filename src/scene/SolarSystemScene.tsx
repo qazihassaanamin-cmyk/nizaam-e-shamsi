@@ -127,7 +127,7 @@ function computeOverviewCamera({
   const fovRad = (40 * Math.PI) / 180;
   const halfTan = Math.tan(fovRad / 2);
   const margin = 1.3;
-  const length = (span * margin) / (2 * halfTan * aspect);
+  const length = (span * margin) / (2 * halfTan * Math.min(aspect, 2));
   const height = length * 0.3;
   const depth = Math.sqrt(Math.max(length * length - height * height, 0));
   return {
@@ -154,7 +154,6 @@ function SceneContents({
   const lastZoomRequest = useRef(0);
   const performanceAccumulator = useRef({ elapsed: 0, frames: 0 });
   const isMobile = size.width < 600;
-  const compactMobile = isMobile && size.height <= 800;
   const prefersReducedMotion = usePrefersReducedMotion();
   const [qualityTier, setQualityTier] = useState<QualityTier>(
     qualityPreference === "auto" ? "low" : qualityPreference,
@@ -186,7 +185,7 @@ function SceneContents({
         0.45,
       )
     : 1.4;
-  const maxDistance = isMobile ? 78 : 38;
+  const maxDistance = Math.max(isMobile ? 78 : 38, systemSpan * 1.5 / Math.max(size.width / Math.max(size.height, 1), .25));
 
   useEffect(() => {
     setQualityTier(qualityPreference === "auto" ? "low" : qualityPreference);
@@ -242,30 +241,23 @@ function SceneContents({
       return;
     }
 
-    const zoomFactor = isMobile
-      ? body.id === "saturn"
-        ? compactMobile ? 20.5 : 18.7
-        : compactMobile ? 9.5 : 8.25
-      : 6.4;
-    const target = new THREE.Vector3(
-      body.distance + (isMobile ? 0 : body.radius * 0.8),
-      isMobile
-        ? body.id === "saturn"
-        ? -body.radius * (compactMobile ? 2.8 : 2.25)
-          : -body.radius * 1.1 - (compactMobile ? 0.1 : 0)
-        : 0,
-      0,
-    );
+    const aspect = Math.max(size.width / Math.max(size.height, 1), 0.25);
+    const halfTan = Math.tan(THREE.MathUtils.degToRad(20)) * Math.min(1, aspect);
+    const radius = body.radius * (body.id === "saturn" ? 2.05 : 1.04);
+    // The canvas is the usable viewport, not a full-screen layer under the UI.
+    const distance = Math.max(radius * 1.45 / halfTan, minDistance * 1.1);
+    const target = new THREE.Vector3(body.distance, 0, 0);
+    // View toward the illuminated hemisphere, leaving a clear terminator.
+    const direction = new THREE.Vector3(body.id === "sun" ? 0 : -0.42, 0.22, 1).normalize();
     cameraGoal.current = {
-      position: target.clone().add(new THREE.Vector3(0, body.radius * 2, body.radius * zoomFactor)),
+      position: target.clone().addScaledVector(direction, distance),
       target,
     };
   }, [
     camera,
-    compactMobile,
     focusedId,
-    isMobile,
     size,
+    minDistance,
     systemCenterX,
     systemSpan,
     earthBody?.radius,
@@ -286,7 +278,7 @@ function SceneContents({
 
     const goal = cameraGoal.current;
     const target = goal?.target ?? controls.current.target.clone();
-    const position = goal?.position ?? camera.position.clone();
+    const position = goal?.position.clone() ?? camera.position.clone();
     const offset = position.sub(target);
     const nextDistance = THREE.MathUtils.clamp(
       offset.length() * (zoomRequest.direction === "in" ? 0.75 : 1 / 0.75),
@@ -428,7 +420,7 @@ function SceneContents({
         makeDefault
         target={[systemCenterX, 0, 0]}
         enablePan={false}
-        enableDamping
+        enableDamping={!prefersReducedMotion}
         dampingFactor={0.08}
         minDistance={minDistance}
         maxDistance={maxDistance}
@@ -480,7 +472,7 @@ export function SolarSystemScene(props: SolarSystemSceneProps) {
   return (
     <Canvas
       className="solar-canvas"
-      camera={{ position: [6.9, 10.5, 30], fov: 40, near: 0.1, far: 120 }}
+      camera={{ position: [6.9, 10.5, 30], fov: 40, near: 0.05, far: 180 }}
       dpr={[0.75, 1.5]}
       frameloop={pageVisible ? "always" : "never"}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
