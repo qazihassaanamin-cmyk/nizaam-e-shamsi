@@ -4023,3 +4023,16 @@ button.body-scene-label:hover, button.body-scene-label:focus-visible { border-co
   color: var(--accent-cyan);
   background: rgba(126,220,232,.08);
 }
+@media (max-width: 680px) {
+  .moon-story-header-actions button {
+    white-space: normal;
+    line-height: 1.2;
+    max-width: 100px;
+  }
+}
+@media (max-width: 380px) {
+  .moon-story-header-actions button {
+    max-width: 76px;
+    font-size: .68rem;
+  }
+}

@@ -14,6 +14,7 @@ with sync_playwright() as p:
     page.goto(os.environ.get("QA_URL","http://127.0.0.1:4189"))
     page.locator(".apollo-entry").click()
     expect(page.get_by_role("button",name="Reset view",exact=True)).to_be_enabled()
+    assert page.locator(".moon-story-exit").evaluate("(el)=>el.scrollWidth<=el.clientWidth+1")
     main = page.locator(".moon-story-main")
     main.evaluate("(el)=>el.scrollTop=el.scrollHeight")
     assert main.evaluate("(el)=>el.scrollTop") > 0
