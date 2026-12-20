@@ -3977,3 +3977,16 @@ button:focus-visible {
 .static-scene-fallback h2 { color: var(--text-primary); font-size: 1.1rem; margin: 12px 0 4px; }
 .static-scene-fallback p { font-size: .8rem; line-height: 1.45; margin: 4px 0; }
 .static-planet-map { width: min(100%,340px); max-height: 180px; object-fit: contain; border-radius: 9px; border: 1px solid var(--line-subtle); }
+
+/* Mission Control additions: contextual guide and interactive science labs. */
+.ask-context { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; padding: .65rem 1rem; border-bottom:1px solid var(--line-subtle); color:var(--text-secondary); font-size:.8rem; }
+.ask-context input { accent-color:var(--accent-cyan); width:18px; height:18px; }
+.ask-context strong { color:var(--accent-cyan); }
+.lab-experiment { border:1px solid var(--line-subtle); border-radius:12px; background:rgba(18,38,51,.55); padding:14px; margin:12px 0; }
+.lab-experiment label { display:flex; justify-content:space-between; gap:10px; align-items:center; }
+.lab-experiment input[type="range"] { width:100%; accent-color:var(--accent-cyan); margin:14px 0; }
+.lab-experiment p { margin:.5rem 0; }
+.lab-experiment strong { color:var(--accent-cyan); }
+.mission-motion-controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-top:1px solid var(--line-subtle); font-size:.7rem; color:var(--text-secondary); }
+.mission-motion-controls button { background:rgba(126,220,232,.12); color:var(--accent-cyan); border:1px solid rgba(126,220,232,.4); border-radius:7px; min-height:36px; padding:6px 10px; font:inherit; font-weight:600; cursor:pointer; }
+.mission-motion-controls button:disabled { opacity:.45; cursor:default; }

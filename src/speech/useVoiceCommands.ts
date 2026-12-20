@@ -114,8 +114,11 @@ export function useVoiceCommands(
         onCommand(command);
         const bodyName = command.id.charAt(0).toUpperCase() + command.id.slice(1);
         setMessage('Heard "' + transcript + '". Showing ' + bodyName + '.');
+      } else if (command) {
+        onCommand(command);
+        setMessage('Heard "' + transcript + '".');
       } else {
-        setMessage('Heard "' + transcript + '". Try "show Mars" or "show the whole Solar System".');
+        setMessage('Heard "' + transcript + '". Try "show Mars", "start Apollo 11", "zoom in" or "open labs".');
       }
     };
 
@@ -144,7 +147,7 @@ export function useVoiceCommands(
     };
 
     setListening(true);
-    setMessage('Listening… say "show Mars" or "go to Jupiter".');
+    setMessage('Listening… say "show Mars", "start Apollo 11" or "zoom in".');
 
     try {
       recognition.start();
@@ -173,5 +176,12 @@ export function useVoiceCommands(
     [],
   );
 
+  useEffect(() => {
+    const onHidden = () => { if (document.visibilityState !== "visible" && recognitionRef.current) stop(); };
+    const onPageHide = () => { if (recognitionRef.current) stop(); };
+    document.addEventListener("visibilitychange", onHidden);
+    window.addEventListener("pagehide", onPageHide);
+    return () => { document.removeEventListener("visibilitychange", onHidden); window.removeEventListener("pagehide", onPageHide); };
+  }, [stop]);
   return { supported, listening, message, start, stop };
 }

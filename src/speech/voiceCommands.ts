@@ -2,7 +2,10 @@ import type { PlanetId } from "../data/planets";
 
 export type VoiceNavigationCommand =
   | { type: "select"; id: PlanetId }
-  | { type: "overview" };
+  | { type: "overview" }
+  | { type: "zoom"; direction: "in" | "out" }
+  | { type: "open"; experience: "apollo" | "museum" | "labs" | "ask" }
+  | { type: "ask"; question: string };
 
 const planetAliases: Record<PlanetId, readonly string[]> = {
   sun: ["sun"],
@@ -47,6 +50,14 @@ export function parseVoiceNavigationCommand(
 
   if (!normalized) return null;
   if (overviewPhrases.has(normalized)) return { type: "overview" };
+  const command = normalized.replace(/^please /, "");
+  if (command === "zoom in" || command === "zoom out") return { type: "zoom", direction: command === "zoom in" ? "in" : "out" };
+  if (/^(?:start|open|launch) (?:the )?apollo (?:11|eleven)(?: mission| story)?$/.test(command)) return { type: "open", experience: "apollo" };
+  if (/^(?:open|show) (?:the )?(?:spacecraft )?museum$/.test(command)) return { type: "open", experience: "museum" };
+  if (/^(?:open|show) (?:the )?(?:space |science )?labs?$/.test(command)) return { type: "open", experience: "labs" };
+  if (/^(?:open|show) (?:the )?ask the universe$/.test(command) || command === "ask the universe") return { type: "open", experience: "ask" };
+  const question = transcript.trim().match(/^(?:please\s+)?ask\s+(?:the universe\s+)?(.+)$/i)?.[1]?.trim();
+  if (question && question.length <= 1500) return { type: "ask", question };
 
   const commandPrefix =
     /^(?:please\s+)?(?:show(?:\s+me)?|go\s+to|take\s+me\s+to|navigate\s+to|open|select|focus\s+on)\s+/;

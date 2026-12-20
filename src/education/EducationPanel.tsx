@@ -19,6 +19,7 @@ import {
   type ChoiceQuestion,
   type MiniMission,
 } from "./learningActivities";
+import { lightTravelSeconds, gravitationalForceNewtons, formatTravelTime } from "./labMath";
 import { NarrationControls } from "../speech/NarrationControls";
 import type { NarrationController } from "../speech/useNarration";
 
@@ -543,55 +544,55 @@ function CompareView({
   );
 }
 
-type LabMode = "size" | "distance";
+type LabMode = "size" | "distance" | "gravity" | "light";
 
 function LabsView({ onSelect }: { onSelect: (id: PlanetId) => void }) {
   const [mode, setMode] = useState<LabMode>("size");
+  const [mass, setMass] = useState(10);
   const values = planetaryChoices.map((planet) => ({
     id: planet.id,
     name: planet.name,
     profile: planetProfiles[planet.id],
   }));
-  const maximum = Math.max(
-    ...values.map(({ profile }) =>
-      mode === "size" ? profile.diameter.value : profile.meanSunDistance.value,
-    ),
-  );
+  const measure = (profile: PlanetProfile) => mode === "size" ? profile.diameter.value
+    : mode === "gravity" ? gravitationalForceNewtons(mass, profile.gravity.value)
+    : mode === "light" ? lightTravelSeconds(profile.meanSunDistance.value)
+    : profile.meanSunDistance.value;
+  const maximum = Math.max(...values.map(({ profile }) => measure(profile)));
+  const explanations: Record<LabMode, string> = {
+    size: "Compare equatorial diameters. Every bar is normalized to the largest planet in this set.",
+    distance: "Compare mean Sun-distances. Every bar is normalized to Neptune's mean orbital distance.",
+    gravity: "Move the slider to change the mass of a sample object. Mass stays the same; gravitational force (weight, measured in newtons) changes with local gravity.",
+    light: "How long does light from the Sun take to reach each planet at its mean orbital distance? This is a one-way estimate, not current live positions.",
+  };
 
   return (
     <section className="education-section">
-      <p className="education-kicker">Separate scales · same eight worlds</p>
-      <h2>Scale labs</h2>
+      <p className="education-kicker">Experiments · real measurements</p>
+      <h2>Space laboratory</h2>
       <div className="lab-switch" role="group" aria-label="Choose a scale lab">
-        <button
-          type="button"
-          aria-pressed={mode === "size"}
-          onClick={() => setMode("size")}
-        >
-          Size lab
-        </button>
-        <button
-          type="button"
-          aria-pressed={mode === "distance"}
-          onClick={() => setMode("distance")}
-        >
-          Distance lab
-        </button>
+        {(["size", "distance", "gravity", "light"] as const).map(id => <button type="button" key={id} aria-pressed={mode === id} onClick={() => setMode(id)}>{{ size: "Size lab", distance: "Distance lab", gravity: "Gravity lab", light: "Light travel" }[id]}</button>)}
       </div>
-      <p>
-        {mode === "size"
-          ? "Compare equatorial diameters. Every bar is normalized to the largest planet in this set."
-          : "Compare mean Sun-distances. Every bar is normalized to Neptune's mean orbital distance."}
-      </p>
+      <p>{explanations[mode]}</p>
+      {mode === "gravity" && <div className="lab-experiment">
+        <label htmlFor="lab-object-mass">Sample object mass <strong>{mass} kg</strong></label>
+        <input id="lab-object-mass" type="range" min={1} max={100} step={1} value={mass} onChange={event => setMass(Number(event.currentTarget.value))} />
+        <p>On Earth: <strong>{formatNumber(gravitationalForceNewtons(mass, planetProfiles.earth.gravity.value))} N</strong>. On the Moon: <strong>{formatNumber(gravitationalForceNewtons(mass, moonProfile.gravity.value))} N</strong>.</p>
+        <p>Force = mass × gravitational acceleration. Giant-planet values refer to their atmospheric reference level, not a solid surface.</p>
+        <SourceLine fact={moonProfile.gravity} />
+      </div>}
+      {mode === "light" && <div className="lab-experiment"><strong>Light reaches Earth in about {formatTravelTime(lightTravelSeconds(planetProfiles.earth.meanSunDistance.value))}.</strong><p>Time = distance ÷ 299,792.458 km/s. Each bar represents a mean travel time, not a spacecraft journey.</p></div>}
 
       <ol className="lab-list">
         {values.map(({ id, name, profile }) => {
-          const fact = mode === "size" ? profile.diameter : profile.meanSunDistance;
-          const value = fact.value;
+          const fact = mode === "size" ? profile.diameter : mode === "gravity" ? profile.gravity : profile.meanSunDistance;
+          const value = measure(profile);
           const width = (value / maximum) * 100;
           const valueLabel =
             mode === "size"
               ? `${formatNumber(value, 0)} km`
+              : mode === "gravity" ? `${formatNumber(value)} N`
+              : mode === "light" ? formatTravelTime(value)
               : `${formatNumber(value)} million km`;
           return (
             <li key={id}>
@@ -620,7 +621,7 @@ function LabsView({ onSelect }: { onSelect: (id: PlanetId) => void }) {
           Planet diameters and orbital distances span very different ranges. A
           single true-scale view would make the inner planets tiny or push them
           together around the Sun. The scene is compressed for navigation; these
-          two labs preserve and compare one real measurement at a time.
+          experiments preserve and compare one real measurement at a time.
         </p>
       </div>
     </section>
