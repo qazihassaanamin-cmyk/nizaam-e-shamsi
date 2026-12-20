@@ -471,7 +471,7 @@ function StoryVisualFallback({ onUnavailable }: { onUnavailable?: () => void }) 
   return (
     <div className="moon-story-webgl-fallback" role="status">
       <span className="moon-story-fallback-moon" aria-hidden="true" />
-      <p>3D rendering is unavailable in this browser. The sourced timeline and full story transcript remain available.</p>
+      <p>3D unavailable. Explore the story and archival records.</p>
     </div>
   );
 }
@@ -546,9 +546,10 @@ function StoryVisual({ event, view }: { event: StoryEvent; view: StoryView }) {
           </StoryModelBoundary>
           <div className="moon-story-scene-note" aria-live="polite">
             {event.scene === "translunar-route" || event.scene === "ascent-rendezvous" || event.scene === "earth-return"
-              ? "Sourced route illustration · compressed · not telemetry"
-              : "Newly created 3D reconstruction · not archival footage"}
+              ? "Illustrative route · not telemetry"
+              : "Illustrative reconstruction · not archival footage"}
           </div>
+          {["earth-return", "saturn-v-launch", "crewed-orbit", "lunar-orbit", "rehearsal", "translunar-route", "ascent-rendezvous", "eagle-descent", "lunar-landing", "surface-work"].includes(event.scene) && <details className="story-scene-credits"><summary>Scene details</summary>
           {event.scene === "earth-return" && <div className="moon-story-model-notes"><span>Command module · simplified return capsule</span><span>Illustrative route, not re-entry telemetry</span></div>}
           {event.scene === "saturn-v-launch" && (
             <div className="moon-story-model-notes">
@@ -568,9 +569,10 @@ function StoryVisual({ event, view }: { event: StoryEvent; view: StoryView }) {
               <span>Illustrative terrain and configuration · schematic model if unavailable</span>
             </div>
           ) : null}
+          </details>}
         </div>
         {motionStages.has(event.scene) && <div className="mission-motion-controls">
-          <span role="status">{reducedMotion ? "Reduced motion · static reconstruction" : !rendererReady ? "3D motion unavailable" : motionRun ? (motionRequest?.complete ? "Illustration complete · replay anytime" : "Playing compressed illustration…") : "Compressed illustration · not true scale or telemetry"}</span>
+          <span role="status">{reducedMotion ? "Reduced motion" : !rendererReady ? "Animation unavailable" : motionRun ? (motionRequest?.complete ? "Complete" : "Playing…") : ""}</span>
           <button type="button" disabled={reducedMotion || !rendererReady} onClick={() => setMotionRequest({ eventId: event.id, run: motionRun + 1, complete: false })}>{motionRun ? "Replay animation" : "Animate stage"}</button>
         </div>}
         </>
@@ -837,7 +839,7 @@ export function MoonStoryMode({
             <section className="moon-story-caption-section" aria-labelledby="story-caption-title">
               <div className="moon-story-section-label" id="story-caption-title">Caption · original narration</div>
               <p className="moon-story-caption" aria-live="polite">{caption}</p>
-              <details className="moon-story-transcript" open>
+              <details className="moon-story-transcript">
                 <summary>Chapter transcript</summary>
                 <p>{transcript}</p>
               </details>
@@ -855,7 +857,7 @@ export function MoonStoryMode({
         <button type="button" onClick={replayCurrent} aria-label="Replay narration for this event">Replay audio</button>
         <button className="apollo-next" type="button" onClick={() => activeIndex === sequence.length - 1 ? onClose() : goToOffset(1)} aria-label={activeIndex === sequence.length - 1 ? "Finish story and return to Explore" : "Next story event"}>{activeIndex === sequence.length - 1 ? "Finish" : "Next →"}</button>
       </div>
-      <p className="moon-story-provenance-note">Historical claims link to NASA sources. Reconstructions and compressed movement are illustrative, not true scale or telemetry.</p>
+
     </section>
   );
 }

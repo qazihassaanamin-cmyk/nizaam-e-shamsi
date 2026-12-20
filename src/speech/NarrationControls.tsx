@@ -26,10 +26,10 @@ export function NarrationControls({
           {status === "loading"
             ? "Preparing"
             : voice === "groq"
-                ? "Groq voice"
+                ? "Studio voice"
               : voice === "browser"
-                  ? "Browser voice"
-                  : `${speakerName} is ready`}
+                  ? "Device voice"
+                  : "Ready"}
         </span>
       </div>
       <div className="narration-buttons">
@@ -65,21 +65,17 @@ export function NarrationControls({
           Stop
         </button>
       </div>
-      <p className="narration-caption" aria-live="polite">
-        {caption || `Press Play to hear ${speakerName} speak.`}
-      </p>
+      {caption && <p className="narration-caption" aria-live="polite">{caption}</p>}
       {notice && (
         <p className="narration-notice" role="status">
           {notice}
         </p>
       )}
-      <details className="narration-transcript">
+      {transcript && <details className="narration-transcript">
         <summary>Read transcript</summary>
-        <p>{transcript || "The transcript appears here when narration starts."}</p>
-      </details>
-      <p className="narration-privacy">
-        If configured, Groq receives the displayed text; otherwise your browser speaks it.
-      </p>
+        <p>{transcript}</p>
+      </details>}
+      <details className="narration-privacy"><summary>Voice privacy</summary><p>Displayed narration text is sent to Groq when configured. Otherwise your device speaks it.</p></details>
     </section>
   );
 }

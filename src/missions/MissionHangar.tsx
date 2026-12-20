@@ -130,7 +130,7 @@ function HangarScene({ craft, onModelError }: { craft: MissionCraft; onModelErro
 function MissionSceneFallback() {
   return (
     <div className="hangar-webgl-fallback" role="status">
-      3D viewing is unavailable in this browser. Mission details and sources remain available.
+      3D unavailable. Mission details remain available.
     </div>
   );
 }
@@ -184,8 +184,8 @@ export function MissionHangar({
     >
       <header className="hangar-header">
         <div>
-          <p className="hangar-kicker">Spacecraft museum</p>
-          <h1 id="hangar-title">Historic spacecraft & observatories</h1>
+
+          <h1 id="hangar-title">Spacecraft museum</h1>
         </div>
         <button
           ref={closeButton}
@@ -229,9 +229,7 @@ export function MissionHangar({
               </button>
             ))}
           </div>
-          <p className="hangar-catalog-note">
-            NASA models load only when selected. Inspect a vehicle or read its documented mission context.
-          </p>
+
         </nav>
 
         <section className="hangar-view" aria-label={`${selectedCraft.name} 3D inspection`}>
@@ -258,19 +256,17 @@ export function MissionHangar({
               />
             </Canvas>
             </MissionAssetBoundary>
-            <p className="hangar-scene-disclaimer">
-              Illustrative scale · rotating museum display
-            </p>
+
             {modelError && (
               <p className="hangar-model-warning" role="status">
-                The model failed to load; other vehicle details remain available.
+                3D model unavailable. Mission information is below.
               </p>
             )}
           </div>
         </section>
 
         <aside className="hangar-details" aria-label={`${selectedCraft.name} mission information`}>
-          <p className="hangar-status">Historical / operational vehicle</p>
+
           <h2>{selectedCraft.name}</h2>
           <p className="hangar-classification">{selectedCraft.classification}</p>
           <dl className="hangar-facts">

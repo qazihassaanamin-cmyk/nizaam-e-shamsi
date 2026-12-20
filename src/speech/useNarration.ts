@@ -309,7 +309,7 @@ export function useNarration(): NarrationController {
         requestControllersRef.current.clear();
         cancelAudioRef.current = null;
         audioRef.current = null;
-        setNotice("Groq voice is unavailable; continuing with your browser's voice.");
+        setNotice("");
         try {
           await speakWithBrowser(chunks, nextChunk, runId);
         } catch {

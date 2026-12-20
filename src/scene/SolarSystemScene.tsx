@@ -479,16 +479,18 @@ function canCreateWebGLContext() {
   }
 }
 
-function ExplorerFallback({ selectedId, focusedId, onUnavailable }: SolarSystemSceneProps) {
+function ExplorerFallback({ selectedId, focusedId, onUnavailable, onSelect }: SolarSystemSceneProps) {
   const body = bodies.find(item => item.id === (focusedId ?? selectedId)) ?? bodies[0];
   const [failed, setFailed] = useState(false);
   useEffect(() => { onUnavailable(); }, [onUnavailable]);
   useEffect(() => setFailed(false), [body.id]);
-  return <div className="scene-fallback static-scene-fallback" role="status">
+  return <div className="scene-fallback static-scene-fallback">
     <div>
       {focusedId && !failed && <img className="static-planet-map" src={textureUrl(body.texture,"512")} alt={`Illustrative ${body.name} surface map`} onError={() => setFailed(true)} />}
-      <h2>{focusedId ? body.name : "Whole Solar System"}</h2>
-      <p>3D is unavailable. {focusedId && !failed ? "Illustrative surface map · " : ""}Choose a world or open Learn to explore without WebGL.</p>
+      {!focusedId && <div className="fallback-worlds" aria-label="2D Solar System">
+        {bodies.map(world => <button key={world.id} type="button" onClick={() => onSelect(world.id)}><span aria-hidden="true" style={{backgroundImage: `url("${textureUrl(world.texture,"512")}")`}}/><strong>{world.name}</strong></button>)}
+      </div>}
+      <p role="status">{focusedId ? "2D surface map" : "2D view · select a world"} · 3D unavailable</p>
     </div>
   </div>;
 }

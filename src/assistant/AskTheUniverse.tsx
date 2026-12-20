@@ -23,9 +23,7 @@ function Welcome({ onExample, selectedId }: { onExample: (question: string) => v
   const examples = selectedId ? [`What makes ${name} unique?`, `What is ${name} made of?`, ...ASK_EXAMPLES.slice(0, 2)] : ASK_EXAMPLES;
   return (
     <div className="ask-welcome">
-      <span className="ask-orbit-mark" aria-hidden="true">✳</span>
-      <p className="ask-kicker">A source-grounded astronomy guide</p>
-      <h2>Curiosity, meet the cosmos.</h2>
+      <h2>What would you like to explore?</h2>
       <p>Ask about worlds, missions, spacecraft, or what we can observe in the sky.</p>
       <div className="ask-examples" aria-label="Example questions">
         {examples.map((question) => (
@@ -55,12 +53,12 @@ function SourceList({ sources }: { sources: AskSource[] }) {
 function Message({ message, onRetry, onListen }: { message: AskMessage; onRetry: () => void; onListen: (text: string) => void }) {
   return (
     <article className={`ask-message ${message.role === "user" ? "is-user" : "is-guide"} ${message.error ? "has-error" : ""}`}>
-      <p className="ask-message-label">{message.role === "user" ? "You" : message.mode === "ai" ? "Ask the Universe · AI answer" : "Ask the Universe · Curated guide"}</p>
+      <p className="ask-message-label">{message.role === "user" ? "You" : message.mode === "ai" ? "AI answer" : message.error ? "Curated answer · AI unavailable" : "Curated answer"}</p>
       <p className="ask-message-text">{message.content}</p>
       {message.pending && <span className="ask-thinking" role="status">Checking the astronomy notes…</span>}
       {message.role === "assistant" && <SourceList sources={message.sources} />}
       {message.role === "assistant" && !message.pending && message.content && <button type="button" className="ask-retry" onClick={() => onListen(message.content)}>Listen to answer</button>}
-      {message.error && <button className="ask-retry" type="button" onClick={onRetry}>Try again</button>}
+      {message.error && <button className="ask-retry" type="button" onClick={onRetry}>Retry AI answer</button>}
     </article>
   );
 }
@@ -73,7 +71,6 @@ export function AskTheUniverse({ onClose, selectedId, initialQuestion, narration
   const [configurationReady, setConfigurationReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [cooldown, setCooldown] = useState(false);
-  const [notice, setNotice] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -135,7 +132,6 @@ export function AskTheUniverse({ onClose, selectedId, initialQuestion, narration
     if (!prompt || busyRef.current || cooldown) return;
     narration.reset();
     setQuestion("");
-    setNotice("");
     const effectiveQuestion = contextualizeQuestion(prompt, useContext ? selectedId : null);
     const history: AskTurn[] = messages.filter((message) => !message.pending).slice(-12).map(({ role, content }) => ({ role, content }));
     setMessages((current) => [
@@ -164,21 +160,8 @@ export function AskTheUniverse({ onClose, selectedId, initialQuestion, narration
         setMessages((current) => current.filter((message) => !message.pending));
         return;
       }
-      const message = error instanceof Error ? error.message : "The guide is temporarily unavailable.";
       const fallback = getCuratedReply(effectiveQuestion);
-      const quotaMessage = message.includes("allowance") || message.includes("quota")
-        ? "The Groq Free Plan allowance is temporarily used up. Here are matching curated facts instead."
-        : "The AI service could not answer this time. Here are matching curated facts instead.";
-      addReply({ ...fallback, answer: `${quotaMessage}\n\n${fallback.answer}` }, true, prompt);
-      const providerError = error as Error & { retryAfter?: unknown; rateLimits?: Record<string, string> };
-      const retryAfter = typeof providerError.retryAfter === "string"
-        ? ` Provider Retry-After: ${providerError.retryAfter}.`
-        : "";
-      const remainingRequests = providerError.rateLimits?.["x-ratelimit-remaining-requests"];
-      const limitNote = typeof remainingRequests === "string"
-        ? ` Remaining requests reported by provider: ${remainingRequests}.`
-        : "";
-      setNotice(`${message}${retryAfter}${limitNote}`);
+      addReply(fallback, true, prompt);
     } finally {
       if (requestRevision.current === revision) {
         abortRef.current = null;
@@ -212,7 +195,6 @@ export function AskTheUniverse({ onClose, selectedId, initialQuestion, narration
     setBusy(false);
     setMessages([]);
     setQuestion("");
-    setNotice("");
     inputRef.current?.focus();
   };
 
@@ -222,14 +204,15 @@ export function AskTheUniverse({ onClose, selectedId, initialQuestion, narration
         <div className="ask-heading">
           <span className="ask-header-mark" aria-hidden="true">✳</span>
           <div>
-            <p className="ask-kicker">Space, with sources</p>
+
             <h1 id="ask-title">Ask the Universe</h1>
+          <span className={`ask-mode-pill ${configured ? "is-live" : "is-demo"}`}>
+            {configurationReady ? configured ? "AI guide" : "Curated guide" : "Connecting…"}
+          </span>
           </div>
         </div>
         <div className="ask-header-actions">
-          <span className={`ask-mode-pill ${configured ? "is-live" : "is-demo"}`}>
-            {configurationReady ? configured ? "Groq AI · source-grounded" : "Curated demo mode" : "Checking guide…"}
-          </span>
+
           <button type="button" className="ask-clear" onClick={clearChat} disabled={!messages.length && !question}>
             Clear chat
           </button>
@@ -247,11 +230,11 @@ export function AskTheUniverse({ onClose, selectedId, initialQuestion, narration
             ))}
           </div>
         )}
-        {notice && <p className="ask-status" role="status">{notice}</p>}
+
       </div>
 
       <form className="ask-composer" onSubmit={handleSubmit}>
-        <label htmlFor="ask-question">Ask a follow-up</label>
+        <label htmlFor="ask-question">Your question</label>
         <div className="ask-input-row">
           <textarea
             ref={inputRef}
@@ -271,10 +254,10 @@ export function AskTheUniverse({ onClose, selectedId, initialQuestion, narration
           </button>
         </div>
         <div className="ask-input-footer">
-          <span id="ask-input-hint">Enter to send · Shift + Enter for a new line · {question.length}/1,500</span>
+          <span id="ask-input-hint">{question.length}/1,500</span>
           {busy && <button type="button" className="ask-stop" onClick={() => abortRef.current?.abort()}>Stop request</button>}
         </div>
-        <p id="ask-privacy" className="ask-privacy">{configured ? "Questions, enabled world context, and recent chat context are sent to Groq for inference. Don’t include personal or sensitive information. Answers may be wrong; check sources for important facts. Chat is kept only in this page session." : "Curated demo mode: no AI provider request is made. Chat stays in this page session and clears when you leave or choose Clear chat."}</p>
+        <p id="ask-privacy" className="ask-privacy">{configured ? "Questions and enabled chat/world context are sent to Groq. Avoid sensitive information; check sources. Chat clears when you leave." : "Curated guide uses local facts. Chat clears when you leave."}</p>
       </form>
     </section>
   );
