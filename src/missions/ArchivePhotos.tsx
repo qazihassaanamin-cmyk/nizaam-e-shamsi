@@ -3,8 +3,9 @@ import { archiveByEvent, type ArchivePhoto } from "./archiveData";
 
 function ArchiveImage({ photo, large = false }: { photo: ArchivePhoto; large?: boolean }) {
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   if (failed) return <span className="archive-photo-error">Photo unavailable. Official NASA source below.</span>;
-  return <img src={large ? photo.enlargement : photo.thumbnail} alt={photo.alt} loading={large ? "eager" : "lazy"} decoding="async" onError={() => setFailed(true)} />;
+  return <><img src={large ? photo.enlargement : photo.thumbnail} alt={photo.alt} loading={large ? "eager" : "lazy"} decoding={large ? "sync" : "async"} onLoad={() => setLoaded(true)} onError={() => setFailed(true)} />{!loaded && <span className="archive-photo-error" role="status">Loading NASA photograph…</span>}</>;
 }
 
 function PhotoViewer({ photo, onClose }: { photo: ArchivePhoto; onClose: () => void }) {

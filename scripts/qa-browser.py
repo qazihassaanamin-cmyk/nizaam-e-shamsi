@@ -157,6 +157,8 @@ with sync_playwright() as p:
    page.get_by_role('button',name='Enlarge NASA photo AS11-40-5875').click()
    expect(page.get_by_role('dialog',name='NASA archive photo AS11-40-5875')).to_be_visible()
    page.wait_for_function("document.querySelector('.archive-photo-dialog img')?.complete && document.querySelector('.archive-photo-dialog img')?.naturalWidth > 0")
+   page.locator('.archive-photo-dialog img').evaluate("(img) => img.decode()")
+   page.wait_for_timeout(500)
    shot(page,'candidate-archive-photo.png')
    page.keyboard.press('Escape')
    expect(page.locator('.archive-photo-dialog')).to_have_count(0)
