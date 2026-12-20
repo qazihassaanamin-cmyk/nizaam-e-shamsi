@@ -4019,3 +4019,7 @@ button.body-scene-label:hover, button.body-scene-label:focus-visible { border-co
   .moon-story-playback .apollo-next { padding: 0 5px; }
   .mission-motion-controls button { min-height: 44px; }
 }
+.explorer-layout .bottom-controls .mobile-overview[aria-pressed="true"] {
+  color: var(--accent-cyan);
+  background: rgba(126,220,232,.08);
+}
