@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import type { HandLandmarker as MediaPipeHandLandmarker } from "@mediapipe/tasks-vision";
+import { CameraSessions, type CameraAttempt } from "./cameraAttempt";
 import {
   HandGestureController,
   type HandPose,
@@ -80,98 +79,53 @@ export function HandTrackingControls({
   onZoom,
 }: HandTrackingControlsProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const landmarkerRef = useRef<MediaPipeHandLandmarker | null>(null);
-  const animationFrameRef = useRef<number | null>(null);
-  const generationRef = useRef(0);
-  const gestureControllerRef = useRef<HandGestureController | null>(null);
+  const sessions = useRef(new CameraSessions()).current;
   const onZoomRef = useRef(onZoom);
   const [status, setStatus] = useState<HandTrackingStatus>("idle");
   const [statusMessage, setStatusMessage] = useState("");
-  const [gestureReady, setGestureReady] = useState(false);
+  const [cameraStarted, setCameraStarted] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [pose, setPose] = useState<HandPose>(null);
   const [handDetected, setHandDetected] = useState(false);
   const isPending = status === "requesting" || status === "loading";
   const isActive = status === "active";
-  const cameraStarted = status === "loading" || isActive;
   onZoomRef.current = onZoom;
 
-  const releaseResources = useCallback(() => {
-    if (animationFrameRef.current !== null) {
-      cancelAnimationFrame(animationFrameRef.current);
-      animationFrameRef.current = null;
-    }
-
-    const landmarker = landmarkerRef.current;
-    landmarkerRef.current = null;
-    if (landmarker) {
-      try {
-        landmarker.close();
-      } catch (error) {
-        console.error("Could not close the hand tracker cleanly.", error);
-      }
-    }
-
-    const stream = streamRef.current;
-    streamRef.current = null;
-    stopTracks(stream);
-    const video = videoRef.current;
-    if (video && video.srcObject === stream) {
-      video.pause();
-      video.srcObject = null;
-    }
-    gestureControllerRef.current = null;
+  const clearTracking = useCallback(() => {
+    setCameraStarted(false);
+    setPose(null);
+    setHandDetected(false);
   }, []);
 
-  const stop = useCallback(() => {
-    generationRef.current += 1;
-    releaseResources();
-    setGestureReady(false);
-    setPose(null);
-    setHandDetected(false);
+  const stop = useCallback((message = "Hand controls stopped. Touch and mouse remain available.") => {
+    sessions.stop();
+    clearTracking();
     setStatus("idle");
-    setStatusMessage("Hand controls stopped. Touch and mouse remain available.");
-  }, [releaseResources]);
+    setGuideOpen(false);
+    setStatusMessage(message);
+  }, [sessions, clearTracking]);
 
-  const fail = useCallback(
-    (error: unknown, generation: number) => {
-      if (generationRef.current !== generation) return;
-      generationRef.current += 1;
-      releaseResources();
-      setGestureReady(false);
-      setPose(null);
-      setHandDetected(false);
-      if (!isExpectedFallbackError(error)) {
-        console.error("Hand tracking stopped after an error.", error);
-      }
-      setStatus("error");
-      setStatusMessage(getErrorMessage(error));
-    },
-    [releaseResources],
-  );
+  const fail = useCallback((error: unknown, attempt: CameraAttempt) => {
+    if (!sessions.finish(attempt)) return;
+    clearTracking();
+    setStatus("error");
+    setGuideOpen(false);
+    setStatusMessage(getErrorMessage(error));
+    if (!isExpectedFallbackError(error)) console.error("Hand tracking stopped after an error.", error);
+  }, [sessions, clearTracking]);
 
   const start = useCallback(async () => {
-    if (status === "requesting" || status === "loading" || status === "active") {
-      return;
-    }
-
-    const generation = ++generationRef.current;
-    let pendingStream: MediaStream | null = null;
-    setGestureReady(false);
-    setPose(null);
-    setHandDetected(false);
+    const attempt = sessions.begin();
+    // Synchronous ownership also blocks double taps before React re-renders.
+    if (!attempt) return;
+    clearTracking();
+    setGuideOpen(true);
     setStatus("requesting");
-    setStatusMessage("Waiting for your camera permission. The camera starts only after approval.");
-
+    setStatusMessage("");
     try {
-      if (!window.isSecureContext) {
-        throw new Error("insecure-context");
-      }
-      if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error("camera-unsupported");
-      }
-
-      pendingStream = await navigator.mediaDevices.getUserMedia({
+      if (!window.isSecureContext) throw new Error("insecure-context");
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error("camera-unsupported");
+      const stream = await navigator.mediaDevices.getUserMedia({
         audio: false,
         video: {
           facingMode: "user",
@@ -180,213 +134,145 @@ export function HandTrackingControls({
           frameRate: { ideal: 15, max: 20 },
         },
       });
-      if (generationRef.current !== generation) {
-        stopTracks(pendingStream);
-        return;
-      }
-
-      streamRef.current = pendingStream;
-      pendingStream.getVideoTracks().forEach((track) => {
-        track.addEventListener(
-          "ended",
-          () => fail(new DOMException("Camera stream ended.", "NotReadableError"), generation),
-          { once: true },
-        );
-      });
+      if (!attempt.own(() => stopTracks(stream))) return;
       const video = videoRef.current;
       if (!video) throw new Error("Camera preview could not be initialized.");
-      video.srcObject = pendingStream;
-      await video.play();
-      if (generationRef.current !== generation) {
-        releaseResources();
-        return;
+      if (!stream.getVideoTracks().some(track => track.readyState === "live")) {
+        throw new DOMException("No live video track.", "NotReadableError");
       }
-
+      const ended = () => fail(new DOMException("Camera stream ended.", "NotReadableError"), attempt);
+      for (const track of stream.getVideoTracks()) {
+        track.addEventListener("ended", ended, { once: true });
+        attempt.own(() => track.removeEventListener("ended", ended));
+      }
+      video.srcObject = stream;
+      attempt.own(() => {
+        // A canceled async play() must not pause another attempt's preview.
+        if (video.srcObject === stream) {
+          video.pause();
+          video.srcObject = null;
+        }
+      });
+      setCameraStarted(true);
       setStatus("loading");
-      setStatusMessage("Loading the on-device hand tracker. Video stays on this device.");
-      const { FilesetResolver, HandLandmarker } = await import(
-        "@mediapipe/tasks-vision"
-      );
+      await video.play();
+      if (!sessions.owns(attempt)) return;
+      const { FilesetResolver, HandLandmarker } = await import("@mediapipe/tasks-vision");
+      if (!sessions.owns(attempt)) return;
       const vision = await FilesetResolver.forVisionTasks(MEDIAPIPE_WASM_URL);
-      if (generationRef.current !== generation) {
-        releaseResources();
-        return;
-      }
+      if (!sessions.owns(attempt)) return;
       const landmarker = await HandLandmarker.createFromOptions(vision, {
-        baseOptions: {
-          modelAssetPath: HAND_LANDMARKER_MODEL_URL,
-          delegate: "CPU",
-        },
+        baseOptions: { modelAssetPath: HAND_LANDMARKER_MODEL_URL, delegate: "CPU" },
         runningMode: "VIDEO",
         numHands: 1,
         minHandDetectionConfidence: 0.65,
         minHandPresenceConfidence: 0.6,
         minTrackingConfidence: 0.65,
       });
-      if (generationRef.current !== generation) {
-        landmarker.close();
-        releaseResources();
-        return;
-      }
-
-      landmarkerRef.current = landmarker;
-      const gestureController = new HandGestureController(
-        (direction) => onZoomRef.current(direction),
-        () => {
-          setGestureReady(true);
-        },
-        (detected) => {
-          setHandDetected(detected);
-          setStatusMessage(detected ? "" : "Show your hand to begin.");
-        },
-        (nextPose) => {
-          setPose(nextPose);
-        },
+      if (!attempt.own(() => landmarker.close())) return;
+      const gestures = new HandGestureController(
+        direction => onZoomRef.current(direction),
+        () => {},
+        setHandDetected,
+        setPose,
       );
-      gestureControllerRef.current = gestureController;
       setStatus("active");
-      setStatusMessage("Show your hand to begin.");
-
+      setStatusMessage("");
+      let frame = 0;
       let lastVideoTime = -1;
       let lastDetectionAt = 0;
       let slowInferenceCount = 0;
       let measuredInferenceCount = 0;
       const detectFrame = (now: number) => {
-        if (generationRef.current !== generation) return;
-        animationFrameRef.current = requestAnimationFrame(detectFrame);
-        const activeVideo = videoRef.current;
-        const activeLandmarker = landmarkerRef.current;
-        const activeGestures = gestureControllerRef.current;
-        if (
-          !activeVideo ||
-          !activeLandmarker ||
-          !activeGestures ||
-          activeVideo.readyState < HTMLMediaElement.HAVE_CURRENT_DATA ||
-          activeVideo.currentTime === lastVideoTime ||
-          now - lastDetectionAt < DETECTION_INTERVAL_MS
-        ) {
+        if (!sessions.owns(attempt)) return;
+        frame = requestAnimationFrame(detectFrame);
+        if (!stream.getVideoTracks().some(track => track.readyState === "live")) {
+          ended();
           return;
         }
-
-        lastVideoTime = activeVideo.currentTime;
+        if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA ||
+            video.currentTime === lastVideoTime ||
+            now - lastDetectionAt < DETECTION_INTERVAL_MS) return;
+        lastVideoTime = video.currentTime;
         lastDetectionAt = now;
         try {
           const startedAt = performance.now();
-          const result = activeLandmarker.detectForVideo(activeVideo, startedAt);
+          const result = landmarker.detectForVideo(video, startedAt);
           const inferenceTime = performance.now() - startedAt;
-          measuredInferenceCount += 1;
-          if (measuredInferenceCount > 4) {
-            slowInferenceCount =
-              inferenceTime > SLOW_INFERENCE_MS ? slowInferenceCount + 1 : 0;
+          if (++measuredInferenceCount > 4) {
+            slowInferenceCount = inferenceTime > SLOW_INFERENCE_MS ? slowInferenceCount + 1 : 0;
             if (slowInferenceCount >= 4) {
-              fail(new Error("slow-tracker"), generation);
+              fail(new Error("slow-tracker"), attempt);
               return;
             }
           }
-          const landmarks = result.landmarks[0] ?? [];
-          activeGestures.update(landmarks, now);
-        } catch (error) {
-          fail(error, generation);
-        }
+          gestures.update(result.landmarks[0] ?? [], now);
+        } catch (error) { fail(error, attempt); }
       };
-      animationFrameRef.current = requestAnimationFrame(detectFrame);
-    } catch (error) {
-      if (generationRef.current !== generation) {
-        stopTracks(pendingStream);
-        return;
-      }
-      releaseResources();
-      setGestureReady(false);
-      setPose(null);
-      setHandDetected(false);
-      setStatus("error");
-      setStatusMessage(getErrorMessage(error));
-      if (!isExpectedFallbackError(error)) {
-        console.error("Could not start hand tracking.", error);
-      }
-    }
-  }, [fail, releaseResources, status]);
+      frame = requestAnimationFrame(detectFrame);
+      attempt.own(() => cancelAnimationFrame(frame));
+    } catch (error) { fail(error, attempt); }
+  }, [sessions, clearTracking, fail]);
 
   useEffect(() => {
-    return () => {
-      generationRef.current += 1;
-      releaseResources();
-    };
-  }, [releaseResources]);
-
-  useEffect(() => {
-    if (
-      status !== "active" &&
-      !(status === "loading" && streamRef.current !== null)
-    ) {
-      return;
-    }
     const stopWhenHidden = () => {
-      if (document.visibilityState !== "visible") {
-        generationRef.current += 1;
-        releaseResources();
-        setGestureReady(false);
-        setStatus("idle");
-        setStatusMessage(
-          "Hand controls stopped because this tab became hidden. Enable them again when ready.",
-        );
+      if (document.visibilityState !== "visible" && sessions.running) {
+        stop("Hand controls stopped because this tab became hidden. Enable them again when ready.");
       }
     };
+    const onPageHide = () => { if (sessions.running) stop("Hand controls stopped when leaving this page."); };
     document.addEventListener("visibilitychange", stopWhenHidden);
-    return () =>
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
       document.removeEventListener("visibilitychange", stopWhenHidden);
-  }, [releaseResources, status]);
+      window.removeEventListener("pagehide", onPageHide);
+      sessions.stop();
+    };
+  }, [sessions, stop]);
 
   return (
-    <>
-      {createPortal(
-        <video
-          ref={videoRef}
-          className="hand-tracking-video"
-          muted
-          playsInline
-          aria-hidden="true"
-        />,
-        document.body,
-      )}
-      <section className={`hand-controls-card ${isActive ? "is-active" : ""}`} aria-labelledby="hand-controls-title">
-        <div className="hand-controls-copy">
-          <p className="hand-controls-eyebrow">Try hands-free zoom</p>
-          <h2 id="hand-controls-title">Hand Controls</h2>
-          <p className="hand-controls-privacy">Optional camera · processed on this device · never recorded or uploaded.</p>
-          <a className="hand-controls-credit" href="https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/web_js" target="_blank" rel="noreferrer">Powered by MediaPipe Hand Landmarker</a>
-        </div>
-        <div className="hand-gesture-guide" aria-label="Hand gestures">
-          <div className="hand-gesture-item"><span aria-hidden="true">✊</span><strong>Fist</strong><small>Neutral · re-arm</small></div>
-          <div className="hand-gesture-item"><span aria-hidden="true">☝️</span><strong>One finger</strong><small>Zoom in one step</small></div>
-          <div className="hand-gesture-item"><span aria-hidden="true">✌️</span><strong>Two fingers</strong><small>Zoom out one step</small></div>
-        </div>
-        <div className="hand-controls-action-row">
-          {!isActive && !isPending ? (
-            <button className="hand-controls-toggle" type="button" onClick={() => void start()}>
-              Enable Hand Controls
+    <section className={`hand-controls-card ${isActive ? "is-active" : ""}`} aria-label="Hand Controls">
+      <video ref={videoRef} className="hand-tracking-video" muted playsInline aria-hidden="true" />
+      <div className="hand-controls-action-row">
+        {!isActive && !isPending ? (
+          <button className="hand-controls-toggle" type="button" onClick={() => void start()}>
+            <span aria-hidden="true">✋</span> Enable Hand Controls
+          </button>
+        ) : (
+          <div className="hand-controls-live" role="status" aria-live="polite">
+            <span className="hand-camera-indicator-inline">
+              {cameraStarted && <span className="hand-camera-dot" aria-hidden="true" />}
+              {cameraStarted ? "Camera on" : "Waiting for permission"}
+            </span>
+            <span className="hand-detection-state">
+              {isPending ? (cameraStarted ? "Loading tracker…" : "") : handDetected
+                ? pose === "fist" ? "Fist · ready" : pose === "index" ? "Zoom in" : pose === "index-middle" ? "Zoom out" : "Hold steady"
+                : "Show a fist"}
+            </span>
+            <button className="hand-controls-stop" type="button" onClick={() => stop(isPending ? "Camera request canceled. Continue exploring; dismiss any browser permission prompt separately." : undefined)}>
+              {isPending ? "Cancel" : "Stop"}
             </button>
-          ) : (
-            <div className="hand-controls-live" role="status" aria-live="polite">
-              {cameraStarted ? (
-                <span className="hand-camera-indicator-inline"><span className="hand-camera-dot" aria-hidden="true" />Camera on</span>
-              ) : (
-                <span className="hand-camera-indicator-inline">Waiting for permission</span>
-              )}
-              <span className={`hand-detection-state ${handDetected ? "is-detected" : ""}`}>
-                {handDetected ? `Hand detected · ${pose === "fist" ? "Fist · neutral" : pose === "index" ? "One finger · zoom in" : pose === "index-middle" ? "Two fingers · zoom out" : "Hold a gesture steady"}` : isPending && cameraStarted ? "Camera starting · loading tracker" : isPending ? "Permission request pending" : "Show your hand"}
-              </span>
-              <button className="hand-controls-stop" type="button" onClick={stop} aria-label="Stop hand controls">Stop</button>
-            </div>
-          )}
-        </div>
-        {(statusMessage || (isActive && !gestureReady)) && (
-          <p className={`hand-controls-status ${status === "error" ? "is-error" : ""}`} role={status === "error" ? "alert" : "status"} aria-live="polite">
-            {statusMessage || "Show your hand to begin."}
-          </p>
+          </div>
         )}
-        {isActive && !gestureReady && <p className="hand-controls-hint">Detecting locally. Hold a fist to arm zoom.</p>}
-      </section>
-    </>
+        <button className="hand-guide-toggle" type="button" aria-label="Gesture guide" aria-expanded={guideOpen} onClick={() => setGuideOpen(open => !open)}>?</button>
+      </div>
+      {guideOpen && (
+        <div className="hand-guide-content">
+          <p className="hand-controls-privacy">Camera optional · on-device processing · no recording or upload.</p>
+          <div className="hand-gesture-guide" aria-label="Hand gestures">
+            <div className="hand-gesture-item"><span aria-hidden="true">✊</span><strong>Fist</strong><small>Re-arm</small></div>
+            <div className="hand-gesture-item"><span aria-hidden="true">☝️</span><strong>One finger</strong><small>Zoom in</small></div>
+            <div className="hand-gesture-item"><span aria-hidden="true">✌️</span><strong>Two fingers</strong><small>Zoom out</small></div>
+          </div>
+          <a className="hand-controls-credit" href="https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/web_js" target="_blank" rel="noreferrer">Powered by MediaPipe</a>
+        </div>
+      )}
+      {statusMessage && (
+        <div className={`hand-controls-status ${status === "error" ? "is-error" : ""}`}>
+          <p role={status === "error" ? "alert" : "status"}>{statusMessage}</p>
+          <button type="button" aria-label="Dismiss camera message" onClick={() => { setStatusMessage(""); setGuideOpen(false); }}>×</button>
+        </div>
+      )}
+    </section>
   );
 }

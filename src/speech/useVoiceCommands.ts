@@ -72,7 +72,7 @@ export function useVoiceCommands(
       recognition.onerror = null;
       recognition.onend = null;
       try {
-        recognition.stop();
+        recognition.abort();
       } catch {
         // The browser may already have ended the one-shot recognition session.
       }
@@ -99,6 +99,7 @@ export function useVoiceCommands(
     recognition.maxAlternatives = 1;
 
     recognition.onresult = (event) => {
+      if (recognitionRef.current !== recognition) return;
       const transcript = event.results[0]?.[0]?.transcript?.trim() ?? "";
       if (!transcript) {
         setMessage('I did not catch that. Tap Voice and try saying "show Mars".');
@@ -119,7 +120,8 @@ export function useVoiceCommands(
     };
 
     recognition.onerror = (event) => {
-      if (recognitionRef.current === recognition) recognitionRef.current = null;
+      if (recognitionRef.current !== recognition) return;
+      recognitionRef.current = null;
       setListening(false);
 
       if (event.error === "not-allowed" || event.error === "service-not-allowed") {
@@ -136,7 +138,8 @@ export function useVoiceCommands(
     };
 
     recognition.onend = () => {
-      if (recognitionRef.current === recognition) recognitionRef.current = null;
+      if (recognitionRef.current !== recognition) return;
+      recognitionRef.current = null;
       setListening(false);
     };
 

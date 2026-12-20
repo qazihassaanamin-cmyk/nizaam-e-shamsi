@@ -8,7 +8,8 @@
     "These equirectangular maps are visualisation assets based on NASA elevation and imagery data.",
     "The provider states that unmapped gaps may be filled with fictional terrain and colours may be more saturated.",
     "The provider describes Jupiter, Saturn, Uranus and Neptune maps as representative; gas-giant atmospheres change over time.",
-    "Do not use these maps as scientific measurement products."
+    "Do not use these maps as scientific measurement products.",
+    "512_moon.jpg and 1k_moon.jpg are locally resized/recompressed derivatives of the original 2k_moon.jpg (Solar System Scope / INOVE, CC BY 4.0)."
   ],
   "assets": [
     {

@@ -83,6 +83,21 @@ for (const asset of textureManifest.assets) {
   textureResults.push(await checkTexture(asset.file));
 }
 
+for (const size of ["512", "1k"]) {
+  textureResults.push(await checkTexture(`${size}_moon.jpg`));
+}
+const archiveManifest = JSON.parse(await readFile(resolve(root, "ARCHIVE-ASSET-MANIFEST.json"), "utf8"));
+for (const photo of archiveManifest.photos) {
+  for (const path of [photo.thumb, photo.enlargement]) {
+    const file = resolve(root, path);
+    await assertExactPath(file);
+    const bytes = await readFile(file);
+    const dimensions = imageDimensions(bytes, ".jpg");
+    assert.ok(dimensions.width > 0 && dimensions.height > 0, photo.id);
+  }
+  assert.ok(photo.source.startsWith("https://eol.jsc.nasa.gov/"));
+}
+
 const missionResults = [];
 for (const asset of missionManifest.assets) {
   if (!asset.localPath || !["downloaded_unverified", "verified_local", "committed"].includes(asset.status)) continue;

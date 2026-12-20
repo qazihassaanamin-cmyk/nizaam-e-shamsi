@@ -130,99 +130,64 @@ The real image files should appear in `public/assets/textures/`. Inspect them, t
 - Label compressed scale and illustrative texture maps honestly.
 - Commit working phases to GitHub with descriptive messages.
 
-## Current repository status
+## Explorer, hand controls and Apollo 11
 
-The repository includes the interactive Solar System, local planetary texture
-maps, learning activities, optional narration and controls, and the Mission
-Hangar. A source file or downloaded model alone does not prove a feature is
-visually complete. Run a clean install, inspect the app in a WebGL-capable
-browser, and verify the actual target devices before calling a phase complete.
+The opening screen focuses Earth, with a compact horizontal planet picker,
+visible **Enable Hand Controls** and **Apollo 11** actions, and an overview
+button. Use More for quality, labels, orbit guides, Ask, Help and the
+spacecraft museum. Desktop includes a fact panel; mobile details expand when
+requested. The planet picker, voice command, scene selection, facts and
+narration use the same selection.
 
-Start with [AI-CODING-PROMPTS.md](AI-CODING-PROMPTS.md), Phase 1.
+Camera access is opt-in. Cancel a pending request or Stop an active session;
+the explorer stays usable if permission is denied or the tracker fails.
+The native browser permission prompt belongs to the browser, not this app.
+Fist rearms without motion; one index finger zooms in once; index plus middle
+zoom out once. Hold a pose without repeating the zoom, then make a fist.
 
+**Apollo 11 · Journey to the Moon** is the single flagship mission: Saturn V
+launch, translunar journey, lunar orbit, Eagle descent, landing, surface work,
+ascent/rendezvous and splashdown. Select earlier historical lunar milestones
+from the mission-stage dropdown. Previous, Next, narration, Replay and Exit
+remain available irrespective of the camera or WebGL. Movement, terrain and
+scale are illustrative; the visuals are not telemetry or archival footage.
 
-## Mission Hangar and Moon exploration story
+The **spacecraft museum** (More) contains eight historical NASA models;
+the fictional mission and simulated destination flight have been retired.
+Model paths and credits are in [MISSION-ASSET-MANIFEST.json](MISSION-ASSET-MANIFEST.json)
+and [ASSET-CREDITS.md](ASSET-CREDITS.md). The Saturn V and Lunar Module share
+a locally served Draco decoder from the pinned Three.js package. Optional
+models load on demand; unavailable models cannot block the surrounding data.
+A museum Apollo entry leads to the same story, with Back to museum distinct
+from Exit to Explore.
 
-The Mission Hangar is an additional experience, reachable from the scene toolbar.
-It separates historical NASA vehicles from the original fictional NIZAAM
-Explorer simulator. Eight NASA GLBs are downloaded under `public/assets/` and
-loaded on selection: Space Shuttle, ISS, Perseverance, Ingenuity, OSIRIS-REx,
-Webb, Apollo Lunar Module and Saturn V. Exact credits, source pages, sizes and
-inspection state are in [ASSET-CREDITS.md](ASSET-CREDITS.md) and
-[MISSION-ASSET-MANIFEST.json](MISSION-ASSET-MANIFEST.json).
+Two Apollo 11 surface photographs are embedded as small thumbnails with
+on-demand enlargement and official NASA archive links. See
+[ARCHIVE-ASSET-MANIFEST.json](ARCHIVE-ASSET-MANIFEST.json) for exact IDs,
+photographers, rights guidance and transformations. These are photographs
+taken after touchdown, not pictures of the landing itself.
 
-The Space Shuttle is restricted to Earth-orbit history. Webb targets are
-observation fields, not landing destinations. Only the fictional simulator has
-generalized destination journeys; its route and timing are illustrative, not
-orbital mechanics, live telemetry or a real flight plan. The Bennu and comet
-markers are schematic; a verified shape model is not bundled.
+## Demo walkthrough
 
-The GLB files have valid GLB 2.0 structure, non-empty mesh primitives and
-embedded resources. Their manifest state remains `downloaded_unverified` until
-each model is visually inspected in a neutral viewer and in the app. In the
-current audit environment, the integrated browser reports WebGL unavailable, so
-do not treat the files' structural validation as visual sign-off.
+1. Open **Explore**, find Hand Controls without scrolling, and deny camera
+   permission. Select Mars immediately and zoom with touch or the visible
+   zoom controls.
+2. In a separate session, allow access. Fist, index, fist, index plus middle,
+   then Stop. No permission is needed for voice-independent navigation.
+3. Open **Apollo 11**, progress through the eight-stage timeline, and pause
+   on Eagle's landing. Expand From the archive and enlarge the authentic NASA
+   photograph of Aldrin beside the flag and Eagle.
+4. Exit to Explore. Show the Learning Studio, quiz and Ask the Universe
+   (curated answers are available without a Groq key).
+5. Optional: open More → Spacecraft museum and inspect a real NASA vehicle.
 
-Story Mode is implemented as **"Journey to the Moon: From the First Probes to Apollo 11"**.
-It includes ten chapters, a chronological event timeline, source-linked original
-narration and captions, chapter knowledge checks, selectable reconstruction and
-archival-record views, and responsive playback controls. The archival-record view
-links to agency sources; no archival image, video, audio or telemetry is embedded.
-New 3D scenes and compressed route diagrams are labelled as reconstructions or
-illustrations. Saturn V and general Apollo Lunar Module GLBs are reused with their
-existing credits. Columbia is an original, explicitly labelled approximation.
+## Release verification
 
-NASA/NSSDC coordinates, mission roles and historic dates are stored with their
-source metadata in `src/missions/moonStoryData.ts`. NASA's Artemis programme page
-was checked on December 19, 2026; its status can change, so visitors are directed
-to NASA for updates. Story Mode is a separate overlay and does not replace the
-Solar System or Mission Hangar.
-
-Read Phases 14–15 in AI-CODING-PROMPTS.md. nizaam-e-shamsi is independent and
-is not endorsed by NASA.
-
-## Demo walkthrough (about 2 minutes 45 seconds)
-
-1. **0:00–0:25 — Explore:** Open the Solar System, select Mars, and point out
-   that the scene is illustrative and not to scale. Open the learning studio to
-   show a sourced profile and its visible-source links.
-2. **0:25–0:45 — Enter the hangar:** Choose **Hangar**. Explain that mission
-   hardware is loaded only when selected, and that NIZAAM Explorer is a fictional
-   simulator rather than a real spacecraft.
-3. **0:45–1:10 — Respect vehicle roles:** Select the Space Shuttle and show its
-   Earth-orbit-only context. Select Perseverance and Ingenuity to distinguish a
-   surface rover from a rotorcraft technology demonstrator.
-4. **1:10–1:35 — Follow a real mission:** Select OSIRIS-REx, choose Bennu, and
-   explain the 2023 sample return. Point out that the marker is schematic and
-   open the linked NASA source and model credit.
-5. **1:35–1:55 — Observe, don't land:** Select Webb and open an observation
-   context. Explain that nebulae, galaxies and exoplanets are telescope targets,
-   not landing sites.
-6. **1:55–2:30 — Fly the fictional simulator:** Select NIZAAM Explorer, launch
-   the Bennu scenario, pause or skip a stage, read the captions, then return to
-   the hangar. Call out the compressed route and not-to-scale labels.
-7. **2:30–2:45 — Return:** Close the hangar and return to the Solar System.
-   Mention that narration is always visitor-started and NASA credits are
-   available alongside each real model.
-
-## Known limitations from the current audit
-
-- The integrated browser reports that WebGL is unavailable. The app's 3D
-  fallback works, but planet close-ups, ring transparency, spacecraft model
-  framing, and in-app visual inspection could not be signed off in that browser.
-- The eight downloaded NASA models are structurally valid GLB 2.0 files with no
-  external dependencies, but remain `downloaded_unverified` until their visual
-  inspection is completed in a WebGL-capable app and neutral viewer.
-- Bennu and comet 67P use explicitly labelled schematic markers; no verified
-  shape models are bundled.
-- The repository has no GitHub deployment record or public preview URL recorded
-  for this audit. A local production preview is not a substitute for checking
-  the deployed site.
-- Browser viewport emulation is not a physical-phone test. Verify camera
-  permissions, heat, loading and touch gestures on a real device before release.
-- The current Vite build reports the Three.js vendor chunk above its 500 KB
-  warning threshold. No guaranteed frame rate is claimed.
-
+See [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) for the baseline, build
+commands, browser regressions, screenshots, performance methodology and
+remaining manual device checks. A green build is not physical-device
+sign-off. No production merge or deployment is implied by this branch.
+The current build retains the existing Three.js large-chunk warning.
 
 ## Ask the Universe — AI astronomy Q&A
 

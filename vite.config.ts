@@ -7,6 +7,8 @@ import {
   readJsonBody,
   requestGroqSpeech,
 } from "./server/groq-tts.mjs";
+import { copyFileSync, mkdirSync, createReadStream } from "node:fs";
+import { resolve, join } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Plugin, PreviewServer, ViteDevServer } from "vite";
 
@@ -107,11 +109,35 @@ function narrationApi(environment: Record<string, string>): Plugin {
   };
 }
 
+// Draco-compressed NASA GLBs must decode even if a third-party CDN is blocked.
+// Ship the pinned Three.js decoder only on demand, using the package's exact files.
+function localDraco(): Plugin {
+  const base = "/assets/decoders/draco/";
+  const source = resolve("node_modules/three/examples/jsm/libs/draco/gltf");
+  const files = ["draco_decoder.js", "draco_decoder.wasm", "draco_wasm_wrapper.js"];
+  return {
+    name: "local-draco",
+    configureServer(server) {
+      server.middlewares.use(base, (req, res, next) => {
+        const name = req.url?.split("?")[0]?.replace(/^\//, "") ?? "";
+        if (!files.includes(name)) return next();
+        res.setHeader("Content-Type", name.endsWith(".wasm") ? "application/wasm" : "text/javascript");
+        createReadStream(join(source, name)).pipe(res);
+      });
+    },
+    writeBundle(options) {
+      const destination = join(options.dir ?? "dist", base.slice(1));
+      mkdirSync(destination, { recursive: true });
+      for (const file of files) copyFileSync(join(source, file), join(destination, file));
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const environment = loadEnv(mode, process.cwd(), "");
   const askPort = process.env.ASK_PORT || environment.ASK_PORT || "3001";
   return {
-    plugins: [react(), narrationApi(environment)],
+    plugins: [react(), narrationApi(environment), localDraco()],
     server: {
       proxy: {
         "/api/ask": {

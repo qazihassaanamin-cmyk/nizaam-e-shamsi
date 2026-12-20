@@ -3810,3 +3810,170 @@ button:focus-visible {
     transition: none;
   }
 }
+
+/* Explorer layout: actual reserved scene space instead of fixed overlay offsets. */
+.explorer-layout {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(135px, 170px) minmax(0, 1fr) minmax(240px, 290px);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "header header header" "picker scene details" "picker actions details" "picker controls details";
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  gap: 10px 14px;
+  overflow: auto;
+}
+.explorer-layout > .brand { grid-area: header; position: relative; inset: auto; z-index: 8; gap: 10px; min-width: 0; }
+.explorer-more { margin-left: auto; flex: 0 0 auto; min-height: 44px; color: var(--text-primary); background: #101b2a; border: 1px solid var(--line-subtle); border-radius: 10px; padding: 0 14px; font: inherit; font-size: .8rem; cursor: pointer; }
+.explorer-more span { margin-left: 5px; color: var(--accent-cyan); }
+.explorer-layout > .planet-nav { grid-area: picker; position: relative; inset: auto; width: auto; min-width: 0; overflow: auto; }
+.planet-nav-label { font-size: .72rem; color: var(--text-secondary); padding: 4px 8px; }
+.explorer-layout .planet-option { min-height: 44px; height: auto; flex-shrink: 0; }
+.explorer-layout > .viewport { grid-area: scene; width: 100%; height: 100%; min-height: 180px; margin: 0; overflow: hidden; border: 1px solid var(--line-subtle); border-radius: 18px; background: #050811; }
+.explorer-layout .viewport-status { top: 12px; right: 12px; left: 12px; z-index: 2; display: flex; justify-content: space-between; gap: 6px; font-size: .63rem; letter-spacing: .05em; pointer-events: none; }
+.explorer-layout .viewport-status span:first-child { color: var(--text-primary); }
+.explorer-layout .engine-state { bottom: 8px; left: 12px; right: auto; pointer-events: none; }
+.explorer-actions { grid-area: actions; display: grid; min-width: 0; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: 8px; }
+.explorer-layout .hand-controls-card { position: relative; inset: auto; width: auto; border-radius: 12px; padding: 6px; background: #0d1926; backdrop-filter: none; box-shadow: none; }
+.explorer-layout .hand-controls-toggle { min-height: 48px; padding: 5px 8px; font-size: .83rem; line-height: 1.15; }
+.hand-guide-toggle { min-width: 44px; min-height: 44px; border: 1px solid var(--line-subtle); border-radius: 9px; color: var(--accent-cyan); background: #131f31; font: inherit; font-weight: 700; cursor: pointer; }
+.explorer-layout .hand-controls-live { flex: 1; min-width: 0; gap: 4px; font-size: .75rem; }
+.explorer-layout .hand-controls-stop { min-height: 44px; font-size: .8rem; }
+.explorer-layout .hand-controls-status { display: flex; gap: 5px; align-items: start; color: var(--text-secondary); font-size: .78rem; }
+.explorer-layout .hand-controls-status p { margin: 0; }
+.hand-controls-status button { color: var(--text-primary); background: transparent; border: 0; font-size: 1.25rem; cursor: pointer; min-width: 32px; min-height: 32px; }
+.hand-guide-content { padding: 8px 4px 2px; }
+.explorer-layout .hand-gesture-guide { margin: 6px 0; }
+.explorer-layout .hand-gesture-item { min-height: 48px; padding: 3px; gap: 1px; }
+.explorer-layout .hand-gesture-item strong { font-size: .68rem; }
+.explorer-layout .hand-gesture-item small { color: var(--text-secondary); font-size: .65rem; }
+.explorer-layout .hand-controls-privacy { color: var(--text-secondary); font-size: .69rem; }
+.apollo-entry { min-height: 60px; min-width: 0; display: flex; align-items: center; gap: 8px; justify-content: space-between; text-align: left; border: 1px solid rgba(233,183,106,.4); border-radius: 12px; color: var(--text-primary); background: linear-gradient(115deg,#253044,#111a28); padding: 8px 12px; font: inherit; cursor: pointer; }
+.apollo-entry strong, .apollo-entry small { display: block; }
+.apollo-entry strong { font-size: .9rem; }
+.apollo-entry small { color: var(--text-secondary); margin-top: 2px; font-size: .68rem; }
+.apollo-entry-icon { color: var(--accent-amber); font-size: 1.65rem; }
+.explorer-layout > .planet-panel { grid-area: details; position: relative; inset: auto; width: auto; min-width: 0; align-self: start; max-height: 100%; overflow: auto; }
+.explorer-layout .panel-content { padding: 16px; }
+.explorer-layout .panel-description { min-height: 0; }
+.explorer-layout .fact-grid { margin: 12px 0; }
+.explorer-layout > .bottom-controls { grid-area: controls; position: relative; inset: auto; transform: none; justify-content: center; border-radius: 12px; padding: 3px; display: flex; }
+.explorer-layout .bottom-controls button { width: 64px; min-height: 44px; font-size: .7rem; }
+.explorer-layout .zoom-controls { display: flex; width: auto; }
+.explorer-layout .voice-command-status { bottom: 70px; z-index: 9; }
+.more-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0; }
+.more-tools button { min-height: 48px; border: 1px solid var(--line-subtle); color: var(--text-primary); background: #122033; border-radius: 8px; font: inherit; cursor: pointer; }
+.more-tools button[aria-pressed="true"] { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+@media (max-width: 900px) {
+ .explorer-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(175px, 1fr) auto auto auto; grid-template-areas: "header" "picker" "scene" "actions" "details" "controls"; padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); gap: 7px; }
+ .explorer-layout .brand-tagline { display: none; }
+ .explorer-layout .brand-name { font-size: .76rem; letter-spacing: .1em; }
+ .explorer-layout .planet-nav-label { display: none; }
+ .explorer-layout .planet-nav { overflow: hidden; }
+ .explorer-layout .planet-list { position: relative; display: flex; flex-direction: row; overflow-x: auto; border: 0; padding: 1px 2px 4px; scrollbar-width: thin; touch-action: pan-x; }
+ .explorer-layout .planet-option { margin: 0; width: max-content; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-subtle); font-size: .82rem; }
+ .explorer-layout .planet-option.is-selected, .explorer-layout .planet-option.is-overview.is-active { border-color: var(--accent-cyan); background: #142b3a; }
+ .explorer-layout > .viewport { min-height: 175px; }
+ .explorer-layout > .planet-panel { max-height: min(36dvh, 330px); align-self: end; }
+ .explorer-layout .sheet-toggle { display: flex; width: 100%; min-height: 44px; height: auto; align-items: center; justify-content: space-between; border: 0; padding: 7px 14px; color: var(--text-primary); background: transparent; font: inherit; cursor: pointer; }
+ .explorer-layout .planet-panel:not(.is-open) .panel-content { display: none; }
+ .explorer-layout .panel-content h1 { font-size: 1.55rem; }
+ .explorer-layout .bottom-controls { display: grid; grid-template-columns: repeat(4, 1fr); }
+ .explorer-layout .zoom-controls { display: contents; }
+ .explorer-layout .bottom-controls button { width: 100%; }
+ .explorer-layout .hand-controls-action-row { gap: 4px; }
+ .explorer-layout .hand-controls-toggle { font-size: .78rem; }
+ .apollo-entry { padding: 7px; gap: 5px; }
+ .apollo-entry-icon { font-size: 1.4rem; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+ .explorer-layout { grid-template-columns: minmax(130px, .8fr) minmax(160px, 2fr) minmax(120px, .9fr); grid-template-rows: auto minmax(155px,1fr) auto; grid-template-areas: "header header header" "picker scene details" "actions controls details"; gap: 6px; }
+ .explorer-layout .planet-nav { overflow: auto; }
+ .explorer-layout .planet-list { flex-direction: column; }
+ .explorer-layout .planet-option { width: 100%; min-height: 34px; padding: 3px 8px; }
+ .explorer-layout .explorer-actions { grid-template-columns: 1fr; }
+ .explorer-layout .apollo-entry { min-height: 44px; }
+ .explorer-layout .hand-controls-toggle { min-height: 44px; }
+ .explorer-layout .planet-panel { max-height: 100%; align-self: start; }
+ .explorer-layout > .viewport { min-height: 155px; }
+ .explorer-layout > .bottom-controls { align-self: end; }
+}
+.explorer-layout .bottom-controls .mobile-overview { display: none; }
+@media (max-width: 900px) {
+  .explorer-layout .planet-parent { display: none; }
+  .explorer-layout .planet-list .is-overview { display: none; }
+  .explorer-layout .bottom-controls .mobile-overview { display: grid; }
+  .explorer-layout .bottom-controls { grid-template-columns: repeat(5,minmax(0,1fr)); }
+}
+
+/* Apollo: a single mission sequence, with the museum and early lunar history optional. */
+.moon-story-mode { grid-template-rows: auto auto minmax(0,1fr) auto auto; }
+.apollo-progress { display: grid; grid-template-columns: minmax(0,1fr) minmax(130px,.6fr) minmax(160px,.8fr); align-items: center; gap: 14px; padding: 10px 12px; border: 1px solid var(--line-subtle); border-radius: 10px; background: #0b1624; }
+.apollo-progress > div { display: grid; gap: 4px; min-width: 0; }
+.apollo-progress strong { color: var(--accent-amber); font-size: .75rem; }
+.apollo-progress > div span { color: var(--text-primary); font-size: .85rem; }
+.apollo-progress progress { width: 100%; accent-color: var(--accent-amber); }
+.moon-history-picker { display: grid; gap: 3px; min-width: 0; color: var(--text-secondary); font-size: .71rem; }
+.moon-history-picker select { min-height: 38px; width: 100%; min-width: 0; border: 1px solid var(--line-subtle); border-radius: 7px; background: #122033; color: var(--text-primary); font: inherit; padding: 5px; }
+.moon-story-visual-heading { min-height: 52px; }
+.moon-story-visual-label { font-size: .7rem; }
+.moon-story-scene-note, .moon-story-model-notes { font-size: .65rem; }
+.moon-story-playback .apollo-next { color: #071219; background: var(--accent-cyan); border-color: var(--accent-cyan); font-weight: bold; padding: 0 18px; }
+.moon-story-playback .apollo-next:hover { color: #071219; background: #c2f2f5; }
+.story-fallback-label { white-space: nowrap; background: #08111f; padding: 5px; border-radius: 4px; font-size: .65rem; }
+@media (max-width: 680px) {
+ .moon-story-mode { grid-template-rows: auto auto minmax(0,1fr) auto auto; overflow: hidden; }
+ .moon-story-header h1 { font-size: 1rem; }
+ .moon-story-header-actions button { min-height: 44px; font-size: .72rem; }
+ .apollo-progress { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 6px 10px; padding: 6px 9px; }
+ .apollo-progress > div span { font-size: .77rem; }
+ .apollo-progress progress { grid-column: 1 / -1; grid-row: 2; height: 6px; }
+ .moon-history-picker select { min-height: 40px; font-size: .74rem; }
+ .moon-story-main { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; }
+ .moon-story-stage-column { height: auto; display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; }
+ .moon-story-visual { min-height: 0; display: flex; flex-direction: column; }
+ .moon-story-canvas-wrap { height: clamp(190px,36dvh,370px); min-height: 190px; flex: 0 0 auto; }
+ .moon-story-visual-heading h2 { max-width: 65vw; font-size: .95rem; }
+ .moon-story-visual-label { max-width: 100px; font-size: .62rem; }
+ .moon-story-model-notes { bottom: 6px; max-width: calc(100% - 14px); }
+ .moon-story-scene-note, .moon-story-model-notes { font-size: .58rem; }
+ .moon-story-event-summary { max-height: none; padding: 6px 8px; }
+ .moon-story-event-summary > p { font-size: .78rem; }
+ .moon-story-event-summary .moon-story-sources { display: flex; }
+ .moon-story-chapter-panel { position: relative; inset: auto; max-height: none; flex: 0 0 auto; box-shadow: none; }
+ .moon-story-chapter-panel.is-collapsed { height: auto; }
+ .moon-story-chapter-scroll { overflow: visible; }
+ .moon-story-playback button { min-height: 46px; font-size: .72rem; }
+ .moon-story-provenance-note { font-size: .65rem; }
+ .moon-story-view-switch button { min-height: 38px; font-size: .72rem; }
+}
+.moon-story-stage-column { grid-template-rows: auto minmax(0,1fr) auto auto; }
+.archive-inset { min-width: 0; border: 1px solid rgba(233,183,106,.35); border-radius: 9px; background: #111b29; padding: 6px 10px; max-height: 220px; overflow: auto; }
+.archive-inset summary { min-height: 34px; padding: 7px 0; font-size: .82rem; font-weight: 660; cursor: pointer; color: var(--accent-amber); }
+.archive-inset summary span { color: var(--text-secondary); font-size: .7rem; font-weight: 400; margin-left: 8px; }
+.archive-photo-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(120px,1fr)); gap: 10px; }
+.archive-photo-grid figure { display: grid; grid-template-columns: 85px minmax(0,1fr); align-items: start; margin: 0; gap: 10px; }
+.archive-photo-grid button { display: block; min-width: 0; padding: 0; border: 1px solid var(--line-subtle); border-radius: 7px; overflow: hidden; cursor: zoom-in; background: #06090e; color: var(--text-primary); }
+.archive-photo-grid img { width: 100%; display: block; aspect-ratio: 1; object-fit: contain; }
+.archive-photo-grid figcaption { color: var(--text-secondary); line-height: 1.4; font-size: .72rem; }
+.archive-photo-grid a, .archive-photo-dialog a { color: var(--accent-cyan); }
+.archive-photo-dialog { width: min(760px,calc(100vw - 24px)); max-height: calc(100dvh - 24px); border: 1px solid var(--line-subtle); border-radius: 16px; background: #0c1622; color: var(--text-primary); padding: 16px; overflow: auto; }
+.archive-photo-dialog::backdrop { background: rgba(0,0,0,.86); }
+.archive-photo-dialog header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+.archive-photo-dialog header p { color: var(--accent-amber); margin: 0 0 4px; font-size: .75rem; }
+.archive-photo-dialog header button { min-height: 44px; color: var(--text-primary); background: #21324a; border: 1px solid var(--line-subtle); border-radius: 8px; padding: 0 12px; font: inherit; cursor: pointer; }
+.archive-photo-dialog img { display: block; width: 100%; max-height: 66dvh; object-fit: contain; background: #05080d; }
+.archive-photo-dialog > p { color: var(--text-secondary); font-size: .82rem; line-height: 1.45; }
+.archive-photo-error { font-size: .75rem; padding: 5px; }
+@media (max-width: 680px) {
+ .archive-inset { max-height: none; }
+ .archive-photo-grid { grid-template-columns: 1fr; }
+ .archive-photo-grid figure { grid-template-columns: 84px 1fr; }
+}
+.static-scene-fallback { padding: 16px; }
+.static-scene-fallback > div { width: min(92%,420px); }
+.static-scene-fallback h2 { color: var(--text-primary); font-size: 1.1rem; margin: 12px 0 4px; }
+.static-scene-fallback p { font-size: .8rem; line-height: 1.45; margin: 4px 0; }
+.static-planet-map { width: min(100%,340px); max-height: 180px; object-fit: contain; border-radius: 9px; border: 1px solid var(--line-subtle); }

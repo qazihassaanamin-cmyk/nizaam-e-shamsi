@@ -87,9 +87,7 @@ pages when checked. NASA names and insignia are not project branding.
 
 The eight downloaded files have valid GLB 2.0 headers, parseable JSON scenes,
 non-empty mesh primitives and embedded resources with no external file
-dependencies. They have not yet passed visual review in a neutral viewer or this
-app: the available integrated browser reports that WebGL is unavailable. Their
-manifest state remains `downloaded_unverified` until visual inspection succeeds.
+dependencies. Their individual inspection state is tracked in MISSION-ASSET-MANIFEST.json. Software-WebGL screenshots and real-device testing are distinct from a neutral viewer inspection.
 Binary parsing is not a successful visual or mobile test.
 
 The manifest records the local path, exact size, format, acquisition date,
@@ -108,3 +106,27 @@ The repository's Solar System Scope texture list already includes 2k_moon.jpg. T
 | NASA Moon colour map | NASA Goddard Space Flight Center; visualizer Ernie Wright (USRA); scientist Noah Petro (NASA/GSFC) | lroc_color_2k.jpg, 2048 × 1024 | https://science.nasa.gov/svs/cgi-moon-kit/ | Candidate — not downloaded |
 
 The CGI Moon Kit page describes the colour map as a visualisation product optimised for appearance, not scientific measurement. Its separate LOLA elevation data has different technical units/formats; do not apply it as a colour texture. Check the exact page and usage guidance when downloading.
+
+## Local Moon derivatives and decoder
+
+`512_moon.jpg` and `1k_moon.jpg` are resized/recompressed derivatives of
+`2k_moon.jpg` (Solar System Scope / INOVE, CC BY 4.0); no replacement source,
+cropping or scientific terrain changes. The full texture is retained for high
+quality. The local Draco GLTF decoder is copied at build time from the pinned
+Three.js npm package (`examples/jsm/libs/draco/gltf`); upstream Draco
+[Apache 2.0](https://github.com/google/draco/blob/main/LICENSE), Three.js MIT.
+No decoder is downloaded during the initial explorer visit.
+
+## Apollo 11 archive photography
+
+- AS11-40-5875: NASA / Neil Armstrong, Aldrin beside the flag with Eagle
+  visible at left during surface EVA. [Official NASA record](https://eol.jsc.nasa.gov/SearchPhotos/photo.pl?frame=5875&mission=AS11&roll=40).
+- AS11-40-5903: NASA / Neil Armstrong, Aldrin on the lunar surface with
+  Armstrong and the Lunar Module reflected in the visor.
+  [Official NASA record](https://eol.jsc.nasa.gov/SearchPhotos/photo.pl?frame=5903&mission=AS11&roll=40).
+
+Official thumbnails unchanged; original high-resolution photographs resized
+to 1600px for enlargement without crop/color edits. Educational usage follows
+[NASA Images and Media Usage Guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/).
+Do not imply NASA endorsement. Exact asset metadata:
+[ARCHIVE-ASSET-MANIFEST.json](ARCHIVE-ASSET-MANIFEST.json).

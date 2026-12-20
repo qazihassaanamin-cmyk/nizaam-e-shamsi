@@ -9,10 +9,7 @@ import {
   type CSSProperties,
 } from "react";
 import { planets, type PlanetId, type PlanetSummary } from "../data/planets";
-import {
-  EducationPanel,
-  type EducationTab,
-} from "../education/EducationPanel";
+import type { EducationTab } from "../education/EducationPanel";
 import { HandTrackingControls } from "../handTracking/HandTrackingControls";
 import { NarrationControls } from "../speech/NarrationControls";
 import { getNarrationText } from "../speech/narrationText";
@@ -36,6 +33,8 @@ const SolarSystemScene = lazy(() =>
   })),
 );
 
+const EducationPanel = lazy(() => import("../education/EducationPanel").then(module => ({ default: module.EducationPanel })));
+
 const MissionHangar = lazy(() =>
   import("../missions/MissionHangar").then((module) => ({
     default: module.MissionHangar,
@@ -54,7 +53,7 @@ const AskTheUniverse = lazy(() =>
   })),
 );
 
-const MOBILE_LAYOUT_QUERY = "(max-width: 600px)";
+const MOBILE_LAYOUT_QUERY = "(max-width: 900px)";
 
 function matchesMobileLayout() {
   return (
@@ -89,7 +88,9 @@ export default function App() {
   const [isMobile, setIsMobile] = useState(matchesMobileLayout);
   const [sheetOpen, setSheetOpen] = useState(() => !matchesMobileLayout());
   const [sceneReady, setSceneReady] = useState(false);
-  const [focusedId, setFocusedId] = useState<PlanetId | null>(null);
+  const [sceneUnavailable, setSceneUnavailable] = useState(false);
+  const [focusedId, setFocusedId] = useState<PlanetId | null>("earth");
+  const [overviewRevision, setOverviewRevision] = useState(0);
   const [showOrbitGuides, setShowOrbitGuides] = useState(true);
   const [showBodyLabels, setShowBodyLabels] = useState(true);
   const [educationOpen, setEducationOpen] = useState(false);
@@ -97,7 +98,8 @@ export default function App() {
   const [hangarOpen, setHangarOpen] = useState(false);
   const [storyOpen, setStoryOpen] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
-  const [hangarEntryContext, setHangarEntryContext] = useState<"default" | "moon">("default");
+  const [museumCraft, setMuseumCraft] = useState("saturn-v");
+  const [storyOrigin, setStoryOrigin] = useState<"explore" | "museum">("explore");
   const [solarSceneMounted, setSolarSceneMounted] = useState(true);
   const [qualityPreference, setQualityPreference] = useState(readQualityPreference);
   const [performanceSample, setPerformanceSample] = useState<{
@@ -106,10 +108,7 @@ export default function App() {
   } | null>(null);
   const narration = useNarration();
   const {
-    status: narrationStatus,
     play: playNarration,
-    pause: pauseNarration,
-    resume: resumeNarration,
     reset: resetNarration,
   } = narration;
   const [zoomRequest, setZoomRequest] = useState<{
@@ -119,7 +118,44 @@ export default function App() {
   const zoomRequestSequence = useRef(0);
   const sceneSwapFrame = useRef<number | null>(null);
   const selected = planets.find((planet) => planet.id === selectedId) ?? planets[3];
-  const selectedIndex = planets.findIndex((planet) => planet.id === selectedId) + 1;
+  const selectedChipRef = useRef<HTMLButtonElement>(null);
+  const moreRef = useRef<HTMLButtonElement>(null);
+  const apolloRef = useRef<HTMLButtonElement>(null);
+  const helpCloseRef = useRef<HTMLButtonElement>(null);
+  const overlayActive = hangarOpen || storyOpen || askOpen || helpOpen;
+  useEffect(() => {
+    const chip = selectedChipRef.current;
+    if (!chip) return;
+    const list = chip.parentElement;
+    if (!list) return;
+    const align = () => {
+      if (list.scrollWidth > list.clientWidth) {
+        list.scrollLeft += chip.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - chip.clientWidth) * 0.12;
+      }
+    };
+    align();
+    const observer = new ResizeObserver(align);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [selectedId, focusedId]);
+  useEffect(() => {
+    if (!helpOpen) return;
+    helpCloseRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setHelpOpen(false);
+        requestAnimationFrame(() => moreRef.current?.focus());
+      } else if (event.key === "Tab") {
+        const elements = Array.from(document.querySelectorAll<HTMLElement>(".help-dialog button:not([disabled]),.help-dialog select,.help-dialog a[href]"));
+        const first = elements[0], last = elements.at(-1);
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [helpOpen]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(MOBILE_LAYOUT_QUERY);
@@ -146,6 +182,7 @@ export default function App() {
     }
     sceneSwapFrame.current = window.requestAnimationFrame(() => {
       setSolarSceneMounted(mounted);
+      if (!mounted) { setSceneReady(false); setZoomRequest(null); }
       sceneSwapFrame.current = null;
     });
   }, []);
@@ -156,7 +193,8 @@ export default function App() {
     setFocusedId(id);
     if (!isMobile) setSheetOpen(true);
   }, [isMobile, resetNarration, selectedId]);
-  const handleSceneReady = useCallback(() => setSceneReady(true), []);
+  const handleSceneReady = useCallback(() => { setSceneReady(true); setSceneUnavailable(false); }, []);
+  const handleSceneUnavailable = useCallback(() => { setSceneReady(false); setSceneUnavailable(true); }, []);
   const handlePerformanceSample = useCallback(
     (sample: { fps: number; tier: QualityTier }) => {
       setPerformanceSample({
@@ -186,6 +224,7 @@ export default function App() {
   }, [resetNarration]);
   const handleOverview = useCallback(() => {
     setFocusedId(null);
+    setOverviewRevision(revision => revision + 1);
   }, []);
   const handleHangarOpen = useCallback(() => {
     resetNarration();
@@ -193,7 +232,7 @@ export default function App() {
     setHelpOpen(false);
     setStoryOpen(false);
     setAskOpen(false);
-    setHangarEntryContext("default");
+    setMuseumCraft("saturn-v");
     setHangarOpen(true);
     scheduleSolarScene(false);
   }, [resetNarration, scheduleSolarScene]);
@@ -201,6 +240,7 @@ export default function App() {
     resetNarration();
     setHangarOpen(false);
     scheduleSolarScene(true);
+    requestAnimationFrame(() => moreRef.current?.focus());
   }, [resetNarration, scheduleSolarScene]);
   const handleStoryOpen = useCallback(() => {
     resetNarration();
@@ -208,6 +248,7 @@ export default function App() {
     setHelpOpen(false);
     setHangarOpen(false);
     setAskOpen(false);
+    setStoryOrigin("explore");
     setStoryOpen(true);
     scheduleSolarScene(false);
   }, [resetNarration, scheduleSolarScene]);
@@ -215,11 +256,18 @@ export default function App() {
     resetNarration();
     setStoryOpen(false);
     scheduleSolarScene(true);
-  }, [resetNarration, scheduleSolarScene]);
-  const handleStoryReturnToMoon = useCallback(() => {
+    requestAnimationFrame(() => (storyOrigin === "museum" ? moreRef.current : apolloRef.current)?.focus());
+  }, [resetNarration, scheduleSolarScene, storyOrigin]);
+  const handleStoryFromMuseum = useCallback((craftId: string) => {
+    resetNarration();
+    setMuseumCraft(craftId);
+    setHangarOpen(false);
+    setStoryOrigin("museum");
+    setStoryOpen(true);
+  }, [resetNarration]);
+  const handleStoryBack = useCallback(() => {
     resetNarration();
     setStoryOpen(false);
-    setHangarEntryContext("moon");
     setHangarOpen(true);
   }, [resetNarration]);
   const handleAskOpen = useCallback(() => {
@@ -227,7 +275,10 @@ export default function App() {
     setEducationOpen(false);
     setAskOpen(true);
   }, []);
-  const handleAskClose = useCallback(() => setAskOpen(false), []);
+  const handleAskClose = useCallback(() => {
+    setAskOpen(false);
+    requestAnimationFrame(() => moreRef.current?.focus());
+  }, []);
   const handleVoiceCommand = useCallback((command: VoiceNavigationCommand) => {
     setEducationOpen(false);
     if (command.type === "overview") {
@@ -237,6 +288,10 @@ export default function App() {
     handleSelect(command.id);
   }, [handleOverview, handleSelect]);
   const voiceCommands = useVoiceCommands(handleVoiceCommand);
+  const { listening: voiceListening, stop: stopVoice } = voiceCommands;
+  useEffect(() => {
+    if (overlayActive && voiceListening) stopVoice();
+  }, [overlayActive, voiceListening, stopVoice]);
   const handleEducationTabChange = useCallback((tab: EducationTab) => {
     if (tab !== educationTab) resetNarration();
     setEducationTab(tab);
@@ -257,15 +312,6 @@ export default function App() {
     },
     [narration.groqVoice, playNarration],
   );
-  const handleNarrationToggle = useCallback(() => {
-    if (narrationStatus === "speaking") {
-      pauseNarration();
-    } else if (narrationStatus === "paused") {
-      resumeNarration();
-    } else if (narrationStatus === "idle") {
-      handleNarrationPlay();
-    }
-  }, [handleNarrationPlay, narrationStatus, pauseNarration, resumeNarration]);
 
   const selectPlanet = (planet: PlanetSummary) => {
     handleSelect(planet.id);
@@ -273,43 +319,31 @@ export default function App() {
 
   return (
     <main className="app-shell">
+      <div className="explorer-layout" inert={overlayActive}>
       <header className="brand" aria-label="NIZAAM-E-SHAMSI">
         <span className="brand-mark" aria-hidden="true" />
         <div>
           <p className="brand-name">NIZAAM-E-SHAMSI</p>
           <p className="brand-tagline">Explore Beyond Your World.</p>
         </div>
+        <button ref={moreRef} className="explorer-more" type="button" onClick={() => setHelpOpen(true)} aria-haspopup="dialog">More <span aria-hidden="true">⋯</span></button>
       </header>
 
-      <nav className="experience-nav" aria-label="Space experiences">
-        <button type="button" onClick={handleAskOpen} aria-haspopup="dialog">
-          <span className="experience-nav-mark" aria-hidden="true">03</span>
-          <span>Ask the Universe</span>
-        </button>
-        <button type="button" onClick={handleStoryOpen} aria-haspopup="dialog">
-          <span className="experience-nav-mark" aria-hidden="true">01</span>
-          <span>Moon story</span>
-        </button>
-        <button type="button" onClick={handleHangarOpen} aria-haspopup="dialog">
-          <span className="experience-nav-mark" aria-hidden="true">02</span>
-          <span>Mission Hangar</span>
-        </button>
-      </nav>
-
       <nav className="planet-nav" aria-label="Celestial bodies">
-        <span className="nav-index">{selectedIndex} / {planets.length}</span>
+        <span className="planet-nav-label">Explore worlds</span>
         <div className="planet-list">
           {planets.map((planet) => (
             <button
               key={planet.id}
-              className={`planet-option ${planet.id === selectedId ? "is-selected" : ""} ${planet.parentBodyId ? "is-satellite" : ""}`}
+              ref={planet.id === focusedId ? selectedChipRef : undefined}
+              className={`planet-option ${planet.id === focusedId ? "is-selected" : ""} ${planet.parentBodyId ? "is-satellite" : ""}`}
               type="button"
               aria-label={
                 planet.parentBodyId
                   ? `${planet.name}, natural satellite of ${planets.find((item) => item.id === planet.parentBodyId)?.name ?? "its parent body"}`
                   : planet.name
               }
-              aria-pressed={planet.id === selectedId}
+              aria-pressed={planet.id === focusedId}
               onClick={() => selectPlanet(planet)}
             >
               <span className="planet-dot" style={{ "--planet-accent": planet.accent } as CSSProperties} />
@@ -339,42 +373,36 @@ export default function App() {
           </span>
           <span>Illustrative view — not to scale</span>
         </div>
-        <div className="scene-display-controls" role="group" aria-label="Scene display options">
-          <button
-            type="button"
-            onClick={() => setShowOrbitGuides((showing) => !showing)}
-            aria-pressed={showOrbitGuides}
-          >
-            Orbits {showOrbitGuides ? "on" : "off"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowBodyLabels((showing) => !showing)}
-            aria-pressed={showBodyLabels}
-          >
-            Labels {showBodyLabels ? "on" : "off"}
-          </button>
-        </div>
-        {solarSceneMounted && <HandTrackingControls onZoom={handleZoom} />}
         {solarSceneMounted && (
           <Suspense fallback={<div className="scene-fallback" role="status">Preparing the planetarium…</div>}>
             <SolarSystemScene
               selectedId={selectedId}
               focusedId={focusedId}
+              overviewRevision={overviewRevision}
               qualityPreference={qualityPreference}
               zoomRequest={zoomRequest}
               showOrbitGuides={showOrbitGuides}
               showBodyLabels={showBodyLabels}
               onSelect={handleSelect}
               onReady={handleSceneReady}
+              onUnavailable={handleSceneUnavailable}
               onPerformanceSample={handlePerformanceSample}
             />
           </Suspense>
         )}
         <p className="engine-state">
           <span className="engine-dot" />
-          {sceneReady ? "Drag to orbit · scroll to zoom" : "Loading planetary textures"}
+          {sceneUnavailable ? "2D fallback · select a world" : sceneReady ? "Drag to orbit · pinch or scroll to zoom" : "Loading planetary textures"}
         </p>
+      </section>
+
+      <section className="explorer-actions" aria-label="Featured experiences">
+        {solarSceneMounted && !overlayActive && <HandTrackingControls onZoom={handleZoom} />}
+        <button ref={apolloRef} className="apollo-entry" type="button" onClick={handleStoryOpen} aria-haspopup="dialog">
+          <span className="apollo-entry-icon" aria-hidden="true">☾</span>
+          <span><strong>Apollo 11</strong><small>Journey to the Moon</small></span>
+          <span aria-hidden="true">→</span>
+        </button>
       </section>
 
       <aside className={`planet-panel ${sheetOpen ? "is-open" : ""}`} aria-label={`${selected.name} details`}>
@@ -413,10 +441,7 @@ export default function App() {
       </aside>
 
       <div className="bottom-controls" role="toolbar" aria-label="Scene controls">
-        <button type="button" onClick={handleOverview} aria-label="Return to Whole Solar System overview">
-          <Icon name="home" />
-          <span>Whole Solar System</span>
-        </button>
+        <button className="mobile-overview" type="button" onClick={handleOverview} aria-label="Whole Solar System"><Icon name="home" /><span>Overview</span></button>
         <div className="zoom-controls" role="group" aria-label="Zoom controls">
           <button type="button" disabled={!sceneReady} onClick={() => handleZoom("in")} aria-label="Zoom in">
             <Icon name="zoom" />
@@ -429,15 +454,6 @@ export default function App() {
         </div>
         <button
           type="button"
-          onClick={handleHangarOpen}
-          aria-label="Open Mission Hangar"
-          title="Mission Hangar"
-        >
-          <Icon name="hangar" />
-          <span>Hangar</span>
-        </button>
-        <button
-          type="button"
           onClick={voiceCommands.listening ? voiceCommands.stop : voiceCommands.start}
           aria-pressed={voiceCommands.listening}
           aria-label={voiceCommands.listening ? "Stop voice command listening" : "Start voice commands"}
@@ -448,38 +464,11 @@ export default function App() {
         </button>
         <button
           type="button"
-          onClick={handleNarrationToggle}
-          disabled={narration.status === "loading"}
-          aria-label={
-            narration.status === "speaking"
-              ? "Pause narration"
-              : narration.status === "paused"
-                ? "Resume narration"
-                : "Play narration"
-          }
-        >
-          <Icon name="sound" />
-          <span>
-            {narration.status === "speaking"
-              ? "Pause"
-              : narration.status === "paused"
-                ? "Resume"
-                : narration.status === "loading"
-                  ? "Preparing"
-                  : "Listen"}
-          </span>
-        </button>
-        <button
-          type="button"
           onClick={() => openEducation("profile")}
           aria-label="Open learning studio"
         >
           <Icon name="learn" />
           <span>Learn</span>
-        </button>
-        <button type="button" onClick={() => setHelpOpen(true)} aria-label="Open controls help">
-          <Icon name="help" />
-          <span>Help</span>
         </button>
       </div>
 
@@ -489,20 +478,27 @@ export default function App() {
         </p>
       )}
 
-      <p className="scale-note">Illustrative view — not to scale</p>
+      </div>
 
       <div
         className="dialog-backdrop"
         role="presentation"
         hidden={!helpOpen}
-        onMouseDown={() => setHelpOpen(false)}
+        onMouseDown={() => { setHelpOpen(false); requestAnimationFrame(() => moreRef.current?.focus()); }}
       >
           <section className="help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title" onMouseDown={(event) => event.stopPropagation()}>
-            <button className="dialog-close" type="button" onClick={() => setHelpOpen(false)} aria-label="Close help">
+            <button ref={helpCloseRef} className="dialog-close" type="button" onClick={() => { setHelpOpen(false); requestAnimationFrame(() => moreRef.current?.focus()); }} aria-label="Close more tools">
               <Icon name="close" />
             </button>
             <p className="panel-index">Field guide</p>
-            <h2 id="help-title">Explore the Solar System</h2>
+            <h2 id="help-title">More tools</h2>
+            <div className="more-tools">
+              <button type="button" onClick={handleAskOpen}>Ask the Universe</button>
+              <button type="button" onClick={handleHangarOpen}>Spacecraft museum</button>
+              <button type="button" onClick={() => setShowOrbitGuides(value => !value)} aria-pressed={showOrbitGuides}>Orbit guides {showOrbitGuides ? "on" : "off"}</button>
+              <button type="button" onClick={() => setShowBodyLabels(value => !value)} aria-pressed={showBodyLabels}>Labels {showBodyLabels ? "on" : "off"}</button>
+            </div>
+            <h3>Controls & settings</h3>
             <p>Choose a named world or select it in the scene. Drag to orbit and scroll or pinch to zoom.</p>
             <ul>
               <li>Navigation is available without voice or camera access.</li>
@@ -569,7 +565,7 @@ export default function App() {
           </section>
       </div>
 
-      <EducationPanel
+      {educationOpen && <Suspense fallback={<div className="hangar-screen-loading" role="status">Opening Learning Studio…</div>}><EducationPanel
         open={educationOpen}
         selectedId={selectedId}
         tab={educationTab}
@@ -580,7 +576,7 @@ export default function App() {
         onSelect={handleSelect}
         onOverview={handleOverview}
         onAsk={handleAskOpen}
-      />
+      /></Suspense>}
       {hangarOpen && (
         <Suspense
           fallback={
@@ -593,8 +589,8 @@ export default function App() {
             narration={narration}
             onClose={handleHangarClose}
             onNarrationPlay={handleMissionNarrationPlay}
-            initialCraftId={hangarEntryContext === "moon" ? "apollo-lunar-module" : "nizaam-explorer"}
-            initialDestinationId={hangarEntryContext === "moon" ? "moon-sea-of-tranquility" : "asteroid-bennu"}
+            initialCraftId={museumCraft}
+            onApollo={handleStoryFromMuseum}
           />
         </Suspense>
       )}
@@ -603,7 +599,7 @@ export default function App() {
           <MoonStoryMode
             narration={narration}
             onClose={handleStoryClose}
-            onReturnToMoonExploration={handleStoryReturnToMoon}
+            onBack={storyOrigin === "museum" ? handleStoryBack : undefined}
             onNarrationPlay={handleMissionNarrationPlay}
           />
         </Suspense>
