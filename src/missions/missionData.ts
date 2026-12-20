@@ -255,25 +255,6 @@ export const missionDestinations: MissionDestination[] = [
 
 export const missionCraft: MissionCraft[] = [
   {
-    id: "nizaam-explorer",
-    name: "NIZAAM Explorer",
-    shortName: "Explorer",
-    classification: "Conceptual simulator vehicle",
-    filters: [],
-    operator: "Fictional project concept",
-    era: "Original educational concept",
-    role: "A fictional vehicle for short, simplified journeys through the destination library.",
-    context: "It is not a real spacecraft, mission proposal, or NASA vehicle.",
-    real: false,
-    assetCredit: "Original procedural 3D illustration created for this project.",
-    sourceUrl: "",
-    sourceLabel: "Concept note",
-    destinations: missionDestinations
-      .filter((destination) => destination.view !== "concept")
-      .map((destination) => destination.id),
-    narration: "Welcome aboard the NIZAAM Explorer. This is a fictional simulator vehicle. Our route is a simplified visual journey, not a prediction, real mission plan, or live spacecraft position.",
-  },
-  {
     id: "space-shuttle",
     name: "Space Shuttle (D)",
     shortName: "Shuttle",

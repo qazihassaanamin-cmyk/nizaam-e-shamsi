@@ -26,7 +26,7 @@ type StoryView = "reconstruction" | "archival-record";
 interface MoonStoryModeProps {
   narration: NarrationController;
   onClose: () => void;
-  onReturnToMoonExploration: () => void;
+  onBack?: () => void;
   onNarrationPlay: (text: string) => void;
 }
 
@@ -546,7 +546,7 @@ function eventForChapter(chapterId: number) {
 export function MoonStoryMode({
   narration,
   onClose,
-  onReturnToMoonExploration,
+  onBack,
   onNarrationPlay,
 }: MoonStoryModeProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -619,9 +619,7 @@ export function MoonStoryMode({
           <h1 id="moon-story-title">Journey to the Moon: From the First Probes to Apollo 11</h1>
         </div>
         <div className="moon-story-header-actions">
-          <button type="button" className="moon-story-return" onClick={onReturnToMoonExploration}>
-            Return to Moon exploration
-          </button>
+          {onBack && <button type="button" className="moon-story-return" onClick={onBack}>Back to museum</button>}
           <button ref={closeRef} type="button" className="moon-story-exit" onClick={onClose} aria-label="Exit story and return to exploration">
             <span aria-hidden="true">×</span>
             <span>Exit story</span>

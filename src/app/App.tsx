@@ -97,7 +97,8 @@ export default function App() {
   const [hangarOpen, setHangarOpen] = useState(false);
   const [storyOpen, setStoryOpen] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
-  const [hangarEntryContext, setHangarEntryContext] = useState<"default" | "moon">("default");
+  const [museumCraft, setMuseumCraft] = useState("saturn-v");
+  const [storyOrigin, setStoryOrigin] = useState<"explore" | "museum">("explore");
   const [solarSceneMounted, setSolarSceneMounted] = useState(true);
   const [qualityPreference, setQualityPreference] = useState(readQualityPreference);
   const [performanceSample, setPerformanceSample] = useState<{
@@ -118,6 +119,7 @@ export default function App() {
   const selected = planets.find((planet) => planet.id === selectedId) ?? planets[3];
   const selectedChipRef = useRef<HTMLButtonElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
+  const apolloRef = useRef<HTMLButtonElement>(null);
   const helpCloseRef = useRef<HTMLButtonElement>(null);
   const overlayActive = hangarOpen || storyOpen || askOpen || helpOpen;
   useEffect(() => {
@@ -214,7 +216,7 @@ export default function App() {
     setHelpOpen(false);
     setStoryOpen(false);
     setAskOpen(false);
-    setHangarEntryContext("default");
+    setMuseumCraft("saturn-v");
     setHangarOpen(true);
     scheduleSolarScene(false);
   }, [resetNarration, scheduleSolarScene]);
@@ -222,6 +224,7 @@ export default function App() {
     resetNarration();
     setHangarOpen(false);
     scheduleSolarScene(true);
+    requestAnimationFrame(() => moreRef.current?.focus());
   }, [resetNarration, scheduleSolarScene]);
   const handleStoryOpen = useCallback(() => {
     resetNarration();
@@ -229,6 +232,7 @@ export default function App() {
     setHelpOpen(false);
     setHangarOpen(false);
     setAskOpen(false);
+    setStoryOrigin("explore");
     setStoryOpen(true);
     scheduleSolarScene(false);
   }, [resetNarration, scheduleSolarScene]);
@@ -236,11 +240,18 @@ export default function App() {
     resetNarration();
     setStoryOpen(false);
     scheduleSolarScene(true);
-  }, [resetNarration, scheduleSolarScene]);
-  const handleStoryReturnToMoon = useCallback(() => {
+    requestAnimationFrame(() => (storyOrigin === "museum" ? moreRef.current : apolloRef.current)?.focus());
+  }, [resetNarration, scheduleSolarScene, storyOrigin]);
+  const handleStoryFromMuseum = useCallback((craftId: string) => {
+    resetNarration();
+    setMuseumCraft(craftId);
+    setHangarOpen(false);
+    setStoryOrigin("museum");
+    setStoryOpen(true);
+  }, [resetNarration]);
+  const handleStoryBack = useCallback(() => {
     resetNarration();
     setStoryOpen(false);
-    setHangarEntryContext("moon");
     setHangarOpen(true);
   }, [resetNarration]);
   const handleAskOpen = useCallback(() => {
@@ -248,7 +259,10 @@ export default function App() {
     setEducationOpen(false);
     setAskOpen(true);
   }, []);
-  const handleAskClose = useCallback(() => setAskOpen(false), []);
+  const handleAskClose = useCallback(() => {
+    setAskOpen(false);
+    requestAnimationFrame(() => moreRef.current?.focus());
+  }, []);
   const handleVoiceCommand = useCallback((command: VoiceNavigationCommand) => {
     setEducationOpen(false);
     if (command.type === "overview") {
@@ -258,6 +272,10 @@ export default function App() {
     handleSelect(command.id);
   }, [handleOverview, handleSelect]);
   const voiceCommands = useVoiceCommands(handleVoiceCommand);
+  const { listening: voiceListening, stop: stopVoice } = voiceCommands;
+  useEffect(() => {
+    if (overlayActive && voiceListening) stopVoice();
+  }, [overlayActive, voiceListening, stopVoice]);
   const handleEducationTabChange = useCallback((tab: EducationTab) => {
     if (tab !== educationTab) resetNarration();
     setEducationTab(tab);
@@ -361,8 +379,8 @@ export default function App() {
       </section>
 
       <section className="explorer-actions" aria-label="Featured experiences">
-        {solarSceneMounted && <HandTrackingControls onZoom={handleZoom} />}
-        <button className="apollo-entry" type="button" onClick={handleStoryOpen} aria-haspopup="dialog">
+        {solarSceneMounted && !overlayActive && <HandTrackingControls onZoom={handleZoom} />}
+        <button ref={apolloRef} className="apollo-entry" type="button" onClick={handleStoryOpen} aria-haspopup="dialog">
           <span className="apollo-entry-icon" aria-hidden="true">☾</span>
           <span><strong>Apollo 11</strong><small>Journey to the Moon</small></span>
           <span aria-hidden="true">→</span>
@@ -553,8 +571,8 @@ export default function App() {
             narration={narration}
             onClose={handleHangarClose}
             onNarrationPlay={handleMissionNarrationPlay}
-            initialCraftId={hangarEntryContext === "moon" ? "apollo-lunar-module" : "nizaam-explorer"}
-            initialDestinationId={hangarEntryContext === "moon" ? "moon-sea-of-tranquility" : "asteroid-bennu"}
+            initialCraftId={museumCraft}
+            onApollo={handleStoryFromMuseum}
           />
         </Suspense>
       )}
@@ -563,7 +581,7 @@ export default function App() {
           <MoonStoryMode
             narration={narration}
             onClose={handleStoryClose}
-            onReturnToMoonExploration={handleStoryReturnToMoon}
+            onBack={storyOrigin === "museum" ? handleStoryBack : undefined}
             onNarrationPlay={handleMissionNarrationPlay}
           />
         </Suspense>
