@@ -220,7 +220,7 @@ export function HandTrackingControls({
         stop("Hand controls stopped because this tab became hidden. Enable them again when ready.");
       }
     };
-    const onPageHide = () => sessions.stop();
+    const onPageHide = () => { if (sessions.running) stop("Hand controls stopped when leaving this page."); };
     document.addEventListener("visibilitychange", stopWhenHidden);
     window.addEventListener("pagehide", onPageHide);
     return () => {
