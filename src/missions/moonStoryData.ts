@@ -20,6 +20,8 @@ export type StoryScene =
   | "rehearsal"
   | "saturn-v-launch"
   | "translunar-route"
+  | "lunar-orbit"
+  | "eagle-descent"
   | "lunar-landing"
   | "surface-work"
   | "ascent-rendezvous"
@@ -308,6 +310,26 @@ export const lunarStoryEvents: StoryEvent[] = [
     sourceIds: ["nasa-apollo-11", "nssdc-apollo-11", "nasa-apollo-return"],
   },
   {
+    id: "apollo-11-orbit",
+    chapterId: 6,
+    date: "July 19, 1969",
+    title: "Columbia enters lunar orbit",
+    summary: "Apollo 11 entered orbit around the Moon on July 19. The crew prepared the Lunar Module Eagle for the landing while Columbia remained the command spacecraft.",
+    narration: "Apollo 11 reached lunar orbit on July 19, 1969. The crew prepared Eagle for the descent. Michael Collins would remain in lunar orbit aboard Columbia while Armstrong and Aldrin descended.",
+    scene: "lunar-orbit",
+    sourceIds: ["nasa-apollo-11", "nssdc-apollo-11"],
+  },
+  {
+    id: "eagle-descent",
+    chapterId: 7,
+    date: "July 20, 1969",
+    title: "Eagle descends toward the lunar surface",
+    summary: "Armstrong and Aldrin separated from Columbia in Eagle and descended toward the Sea of Tranquility. The scene is a schematic reconstruction, not the actual landing trajectory.",
+    narration: "On July 20, Armstrong and Aldrin descended toward the Sea of Tranquility in Eagle, the Lunar Module. Collins stayed aboard Columbia in lunar orbit. The reconstructed terrain and vehicle movement are illustrative.",
+    scene: "eagle-descent",
+    sourceIds: ["nasa-apollo-11", "nssdc-apollo-11", "nasa-apollo-journals"],
+  },
+  {
     id: "apollo-11-landing",
     chapterId: 7,
     date: "July 20, 1969",
@@ -440,7 +462,7 @@ export const lunarStoryChapters: StoryChapter[] = [
     title: "Journey to lunar orbit",
     subtitle: "A sourced, compressed route diagram",
     summary: "Columbia carried the crew and remained the command spacecraft. Eagle was the Lunar Module used for descent and landing operations.",
-    eventIds: ["lunar-journey"],
+    eventIds: ["lunar-journey", "apollo-11-orbit"],
     sourceIds: ["nasa-apollo-11", "nssdc-apollo-11", "nasa-apollo-return"],
     question: {
       prompt: "Which statement correctly describes Columbia and Eagle?",
@@ -455,7 +477,7 @@ export const lunarStoryChapters: StoryChapter[] = [
     title: "The landing",
     subtitle: "Sea of Tranquility · July 20, 1969",
     summary: "Eagle landed in the Sea of Tranquility. Armstrong and Aldrin descended; Collins remained in lunar orbit aboard Columbia.",
-    eventIds: ["apollo-11-landing"],
+    eventIds: ["eagle-descent", "apollo-11-landing"],
     sourceIds: ["nssdc-apollo-11", "nasa-apollo-11"],
     question: {
       prompt: "Where did Apollo 11 land?",

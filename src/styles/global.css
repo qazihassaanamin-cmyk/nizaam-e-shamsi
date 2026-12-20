@@ -3907,3 +3907,45 @@ button:focus-visible {
   .explorer-layout .bottom-controls .mobile-overview { display: grid; }
   .explorer-layout .bottom-controls { grid-template-columns: repeat(5,minmax(0,1fr)); }
 }
+
+/* Apollo: a single mission sequence, with the museum and early lunar history optional. */
+.moon-story-mode { grid-template-rows: auto auto minmax(0,1fr) auto auto; }
+.apollo-progress { display: grid; grid-template-columns: minmax(0,1fr) minmax(130px,.6fr) minmax(160px,.8fr); align-items: center; gap: 14px; padding: 10px 12px; border: 1px solid var(--line-subtle); border-radius: 10px; background: #0b1624; }
+.apollo-progress > div { display: grid; gap: 4px; min-width: 0; }
+.apollo-progress strong { color: var(--accent-amber); font-size: .75rem; }
+.apollo-progress > div span { color: var(--text-primary); font-size: .85rem; }
+.apollo-progress progress { width: 100%; accent-color: var(--accent-amber); }
+.moon-history-picker { display: grid; gap: 3px; min-width: 0; color: var(--text-secondary); font-size: .71rem; }
+.moon-history-picker select { min-height: 38px; width: 100%; min-width: 0; border: 1px solid var(--line-subtle); border-radius: 7px; background: #122033; color: var(--text-primary); font: inherit; padding: 5px; }
+.moon-story-visual-heading { min-height: 52px; }
+.moon-story-visual-label { font-size: .7rem; }
+.moon-story-scene-note, .moon-story-model-notes { font-size: .65rem; }
+.moon-story-playback .apollo-next { color: #071219; background: var(--accent-cyan); border-color: var(--accent-cyan); font-weight: bold; padding: 0 18px; }
+.moon-story-playback .apollo-next:hover { color: #071219; background: #c2f2f5; }
+.story-fallback-label { white-space: nowrap; background: #08111f; padding: 5px; border-radius: 4px; font-size: .65rem; }
+@media (max-width: 680px) {
+ .moon-story-mode { grid-template-rows: auto auto minmax(0,1fr) auto auto; overflow: hidden; }
+ .moon-story-header h1 { font-size: 1rem; }
+ .moon-story-header-actions button { min-height: 44px; font-size: .72rem; }
+ .apollo-progress { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 6px 10px; padding: 6px 9px; }
+ .apollo-progress > div span { font-size: .77rem; }
+ .apollo-progress progress { grid-column: 1 / -1; grid-row: 2; height: 6px; }
+ .moon-history-picker select { min-height: 40px; font-size: .74rem; }
+ .moon-story-main { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; }
+ .moon-story-stage-column { height: auto; display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; }
+ .moon-story-visual { min-height: 0; display: flex; flex-direction: column; }
+ .moon-story-canvas-wrap { height: clamp(190px,36dvh,370px); min-height: 190px; flex: 0 0 auto; }
+ .moon-story-visual-heading h2 { max-width: 65vw; font-size: .95rem; }
+ .moon-story-visual-label { max-width: 100px; font-size: .62rem; }
+ .moon-story-model-notes { bottom: 6px; max-width: calc(100% - 14px); }
+ .moon-story-scene-note, .moon-story-model-notes { font-size: .58rem; }
+ .moon-story-event-summary { max-height: none; padding: 6px 8px; }
+ .moon-story-event-summary > p { font-size: .78rem; }
+ .moon-story-event-summary .moon-story-sources { display: flex; }
+ .moon-story-chapter-panel { position: relative; inset: auto; max-height: none; flex: 0 0 auto; box-shadow: none; }
+ .moon-story-chapter-panel.is-collapsed { height: auto; }
+ .moon-story-chapter-scroll { overflow: visible; }
+ .moon-story-playback button { min-height: 46px; font-size: .72rem; }
+ .moon-story-provenance-note { font-size: .65rem; }
+ .moon-story-view-switch button { min-height: 38px; font-size: .72rem; }
+}
