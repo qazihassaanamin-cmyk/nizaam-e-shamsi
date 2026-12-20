@@ -89,7 +89,9 @@ export default function App() {
   const [isMobile, setIsMobile] = useState(matchesMobileLayout);
   const [sheetOpen, setSheetOpen] = useState(() => !matchesMobileLayout());
   const [sceneReady, setSceneReady] = useState(false);
+  const [sceneUnavailable, setSceneUnavailable] = useState(false);
   const [focusedId, setFocusedId] = useState<PlanetId | null>("earth");
+  const [overviewRevision, setOverviewRevision] = useState(0);
   const [showOrbitGuides, setShowOrbitGuides] = useState(true);
   const [showBodyLabels, setShowBodyLabels] = useState(true);
   const [educationOpen, setEducationOpen] = useState(false);
@@ -138,6 +140,11 @@ export default function App() {
         event.preventDefault();
         setHelpOpen(false);
         requestAnimationFrame(() => moreRef.current?.focus());
+      } else if (event.key === "Tab") {
+        const elements = Array.from(document.querySelectorAll<HTMLElement>(".help-dialog button:not([disabled]),.help-dialog select,.help-dialog a[href]"));
+        const first = elements[0], last = elements.at(-1);
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
       }
     };
     window.addEventListener("keydown", onKey);
@@ -169,6 +176,7 @@ export default function App() {
     }
     sceneSwapFrame.current = window.requestAnimationFrame(() => {
       setSolarSceneMounted(mounted);
+      if (!mounted) { setSceneReady(false); setZoomRequest(null); }
       sceneSwapFrame.current = null;
     });
   }, []);
@@ -179,7 +187,8 @@ export default function App() {
     setFocusedId(id);
     if (!isMobile) setSheetOpen(true);
   }, [isMobile, resetNarration, selectedId]);
-  const handleSceneReady = useCallback(() => setSceneReady(true), []);
+  const handleSceneReady = useCallback(() => { setSceneReady(true); setSceneUnavailable(false); }, []);
+  const handleSceneUnavailable = useCallback(() => { setSceneReady(false); setSceneUnavailable(true); }, []);
   const handlePerformanceSample = useCallback(
     (sample: { fps: number; tier: QualityTier }) => {
       setPerformanceSample({
@@ -209,6 +218,7 @@ export default function App() {
   }, [resetNarration]);
   const handleOverview = useCallback(() => {
     setFocusedId(null);
+    setOverviewRevision(revision => revision + 1);
   }, []);
   const handleHangarOpen = useCallback(() => {
     resetNarration();
@@ -362,19 +372,21 @@ export default function App() {
             <SolarSystemScene
               selectedId={selectedId}
               focusedId={focusedId}
+              overviewRevision={overviewRevision}
               qualityPreference={qualityPreference}
               zoomRequest={zoomRequest}
               showOrbitGuides={showOrbitGuides}
               showBodyLabels={showBodyLabels}
               onSelect={handleSelect}
               onReady={handleSceneReady}
+              onUnavailable={handleSceneUnavailable}
               onPerformanceSample={handlePerformanceSample}
             />
           </Suspense>
         )}
         <p className="engine-state">
           <span className="engine-dot" />
-          {sceneReady ? "Drag to orbit · scroll to zoom" : "Loading planetary textures"}
+          {sceneUnavailable ? "2D fallback · select a world" : sceneReady ? "Drag to orbit · pinch or scroll to zoom" : "Loading planetary textures"}
         </p>
       </section>
 

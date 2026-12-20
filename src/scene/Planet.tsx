@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useLoader } from "@react-three/fiber";
-import { useTexture } from "@react-three/drei";
+import { Html, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import type { ThreeEvent } from "@react-three/fiber";
 import type { PlanetId } from "../data/planets";
@@ -19,6 +19,7 @@ interface PlanetProps {
   sphereGeometry: THREE.SphereGeometry;
   onSelect: (id: PlanetId) => void;
   reducedMotion?: boolean;
+  unavailable?: boolean;
 }
 
 function FresnelShell({
@@ -251,7 +252,7 @@ export function Planet({
     }
     if (body.id === "saturn") files.push("2k_saturn_ring_alpha.png");
     return files.map((file) =>
-      textureUrl(file, body.id === "moon" ? "2k" : textureResolution),
+      textureUrl(file, textureResolution),
     );
   }, [body.id, body.texture, textureResolution]);
   const loadedTextures = useTexture(textureFiles);
@@ -291,38 +292,7 @@ export function Planet({
     };
   }, [textureFiles, textureInstances]);
 
-  const sourceMap = loadedTextures[0];
-  const map = useMemo(() => {
-    if (body.id !== "moon" || textureResolution === "2k") return sourceMap;
-
-    const targetWidth = textureResolution === "1k" ? 1024 : 512;
-    const image = sourceMap.image as HTMLImageElement;
-    const sourceWidth = image.naturalWidth || image.width;
-    const sourceHeight = image.naturalHeight || image.height;
-    if (!sourceWidth || !sourceHeight || sourceWidth <= targetWidth) return sourceMap;
-
-    const canvas = document.createElement("canvas");
-    canvas.width = targetWidth;
-    canvas.height = Math.max(1, Math.round((sourceHeight / sourceWidth) * targetWidth));
-    const context = canvas.getContext("2d");
-    if (!context) return sourceMap;
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-
-    const resized = new THREE.CanvasTexture(canvas);
-    resized.colorSpace = sourceMap.colorSpace;
-    resized.wrapS = sourceMap.wrapS;
-    resized.wrapT = sourceMap.wrapT;
-    resized.flipY = sourceMap.flipY;
-    resized.anisotropy = sourceMap.anisotropy;
-    resized.offset.copy(sourceMap.offset);
-    resized.repeat.copy(sourceMap.repeat);
-    resized.center.copy(sourceMap.center);
-    resized.rotation = sourceMap.rotation;
-    return resized;
-  }, [body.id, sourceMap, textureResolution]);
-  useEffect(() => () => {
-    if (map !== sourceMap) map.dispose();
-  }, [map, sourceMap]);
+  const map = loadedTextures[0];
 
   const clouds = body.id === "earth" ? loadedTextures[1] : undefined;
   const nightLights = body.id === "earth" ? loadedTextures[2] : undefined;
@@ -471,9 +441,11 @@ export function PlanetFallback({
   selected,
   sphereGeometry,
   onSelect,
+  unavailable = false,
 }: PlanetProps) {
   return (
     <group position={[body.distance, 0, 0]}>
+      {unavailable && <Html center position={[0,-body.radius*1.25,0]}><span className="story-fallback-label">{body.name} · surface map unavailable</span></Html>}
       <mesh
         geometry={sphereGeometry}
         scale={body.radius}

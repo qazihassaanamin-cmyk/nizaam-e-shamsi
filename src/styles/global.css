@@ -3972,3 +3972,8 @@ button:focus-visible {
  .archive-photo-grid { grid-template-columns: 1fr; }
  .archive-photo-grid figure { grid-template-columns: 84px 1fr; }
 }
+.static-scene-fallback { padding: 16px; }
+.static-scene-fallback > div { width: min(92%,420px); }
+.static-scene-fallback h2 { color: var(--text-primary); font-size: 1.1rem; margin: 12px 0 4px; }
+.static-scene-fallback p { font-size: .8rem; line-height: 1.45; margin: 4px 0; }
+.static-planet-map { width: min(100%,340px); max-height: 180px; object-fit: contain; border-radius: 9px; border: 1px solid var(--line-subtle); }

@@ -58,7 +58,7 @@ class StoryModelBoundary extends Component<ModelBoundaryProps, ModelBoundaryStat
 }
 
 function StoryMoon() {
-  const texture = useTexture("/assets/textures/2k_moon.jpg");
+  const texture = useTexture("/assets/textures/1k_moon.jpg");
   texture.colorSpace = THREE.SRGBColorSpace;
   return (
     <mesh position={[2.1, -0.05, 0]} rotation={[0.08, -0.6, 0]}>
@@ -164,7 +164,7 @@ function RoboticProbe({ style = 0 }: { style?: number }) {
 
 function SaturnVApproximation() {
   return (
-    <group position={[-0.82, -0.25, 0]} rotation={[0, 0, -0.08]}>
+    <group position={[0, 0, 0]} rotation={[0, 0, -0.08]}>
       <mesh position={[0, 0.18, 0]}>
         <cylinderGeometry args={[0.2, 0.28, 1.05, 16]} />
         <meshStandardMaterial color="#e4e0d4" roughness={0.62} />
@@ -444,8 +444,8 @@ function StoryVisual({ event, view }: { event: StoryEvent; view: StoryView }) {
       </div>
       {view === "reconstruction" ? (
         <div className={`moon-story-canvas-wrap scene-${event.scene}`}>
+          <StoryModelBoundary name="Story renderer" fallback={<StoryVisualFallback />}>
           <Canvas
-            key={event.id}
             shadows={["lunar-landing","eagle-descent","surface-work"].includes(event.scene)}
             camera={{ position: [0.2, 1.55, 8.6], fov: 42, near: 0.1, far: 100 }}
             dpr={[0.8, 1.3]}
@@ -468,6 +468,7 @@ function StoryVisual({ event, view }: { event: StoryEvent; view: StoryView }) {
               <StorySceneContent key={event.id} scene={event.scene} />
             </Suspense>
           </Canvas>
+          </StoryModelBoundary>
           <div className="moon-story-scene-note" aria-live="polite">
             {event.scene === "translunar-route" || event.scene === "ascent-rendezvous" || event.scene === "earth-return"
               ? "Sourced route illustration · compressed · not telemetry"

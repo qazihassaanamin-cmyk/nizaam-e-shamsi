@@ -4,7 +4,7 @@ import { Html, OrbitControls, Stars } from "@react-three/drei";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import type { PlanetId } from "../data/planets";
-import { bodies } from "./bodyConfig";
+import { bodies, textureUrl } from "./bodyConfig";
 import { Planet, PlanetFallback } from "./Planet";
 import {
   getAutomaticQuality,
@@ -17,12 +17,14 @@ import { SceneAssetBoundary } from "./SceneAssetBoundary";
 interface SolarSystemSceneProps {
   selectedId: PlanetId;
   focusedId: PlanetId | null;
+  overviewRevision: number;
   qualityPreference: QualityPreference;
   zoomRequest: { direction: "in" | "out"; request: number } | null;
   showOrbitGuides: boolean;
   showBodyLabels: boolean;
   onSelect: (id: PlanetId) => void;
   onReady: () => void;
+  onUnavailable: () => void;
   onPerformanceSample: (sample: { fps: number; tier: QualityTier }) => void;
 }
 
@@ -139,6 +141,7 @@ function computeOverviewCamera({
 function SceneContents({
   selectedId,
   focusedId,
+  overviewRevision,
   qualityPreference,
   zoomRequest,
   showOrbitGuides,
@@ -256,6 +259,7 @@ function SceneContents({
   }, [
     camera,
     focusedId,
+    overviewRevision,
     size,
     minDistance,
     systemCenterX,
@@ -381,9 +385,11 @@ function SceneContents({
               body.parentBodyId === labelFocusId ||
               labelFocusBody?.parentBodyId === body.id) && <BodyLabel body={body} />}
           <SceneAssetBoundary
+            key={`${body.id}-${qualityTier}`}
             bodyName={body.name}
             fallback={
               <PlanetFallback
+                unavailable
                 body={body}
                 selected={body.id === selectedId}
                 sphereGeometry={sphereGeometry}
@@ -456,27 +462,35 @@ function canCreateWebGLContext() {
   }
 }
 
+function ExplorerFallback({ selectedId, focusedId, onUnavailable }: SolarSystemSceneProps) {
+  const body = bodies.find(item => item.id === (focusedId ?? selectedId)) ?? bodies[0];
+  const [failed, setFailed] = useState(false);
+  useEffect(() => { onUnavailable(); }, [onUnavailable]);
+  useEffect(() => setFailed(false), [body.id]);
+  return <div className="scene-fallback static-scene-fallback" role="status">
+    <div>
+      {focusedId && !failed && <img className="static-planet-map" src={textureUrl(body.texture,"512")} alt={`Illustrative ${body.name} surface map`} onError={() => setFailed(true)} />}
+      <h2>{focusedId ? body.name : "Whole Solar System"}</h2>
+      <p>3D is unavailable. {focusedId && !failed ? "Illustrative surface map · " : ""}Choose a world or open Learn to explore without WebGL.</p>
+    </div>
+  </div>;
+}
+
 export function SolarSystemScene(props: SolarSystemSceneProps) {
   const [webglAvailable] = useState(canCreateWebGLContext);
   const pageVisible = usePageVisibility();
 
-  if (!webglAvailable) {
-    return (
-      <div className="scene-fallback" role="status" aria-live="polite">
-        WebGL is unavailable in this browser. The body selector and learning tools
-        remain available.
-      </div>
-    );
-  }
+  if (!webglAvailable) return <ExplorerFallback {...props} />;
 
   return (
+    <SceneAssetBoundary bodyName="Solar System renderer" fallback={<ExplorerFallback {...props} />}>
     <Canvas
       className="solar-canvas"
       camera={{ position: [6.9, 10.5, 30], fov: 40, near: 0.05, far: 180 }}
       dpr={[0.75, 1.5]}
       frameloop={pageVisible ? "always" : "never"}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-      fallback={<div className="scene-fallback" role="status">WebGL is unavailable in this browser.</div>}
+      fallback={<ExplorerFallback {...props} />}
       onCreated={({ gl }) => {
         gl.setClearColor("#000000", 0);
         gl.outputColorSpace = THREE.SRGBColorSpace;
@@ -488,5 +502,6 @@ export function SolarSystemScene(props: SolarSystemSceneProps) {
         <SceneContents {...props} pageVisible={pageVisible} />
       </Suspense>
     </Canvas>
+    </SceneAssetBoundary>
   );
 }

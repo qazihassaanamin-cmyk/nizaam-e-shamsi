@@ -247,6 +247,7 @@ export function MissionHangar({
             <span>Illustrative scale</span>
           </div>
           <div className="hangar-canvas">
+            <MissionAssetBoundary assetName="Museum renderer" fallback={<MissionSceneFallback />}>
             <Canvas
               camera={{ position: [0, 1.2, 7.5], fov: 40 }}
               dpr={[1, 1.4]}
@@ -263,6 +264,7 @@ export function MissionHangar({
                 onModelError={handleModelError}
               />
             </Canvas>
+            </MissionAssetBoundary>
             <p className="hangar-scene-disclaimer">
               Illustrative scale · rotating museum display
             </p>
