@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "project": "nizaam-e-shamsi",
-  "purpose": "NASA 3D model candidates for the post-MVP Mission Hangar. These are acquisition leads, not proof that files have been downloaded or approved for bundling. The Moon web model and optional Moon map are also tracked as candidate assets for the main explorer.",
+  "purpose": "NASA 3D model acquisition and inspection records for the historical spacecraft museum and Apollo 11 story. Candidate assets are not automatically approved for bundling.",
   "checkedDate": "2026-12-19",
   "sourceHub": "https://science.nasa.gov/3d-resources/",
   "generalUsageNote": "NASA 3D Resources states listed assets are free to download and use subject to NASA Images and Media Usage Guidelines. Verify the exact asset page, creator, third-party notices and usage conditions before bundling. Do not use NASA insignia, logotype or identifiers as project branding or imply endorsement.",
@@ -32,9 +32,9 @@
       "fileSizeBytes": 716840,
       "actualFormat": "GLB 2.0",
       "modifications": "None; original NASA download.",
-      "localInspection": "GLB header and JSON parsed; 134 meshes, embedded buffers and textures, no external dependencies. Visual review is pending because this environment reports WebGL unavailable.",
+      "localInspection": "GLB header and embedded geometry validated. NASA model rendered in the built Apollo story and visually checked in a software-WebGL Chromium mobile viewport on 2026-12-20. Also rendered in the spacecraft museum neutral rotating inspection view. Physical-device and independent neutral-viewer verification remain pending.",
       "inspectedInViewer": false,
-      "inspectedInApp": false
+      "inspectedInApp": true
     },
     {
       "id": "saturn-v",
@@ -56,9 +56,9 @@
       "fileSizeBytes": 927212,
       "actualFormat": "GLB 2.0",
       "modifications": "None; original NASA download.",
-      "localInspection": "GLB header and JSON parsed; 22 meshes, embedded buffers and textures, no external dependencies. Visual review is pending because this environment reports WebGL unavailable.",
+      "localInspection": "GLB header and embedded geometry validated. NASA model rendered in the built Apollo story and visually checked in a software-WebGL Chromium mobile viewport on 2026-12-20. Also rendered in the spacecraft museum in its neutral rotating inspection view. Physical-device and independent neutral-viewer verification remain pending.",
       "inspectedInViewer": false,
-      "inspectedInApp": false
+      "inspectedInApp": true
     },
     {
       "id": "space-shuttle-d",
@@ -260,7 +260,7 @@
       "category": "natural_satellite",
       "missionContext": "Earth's Moon as a first-class selectable body in the main Solar System explorer; model uses NASA Lunar Reconnaissance Orbiter imagery and topographic data.",
       "destinationTypes": [
-        "Earth–Moon system",
+        "Earth\u2013Moon system",
         "Moon close-up"
       ],
       "sourcePage": "https://svs.gsfc.nasa.gov/14959/",
@@ -283,7 +283,7 @@
       "displayedCredit": "NASA Goddard Space Flight Center; visualizer Ernie Wright (USRA); scientist Noah Petro (NASA/GSFC).",
       "offeredFile": "lroc_color_2k.jpg",
       "format": "JPG",
-      "reportedSize": "2048 × 1024",
+      "reportedSize": "2048 \u00d7 1024",
       "notes": "NASA page says this map is a visualisation product optimised for aesthetics, not scientific measurement. Separate LOLA displacement maps are elevation data, not colour maps. Verify usage/credit at download time.",
       "status": "candidate_not_downloaded"
     }

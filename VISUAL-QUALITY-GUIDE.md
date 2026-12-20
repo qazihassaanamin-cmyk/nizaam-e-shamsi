@@ -1,5 +1,7 @@
 # nizaam-e-shamsi — Visual Design & 3D Quality Bible
 
+> **Release candidate update (2026-12-20):** Historical roadmap below is retained for project context. The current implementation retires the fictional Hangar flight; Apollo 11 is the single mission story. See [README](README.md) and [RELEASE-CHECKLIST](RELEASE-CHECKLIST.md) for the current behavior and test status.
+
 > The visual standard for the product. Treat this as a production brief, not optional inspiration. A working feature that looks unfinished is not visually complete.
 
 ## 1. The ambition

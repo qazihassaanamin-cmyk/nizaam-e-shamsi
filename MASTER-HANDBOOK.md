@@ -1,5 +1,7 @@
 # nizaam-e-shamsi — Complete Project Handbook
 
+> **Release candidate update (2026-12-20):** Historical roadmap below is retained for project context. The current implementation retires the fictional Hangar flight; Apollo 11 is the single mission story. See [README](README.md) and [RELEASE-CHECKLIST](RELEASE-CHECKLIST.md) for the current behavior and test status.
+
 > This is the complete compiled project handbook. It defines the product and its staged implementation. The repository initially contained no application code; this document is the foundation.
 
 ## 1. Start here: the product in plain language

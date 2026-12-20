@@ -1,5 +1,7 @@
 # nizaam-e-shamsi — Detailed Visual-First AI Build Prompts
 
+> **Release candidate update (2026-12-20):** Historical roadmap below is retained for project context. The current implementation retires the fictional Hangar flight; Apollo 11 is the single mission story. See [README](README.md) and [RELEASE-CHECKLIST](RELEASE-CHECKLIST.md) for the current behavior and test status.
+
 **Read before coding:** `MASTER-HANDBOOK.md`, `VISUAL-QUALITY-GUIDE.md`, `3D-ASSET-PIPELINE.md`, `ASSET-MANIFEST.json`, `ASSET-CREDITS.md`, and `RESEARCH-REFERENCES.md`. For Phase 16, also read `AI-ASSISTANT-ARCHITECTURE.md`.
 
 Give your coding assistant **one phase at a time**. Do not paste every phase at once. The local Vite preview must keep working after every phase.
