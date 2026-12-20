@@ -127,9 +127,16 @@ export default function App() {
     const chip = selectedChipRef.current;
     if (!chip) return;
     const list = chip.parentElement;
-    if (list && list.scrollWidth > list.clientWidth) {
-      list.scrollLeft += chip.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - chip.clientWidth) * 0.3;
-    }
+    if (!list) return;
+    const align = () => {
+      if (list.scrollWidth > list.clientWidth) {
+        list.scrollLeft += chip.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - chip.clientWidth) * 0.12;
+      }
+    };
+    align();
+    const observer = new ResizeObserver(align);
+    observer.observe(list);
+    return () => observer.disconnect();
   }, [selectedId, focusedId]);
   useEffect(() => {
     if (!helpOpen) return;
