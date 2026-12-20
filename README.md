@@ -299,4 +299,4 @@ detailed original CSM schematic (command capsule, equipment panels,
 thrusters, antenna and engine bell). The compressed route ends at the
 Moon-centered orbit guide; the lunar orbit stage has its own replayable
 animation. Neither the craft dimensions nor the orbit geometry are mission
-telemetry or to scale. 
+telemetry or to scale.

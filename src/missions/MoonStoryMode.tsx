@@ -352,7 +352,7 @@ function MissionMotion({ scene, run, children }: { scene: StoryScene; run: numbe
   const elapsed = useRef(0);
   const plume = useRef<THREE.Group>(null);
   const reduced = useRef(false);
-  const transitCurve = useMemo(() => travelCurve(), []);
+  const transitCurve = useMemo(() => travelCurve(scene === "earth-return"), [scene]);
   useEffect(() => {
     elapsed.current = 0;
     group.current?.position.set(0,0,0);
@@ -381,7 +381,7 @@ function MissionMotion({ scene, run, children }: { scene: StoryScene; run: numbe
 
     }
     if (scene === "ascent-rendezvous") group.current.position.set(-.9 + t * .9, -.65 + t * .65, 0);
-    if (scene === "earth-return") group.current.position.set(1.2 - t * 2.4, .3 * Math.sin(t * Math.PI), 0);
+    if (scene === "earth-return") group.current.position.copy(transitCurve.getPoint(t)).sub(transitCurve.getPoint(.52));
   });
   return <group ref={group}>{children}
     {scene === "saturn-v-launch" && <group ref={plume} visible={false} position={[0,-2.5,0]} rotation={[0,0,Math.PI]}>
@@ -440,7 +440,7 @@ function StorySceneContent({ scene, motionRun }: { scene: StoryScene; motionRun:
       {scene === "rehearsal" && <OriginalColumbiaApproximation position={[0.2,1.65,.1]} scale={.64} />}
       {scene === "translunar-route" && <MissionMotion scene={scene} run={motionRun}><OriginalColumbiaApproximation position={travelCurve().getPoint(.52).toArray()} scale={.50} /></MissionMotion>}
       {scene === "earth-return" && <MissionMotion scene={scene} run={motionRun}>
-        <group position={[.55,.5,.1]} rotation={[.2,0,-.7]}>
+        <group position={travelCurve(true).getPoint(.52).toArray()} scale={.72} rotation={[.2,0,-.7]}>
           <mesh><cylinderGeometry args={[.1,.48,.65,32]} /><meshStandardMaterial color="#bbc6ca" metalness={.4} roughness={.5} /></mesh>
           <mesh position={[0,-.34,0]}><cylinderGeometry args={[.48,.44,.06,32]} /><meshStandardMaterial color="#3b3027" roughness={.9} /></mesh>
         </group>
@@ -457,12 +457,6 @@ function StorySceneContent({ scene, motionRun }: { scene: StoryScene; motionRun:
         <mesh position={[1.15, 0.38, 0.04]} rotation={[0, 0, -0.25]}>
           <planeGeometry args={[0.92, 0.62]} />
           <meshBasicMaterial color="#718396" transparent opacity={0.34} side={THREE.DoubleSide} />
-        </mesh>
-      )}
-      {scene === "earth-return" && (
-        <mesh position={[0.1, -0.84, 0]} rotation={[0, 0, -0.12]}>
-          <torusGeometry args={[0.86, 0.018, 8, 96, Math.PI]} />
-          <meshBasicMaterial color="#85b8c5" transparent opacity={0.52} />
         </mesh>
       )}
       <MissionCamera scene={scene} />
